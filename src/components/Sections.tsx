@@ -22,15 +22,14 @@ export function Effect() {
           <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
             <defs>
               <linearGradient id="fx-bg" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#e4e7eb" />
-                <stop offset=".35" stopColor="#9a9ea6" />
-                <stop offset=".7" stopColor="#4a4d54" />
-                <stop offset="1" stopColor="#1b1c20" />
+                <stop offset="0" stopColor="#2a2a2e" />
+                <stop offset=".35" stopColor="#141416" />
+                <stop offset="1" stopColor="#0a0a0b" />
               </linearGradient>
               <linearGradient id="fx-steel" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#e4e7eb" />
-                <stop offset=".5" stopColor="#c3c7cd" />
-                <stop offset="1" stopColor="#6d7075" />
+                <stop offset="0" stopColor="#f2f3f5" />
+                <stop offset=".5" stopColor="#d2d5da" />
+                <stop offset="1" stopColor="#8a8e95" />
               </linearGradient>
               <radialGradient id="fx-hot" cx=".5" cy=".5" r=".6">
                 <stop offset="0" stopColor="#f4f5f7" />
@@ -38,8 +37,8 @@ export function Effect() {
                 <stop offset="1" stopColor="#3e4045" />
               </radialGradient>
               <pattern id="fx-hazard" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                <rect width="16" height="16" fill="#2a2c31" />
-                <rect width="8" height="16" fill="#b8bcc3" />
+                <rect width="16" height="16" fill="#0a0a0b" />
+                <rect width="8" height="16" fill="#dedfe4" />
               </pattern>
               <filter id="fx-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" /></filter>
             </defs>
@@ -63,7 +62,7 @@ export function Effect() {
             <circle cx="250" cy="200" r="28" fill="none" stroke="#ffffff" strokeOpacity=".55" strokeWidth="3" />
             {/* knurled steel bar */}
             <rect x="170" y="215" width="160" height="40" rx="10" fill="url(#fx-hazard)" />
-            <rect x="170" y="215" width="160" height="40" rx="10" fill="none" stroke="#6d7075" strokeWidth="3" />
+            <rect x="170" y="215" width="160" height="40" rx="10" fill="none" stroke="#d2d5da" strokeWidth="3" />
           </svg>
         </div>
       </div>
