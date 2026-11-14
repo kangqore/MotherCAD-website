@@ -24,7 +24,7 @@ export default function Hero() {
           {t("byPre") && <span>{t("byPre")}</span>}
           <a href="#" aria-label="Kangqore" className="flex items-center gap-3">
             <Image src="/brand/kangqore-mark.png" alt="" width={192} height={256} className="h-10 w-auto" />
-            <span className="text-[30px] font-extrabold uppercase leading-none tracking-[-0.02em]">Kangqore</span>
+            <span className="text-[30px] font-extrabold leading-none tracking-[-0.02em]">Kangqore</span>
           </a>
           {t("byPost") && <span>{t("byPost")}</span>}
         </p>
