@@ -1,26 +1,36 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Placeholder Cadcom brand tokens — swap these when the official brand arrives */
+@theme {
+  --color-brand: #7f52ff;
+  --color-brand-light: #9b7bff;
+  --color-brand-deep: #3d17d6;
+  --color-brand-pink: #c711e1;
+  --color-brand-coral: #e44857;
+  --color-ink: #19191c;
+  --color-panel: #0e0e10;
+  --color-footer: #27282c;
+  --font-sans: var(--font-inter), var(--font-deva), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-jb), ui-monospace, monospace;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+html { scroll-behavior: smooth; }
+body { background: #000; color: #fff; -webkit-font-smoothing: antialiased; }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+.container-k { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: 16px; }
+@media (min-width: 768px) { .container-k { padding-inline: 32px; } }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+.btn { display: inline-flex; align-items: center; gap: .6rem; border-radius: 9999px; padding: .85rem 1.75rem; font-size: 1.125rem; transition: all .2s; white-space: nowrap; }
+.btn-brand { background: var(--color-brand); color: #fff; }
+.btn-brand:hover { background: var(--color-brand-light); }
+.btn-dark { background: var(--color-ink); color: #fff; }
+.btn-dark:hover { background: #303033; }
+.btn-white { background: #fff; color: var(--color-ink); }
+.btn-white:hover { background: #e8e8ec; }
+.btn-outline-light { border: 1px solid rgba(255,255,255,.4); color: #fff; }
+.btn-outline-light:hover { border-color: #fff; }
+.btn-outline-dark { border: 1px solid rgba(25,25,28,.3); color: var(--color-ink); }
+.btn-outline-dark:hover { border-color: var(--color-ink); }
+
+/* sparkle grain over gradient art */
+.grain { background-image: radial-gradient(rgba(255,255,255,.35) 1px, transparent 1px); background-size: 7px 7px; mix-blend-mode: overlay; opacity: .35; }

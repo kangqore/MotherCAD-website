@@ -1,0 +1,59 @@
+"use client";
+import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { ChevronDown, Globe, Menu, Search, X } from "lucide-react";
+import { Link, usePathname } from "@/i18n/navigation";
+import Logo from "./Logo";
+
+export default function Navbar() {
+  const t = useTranslations("nav");
+  const locale = useLocale();
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const other = locale === "en" ? "hi" : "en";
+
+  const items = [
+    { label: t("solutions"), href: "/#solutions", drop: true },
+    { label: t("cases"), href: "/#cases" },
+    { label: t("docs"), href: "/#docs", drop: true },
+    { label: t("hardware"), href: "/#hardware" },
+    { label: t("community"), href: "/#community" },
+    { label: t("pricing"), href: "/pricing" },
+    { label: t("download"), href: "/download" },
+  ];
+
+  return (
+    <header className="fixed inset-x-0 top-0 z-50 h-14 bg-[#19191c]">
+      <div className="flex h-full items-center justify-between px-4 md:px-7">
+        <Link href="/" aria-label="Cadcom home"><Logo /></Link>
+
+        <nav className="hidden items-center gap-7 lg:flex">
+          {items.map((i) => (
+            <Link key={i.label} href={i.href} className="flex items-center gap-1 text-[15px] text-white/80 transition hover:text-white">
+              {i.label}{i.drop && <ChevronDown size={16} />}
+            </Link>
+          ))}
+          <Link href={pathname} locale={other} className="flex items-center gap-1 text-[15px] text-white/80 hover:text-white" aria-label="Change language">
+            <Globe size={18} /> {other === "hi" ? "हिन्दी" : "English"}
+          </Link>
+          <button aria-label="Search" className="text-white/80 hover:text-white"><Search size={20} /></button>
+          <Link href="/download" className="btn btn-brand !px-6 !py-2 !text-[15px]">{t("getStarted")}</Link>
+        </nav>
+
+        <button className="text-white lg:hidden" onClick={() => setOpen(!open)} aria-label="Menu">
+          {open ? <X /> : <Menu />}
+        </button>
+      </div>
+
+      {open && (
+        <div className="border-t border-white/10 bg-[#19191c] px-4 pb-6 lg:hidden">
+          {items.map((i) => (
+            <Link key={i.label} href={i.href} onClick={() => setOpen(false)} className="block py-3 text-white/85">{i.label}</Link>
+          ))}
+          <Link href={pathname} locale={other} className="flex items-center gap-2 py-3 text-white/85"><Globe size={18} /> {other === "hi" ? "हिन्दी" : "English"}</Link>
+          <Link href="/download" className="btn btn-brand mt-3 w-full justify-center">{t("getStarted")}</Link>
+        </div>
+      )}
+    </header>
+  );
+}

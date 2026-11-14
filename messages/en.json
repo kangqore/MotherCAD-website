@@ -1,0 +1,265 @@
+{
+  "nav": {
+    "solutions": "Solutions",
+    "cases": "Case studies",
+    "docs": "Docs",
+    "hardware": "Hardware",
+    "community": "Community",
+    "pricing": "Pricing",
+    "download": "Download",
+    "getStarted": "Get started"
+  },
+  "hero": {
+    "tagline": "Precise. Powerful. Effortless.",
+    "by": "Laser & galvo control software for",
+    "byWho": "every workshop",
+    "cta": "Download free trial",
+    "cards": {
+      "marking": "Laser Marking",
+      "engraving": "3D & Deep Engraving",
+      "fiber": "Fiber · CO₂ · UV",
+      "automation": "Automation & Vision",
+      "tour": "Cadcom tour"
+    }
+  },
+  "why": {
+    "title": "Why Cadcom?",
+    "open": "View in docs",
+    "run": "Preview",
+    "tabs": {
+      "design": "Design",
+      "mark": "Marking",
+      "serial": "Serial & Batch",
+      "automation": "Automation API",
+      "hardware": "Hardware"
+    },
+    "comments": {
+      "design": [
+        "Import any vector or bitmap",
+        "Fit text to an arc",
+        "Auto-hatch for fill marking"
+      ],
+      "mark": [
+        "Pick a material preset",
+        "Tune power, speed & frequency",
+        "Mark with red-light preview first"
+      ],
+      "serial": [
+        "Auto-increment serial numbers",
+        "QR / DataMatrix codes",
+        "Pull data from Excel or CSV"
+      ],
+      "automation": [
+        "Drive Cadcom from your MES",
+        "Wait for the part sensor",
+        "Start marking over TCP/IP"
+      ],
+      "hardware": [
+        "Auto-detect the controller",
+        "Calibrate lens & field",
+        "Rotary axis for cylinders"
+      ]
+    }
+  },
+  "effect": {
+    "title": "The Cadcom Effect",
+    "subtitle": "Design less. Mark more. Enjoy the process.",
+    "cta": "Explore"
+  },
+  "ai": {
+    "title": "Cadcom, Built for Smart Factories",
+    "body": "Vision alignment, MES integration and a scriptable API make Cadcom the brain of your marking line. Connect, automate and scale without changing your hardware.",
+    "cta1": "See automation features",
+    "cta2": "Read the API docs"
+  },
+  "news": {
+    "title": "Latest news",
+    "blog": "Cadcom blog",
+    "back": "Back to home"
+  },
+  "action": {
+    "title": "Cadcom in action",
+    "all": "See all case studies",
+    "playbook": "Industry playbook",
+    "items": [
+      {
+        "name": "Jewelry Studio",
+        "tag": "Fiber Marking",
+        "text": "A jewelry workshop engraves names, logos and photos on rings and pendants in seconds, with 3D surface compensation for curved pieces."
+      },
+      {
+        "name": "Auto Parts Maker",
+        "tag": "Industrial",
+        "text": "VIN and DataMatrix codes are marked on every component, with serial data pulled live from the factory MES and verified by camera."
+      },
+      {
+        "name": "PCB Manufacturer",
+        "tag": "UV Laser",
+        "text": "UV marking of tiny QR codes on boards, batch processed from CSV with zero manual re-entry between shifts."
+      },
+      {
+        "name": "Medical Devices",
+        "tag": "Compliance",
+        "text": "UDI marking on surgical tools with full audit logs, password-protected profiles and repeatable parameter sets."
+      },
+      {
+        "name": "Signage Shop",
+        "tag": "CO₂ Laser",
+        "text": "Cutting and engraving acrylic, wood and leather on a CO₂ machine, with one workflow from design to job queue."
+      },
+      {
+        "name": "Tool Manufacturer",
+        "tag": "Rotary",
+        "text": "Rotary-axis marking around drills and cylinders with automatic segmenting and seamless stitching."
+      }
+    ]
+  },
+  "business": {
+    "brand": "Cadcom for Business",
+    "title": "Mark more without expanding your team.",
+    "cta": "Explore"
+  },
+  "pipeline": {
+    "title": "One software for every laser and controller",
+    "body": "Design once in Cadcom and send the job to fiber, CO₂, UV or MOPA lasers — through galvo controllers or gantry systems. Cadcom runs on Windows and macOS, with a consistent workflow across machines.",
+    "cta": "See supported hardware",
+    "core": "Cadcom Design",
+    "engine": "Cadcom Motion Engine",
+    "targets": [
+      "Fiber",
+      "CO₂",
+      "UV",
+      "MOPA",
+      "Rotary"
+    ]
+  },
+  "community": {
+    "title": "Big, friendly and helpful community",
+    "body": "Thousands of operators, integrators and makers share presets, tips and projects. Help is never far away — browse tutorials, join the forum or ask the Cadcom team directly.",
+    "cta": "Join the community"
+  },
+  "partners": {
+    "title": "Hardware partners",
+    "body": "Cadcom works with leading controller boards, laser sources and machine builders.",
+    "cta": "Learn more"
+  },
+  "cta": {
+    "title": "Start using Cadcom today!",
+    "button": "Get started"
+  },
+  "footer": {
+    "stay": "Stay in touch:",
+    "links": [
+      "Release notes",
+      "Documentation",
+      "Support",
+      "Security",
+      "Blog",
+      "Partners",
+      "Brand assets",
+      "Careers",
+      "Privacy"
+    ],
+    "copy": "Cadcom™ — laser and galvo control software. All rights reserved."
+  },
+  "download": {
+    "title": "Download Cadcom",
+    "subtitle": "Available for Windows and macOS. Start with a free 30-day trial — no credit card required.",
+    "latest": "Latest version",
+    "windows": "Windows 10 / 11 (64-bit)",
+    "button": "Download for Windows",
+    "requirements": "System requirements",
+    "req": [
+      "4 GB RAM (8 GB recommended)",
+      "500 MB free disk space",
+      "USB 2.0+ port for the controller",
+      "OpenGL 3.3 / Metal compatible graphics"
+    ],
+    "drivers": "Drivers & older versions",
+    "driversBody": "Controller drivers, previous releases and release notes are available in the downloads archive.",
+    "archive": "Open archive",
+    "mac": "macOS 12 Monterey or later (Apple Silicon & Intel)",
+    "buttonMac": "Download for macOS",
+    "winTitle": "Windows",
+    "macTitle": "macOS",
+    "reqWin": [
+      "Windows 10 or 11, 64-bit"
+    ],
+    "reqMac": [
+      "macOS 12 or later",
+      "Apple Silicon (M1+) or Intel"
+    ]
+  },
+  "pricing": {
+    "title": "Simple, perpetual licensing",
+    "subtitle": "Buy once, use forever. One license per machine, with free updates for the first year.",
+    "popular": "Most popular",
+    "perpetual": "one-time",
+    "contact": "Contact sales",
+    "buy": "Buy now",
+    "trial": "Start free trial",
+    "plans": [
+      {
+        "name": "Trial",
+        "price": "Free",
+        "note": "30 days",
+        "features": [
+          "All Pro features",
+          "Watermark-free marking",
+          "Community support"
+        ]
+      },
+      {
+        "name": "Core",
+        "price": "₹14,999",
+        "note": "one-time",
+        "features": [
+          "2D marking & engraving",
+          "Text, barcodes & QR",
+          "Serial numbers",
+          "1 year of updates",
+          "Email support"
+        ]
+      },
+      {
+        "name": "Pro",
+        "price": "₹29,999",
+        "note": "one-time",
+        "features": [
+          "Everything in Core",
+          "Rotary & 3D engraving",
+          "Excel/CSV data import",
+          "Camera alignment",
+          "Priority support"
+        ]
+      },
+      {
+        "name": "Enterprise",
+        "price": "Custom",
+        "note": "volume",
+        "features": [
+          "Everything in Pro",
+          "Automation API & MES",
+          "Multi-machine licences",
+          "OEM / white-label",
+          "Dedicated engineer"
+        ]
+      }
+    ],
+    "faqTitle": "Frequently asked questions",
+    "faq": [
+      {
+        "q": "Is the license perpetual?",
+        "a": "Yes. You own the version you buy forever. Updates are free for one year, then optional."
+      },
+      {
+        "q": "Can I move my license to another PC?",
+        "a": "Yes — deactivate on the old PC and activate on the new one from your account."
+      },
+      {
+        "q": "Which controllers are supported?",
+        "a": "Most common galvo controller boards and gantry controllers. See the hardware page for the full list."
+      }
+    ]
+  }
+}
