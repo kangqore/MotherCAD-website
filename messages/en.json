@@ -120,17 +120,17 @@
     "cta": "Explore"
   },
   "pipeline": {
-    "title": "One software for every laser and controller",
-    "body": "Design once in Cadcom and send the job to fiber, CO₂, UV or MOPA lasers — through galvo controllers or gantry systems. Cadcom runs on Windows and macOS, with a consistent workflow across machines.",
+    "title": "One software.\nEvery laser.",
+    "body": "Design once in Cadcom and send the job to fiber, CO₂, UV or MOPA lasers through galvo controllers, or to gantry machines. Cadcom runs on Windows and macOS with the same workflow on every machine.",
     "cta": "See supported hardware",
     "core": "Cadcom Design",
-    "engine": "Cadcom Motion Engine",
+    "engine": "Galvo Motion Engine",
     "targets": [
+      "Gantry",
       "Fiber",
       "CO₂",
       "UV",
-      "MOPA",
-      "Rotary"
+      "MOPA"
     ]
   },
   "community": {
@@ -276,8 +276,7 @@
       "Flat work",
       "Serial",
       "Label & log",
-      "Industries",
-      "Every laser"
+      "Industries"
     ],
     "chapters": [
       {
@@ -830,12 +829,6 @@
             ]
           ]
         ]
-      },
-      {
-        "eyebrow": "Hardware",
-        "title": "One software.\nEvery laser.",
-        "body": "Design once in Cadcom and send the job to fiber, CO₂, UV or MOPA — through galvo controllers or gantry systems. Windows and macOS.",
-        "cta": "Download free trial"
       }
     ]
   }

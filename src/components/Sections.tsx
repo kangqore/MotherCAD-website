@@ -179,33 +179,39 @@ export function Business() {
   );
 }
 
-/* ---------- Pipeline diagram ---------- */
+/* ---------- Pipeline diagram (Kotlin-style connector chart) ---------- */
 export function Pipeline() {
   const t = useTranslations("pipeline");
   const targets = t.raw("targets") as string[];
+  const tx = [56, 176, 296, 416, 536];
+  const arrow = (x: number, y: number) => <path d={`M${x - 6} ${y - 9} L${x} ${y} L${x + 6} ${y - 9}`} fill="none" />;
   return (
-    <section id="hardware" className="bg-white py-20 text-ink">
+    <section id="hardware" className="bg-white pb-24 pt-10 text-ink">
       <div className="container-k grid items-center gap-14 lg:grid-cols-2">
         <div>
-          <h2 className="text-[clamp(2rem,3.5vw,2.8rem)] font-semibold leading-tight">{t("title")}</h2>
-          <p className="mt-8 text-lg leading-relaxed">{t("body")}</p>
+          <h2 className="whitespace-pre-line text-[clamp(2rem,3.5vw,2.8rem)] leading-tight">{t("title")}</h2>
+          <p className="mt-8 max-w-xl text-lg leading-relaxed">{t("body")}</p>
           <Link href="/download" className="btn btn-dark mt-10">{t("cta")}</Link>
         </div>
-        <div className="flex flex-col items-center text-[15px]">
-          <div className="rounded bg-brand px-7 py-4 text-white">{t("core")}</div>
-          <div className="h-8 w-px bg-black/40" />
-          <div className="rounded bg-brand px-7 py-4 text-white">{t("engine")}</div>
-          <div className="h-8 w-px bg-black/40" />
-          <div className="h-px w-[82%] bg-black/40" />
-          <div className="grid w-full grid-cols-5 gap-1.5">
-            {targets.map((x) => (
-              <div key={x} className="flex flex-col items-center">
-                <div className="h-6 w-px bg-black/40" />
-                <div className="w-full rounded bg-black/[.07] py-4 text-center">{x}</div>
-              </div>
-            ))}
-          </div>
-        </div>
+        <svg viewBox="0 0 600 320" className="w-full" role="img" aria-label={`${t("core")} → ${t("engine")} → ${targets.join(", ")}`}>
+          <g stroke="#9a9a9e" strokeWidth="2.5" fill="none">
+            <path d="M290 60 V88 H56 V244" />
+            <path d="M290 88 H380 V121" />
+            <path d="M380 185 V212 M176 212 H536 M176 212 V244 M296 212 V244 M416 212 V244 M536 212 V244" />
+            {[56, 380].map((x, k) => <g key={x}>{arrow(x, k ? 123 : 246)}</g>)}
+            {tx.slice(1).map((x) => <g key={x}>{arrow(x, 246)}</g>)}
+          </g>
+          <rect x="165" y="0" width="250" height="60" rx="6" fill="#7f52ff" />
+          <text x="290" y="36" textAnchor="middle" fill="#fff" fontSize="20" fontFamily="Arial">{t("core")}</text>
+          <rect x="245" y="125" width="270" height="60" rx="6" fill="#7f52ff" />
+          <text x="380" y="161" textAnchor="middle" fill="#fff" fontSize="20" fontFamily="Arial">{t("engine")}</text>
+          {targets.map((n, k) => (
+            <g key={n}>
+              <rect x={tx[k] - 56} y="252" width="112" height="60" rx="6" fill="#ebebec" />
+              <text x={tx[k]} y="288" textAnchor="middle" fill="#19191c" fontSize="19" fontFamily="Arial">{n}</text>
+            </g>
+          ))}
+        </svg>
       </div>
     </section>
   );
