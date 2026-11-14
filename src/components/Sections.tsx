@@ -157,9 +157,9 @@ export function Business() {
   const t = useTranslations("business");
   const steps = ["#2a0fa0", "#3d17d6", "#5b2bff", "#7a2bff", "#a32bff", "#c711e1", "#e44857", "#f26b3a"];
   return (
-    <section className="bg-white pb-24">
+    <section className="bg-black pb-24">
       <div className="container-k">
-        <div className="relative overflow-hidden rounded-xl bg-[#111] p-8 md:p-11">
+        <div className="relative overflow-hidden rounded-xl border border-white/10 bg-[#111] p-8 md:p-11">
           <div className="pointer-events-none absolute -right-10 bottom-[-40px] hidden h-[110%] w-[55%] md:block" aria-hidden>
             {steps.map((c, i) => (
               <div key={c} className="absolute bottom-0 rounded-t-[28px]" style={{ background: c, left: `${i * 9}%`, width: "30%", height: `${40 + i * 9}%` }}>
@@ -186,15 +186,15 @@ export function Pipeline() {
   const tx = [56, 176, 296, 416, 536];
   const arrow = (x: number, y: number) => <path d={`M${x - 6} ${y - 9} L${x} ${y} L${x + 6} ${y - 9}`} fill="none" />;
   return (
-    <section id="hardware" className="bg-white pb-24 pt-10 text-ink">
+    <section id="hardware" className="bg-black pb-24 pt-10 text-white">
       <div className="container-k grid items-center gap-14 lg:grid-cols-2">
         <div>
           <h2 className="whitespace-pre-line text-[clamp(2rem,3.5vw,2.8rem)] leading-tight">{t("title")}</h2>
-          <p className="mt-8 max-w-xl text-lg leading-relaxed">{t("body")}</p>
-          <Link href="/download" className="btn btn-dark mt-10">{t("cta")}</Link>
+          <p className="mt-8 max-w-xl text-lg leading-relaxed text-white/75">{t("body")}</p>
+          <Link href="/download" className="btn btn-white mt-10">{t("cta")}</Link>
         </div>
         <svg viewBox="0 0 600 320" className="w-full" role="img" aria-label={`${t("core")} → ${t("engine")} → ${targets.join(", ")}`}>
-          <g stroke="#9a9a9e" strokeWidth="2.5" fill="none">
+          <g stroke="#6b6b75" strokeWidth="2.5" fill="none">
             <path d="M290 60 V88 H56 V244" />
             <path d="M290 88 H380 V121" />
             <path d="M380 185 V212 M176 212 H536 M176 212 V244 M296 212 V244 M416 212 V244 M536 212 V244" />
@@ -207,8 +207,8 @@ export function Pipeline() {
           <text x="380" y="161" textAnchor="middle" fill="#fff" fontSize="20" fontFamily="Arial">{t("engine")}</text>
           {targets.map((n, k) => (
             <g key={n}>
-              <rect x={tx[k] - 56} y="252" width="112" height="60" rx="6" fill="#ebebec" />
-              <text x={tx[k]} y="288" textAnchor="middle" fill="#19191c" fontSize="19" fontFamily="Arial">{n}</text>
+              <rect x={tx[k] - 56} y="252" width="112" height="60" rx="6" fill="#1c1c23" stroke="#33333d" />
+              <text x={tx[k]} y="288" textAnchor="middle" fill="#e4e4ea" fontSize="19" fontFamily="Arial">{n}</text>
             </g>
           ))}
         </svg>

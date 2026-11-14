@@ -21,7 +21,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       </div>
       <Effect />
       <Story />
-      <div className="h-24 bg-white" />
+      <div className="h-24 bg-black" />
       <Business />
       <Pipeline />
       <CtaBand />
