@@ -12,7 +12,7 @@ const StoryStage = dynamic(() => import("./StoryStage"), { ssr: false });
 
 type Chapter = {
   eyebrow: string; title: string; body: string; note?: string; stat?: string; statLabel?: string;
-  placeholder?: string; hint?: string; items?: string[]; cta?: string;
+  placeholder?: string; hint?: string; items?: string[]; pick?: "product" | "industry"; cta?: string;
 };
 
 export default function Story() {
@@ -25,7 +25,7 @@ export default function Story() {
   const [mounted, setMounted] = useState(false);
   const [chapter, setChapter] = useState(0);
   const [progress, setProgress] = useState(0);
-  const [industry, setIndustry] = useState(0);
+  const [picks, setPicks] = useState({ product: 0, industry: 0 });
   const [name, setName] = useState("");
 
   useEffect(() => {
@@ -61,10 +61,13 @@ export default function Story() {
     store.nameStamp = performance.now();
     sound?.click();
   };
-  const pick = (k: number) => {
-    setIndustry(k);
-    store.industry = k;
-    store.industryStamp = performance.now();
+  const pick = (kind: "product" | "industry", k: number) => {
+    setPicks((p) => ({ ...p, [kind]: k }));
+    if (kind === "product") store.product = k;
+    else {
+      store.industry = k;
+      store.industryStamp = performance.now();
+    }
     sound?.click();
   };
 
@@ -121,8 +124,8 @@ export default function Story() {
               {c.items && (
                 <div className="mt-9 flex flex-wrap gap-x-7 gap-y-4">
                   {c.items.map((it, k) => (
-                    <button key={it} onClick={() => pick(k)}
-                      className={`border-b pb-1.5 text-[13px] font-medium uppercase tracking-[0.3em] transition ${industry === k ? "border-[#f0a57a] text-white" : "border-transparent text-white/50 hover:text-white/80"}`}>
+                    <button key={it} onClick={() => pick(c.pick ?? "industry", k)}
+                      className={`border-b pb-1.5 text-[13px] font-medium uppercase tracking-[0.3em] transition ${picks[c.pick ?? "industry"] === k ? "border-[#f0a57a] text-white" : "border-transparent text-white/50 hover:text-white/80"}`}>
                       {it}
                     </button>
                   ))}

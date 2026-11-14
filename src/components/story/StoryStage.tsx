@@ -1,17 +1,59 @@
 "use client";
 // The single WebGL stage behind the story. The camera flies between scene stations.
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
 import { Embers, PAL } from "../three/kit";
 import { CHAPTERS, STATION_GAP, smooth, type StoryState } from "./store";
+import { DrinkwareScene } from "./Drinkware";
 import { IndustryScene, MarkScene, PipelineScene, RingScene, RotaryScene, SerialScene } from "./Scenes";
 import { sound } from "@/lib/sound";
 
 // text sits left on even chapters → object sits right (and vice versa)
 const side = (i: number) => (i % 2 === 0 ? 1.75 : -1.75);
-const SCENES = [MarkScene, RotaryScene, RingScene, SerialScene, IndustryScene, PipelineScene];
+const SCENES = [MarkScene, RotaryScene, DrinkwareScene, RingScene, SerialScene, IndustryScene, PipelineScene];
+
+// Dark photo studio for reflections: black room with a few softboxes and a copper
+// kicker, prefiltered locally (no HDR download). Gives deep blacks + crisp highlights.
+function studioScene() {
+  const sc = new THREE.Scene();
+  sc.background = new THREE.Color("#000000");
+  const box = (w: number, h: number, color: string, intensity: number, pos: [number, number, number]) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(intensity), side: THREE.DoubleSide }));
+    m.position.set(...pos);
+    m.lookAt(0, 0, 0);
+    sc.add(m);
+  };
+  box(6, 1.2, "#ffffff", 5, [0, 6, 2]); // top strip
+  box(1.4, 5, "#ffffff", 3.2, [-6, 1, 3]); // left strip
+  box(1.4, 5, "#ffffff", 2.2, [6, 1, 1]); // right strip
+  box(3, 3, "#e0955f", 1.6, [-3, 0.5, -6]); // copper rim light
+  box(2.5, 2.5, "#ff2bd6", 0.8, [4, -1, -5]); // magenta accent
+  return sc;
+}
+
+function StudioEnvironment() {
+  const { gl, scene } = useThree();
+  useEffect(() => {
+    const pm = new THREE.PMREMGenerator(gl);
+    const src = studioScene();
+    const tex = pm.fromScene(src, 0.02).texture;
+    scene.environment = tex;
+    scene.environmentIntensity = 1;
+    return () => {
+      scene.environment = null;
+      tex.dispose();
+      pm.dispose();
+      src.traverse((o) => {
+        const m = o as THREE.Mesh;
+        m.geometry?.dispose();
+        (m.material as THREE.Material | undefined)?.dispose();
+      });
+    };
+  }, [gl, scene]);
+  return null;
+}
 
 function CameraRig({ s, active }: { s: StoryState; active: React.RefObject<boolean> }) {
   const look = useRef(new THREE.Vector3());
@@ -51,6 +93,7 @@ export default function StoryStage({ s, active }: { s: StoryState; active: React
       <fog attach="fog" args={["#030203", 7, 19]} />
       <ambientLight intensity={0.35} />
       <directionalLight position={[3, 5, 4]} intensity={1.4} color="#ffe6d0" />
+      <StudioEnvironment />
       <CameraRig s={s} active={active} />
       {SCENES.map((Scene, i) => (
         <group key={i} position={[i * STATION_GAP + side(i), 0, 0]}>
