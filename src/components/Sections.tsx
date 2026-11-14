@@ -17,17 +17,53 @@ export function Effect() {
           </div>
           <Link href="/#story" className="btn btn-white self-start">{t("cta")} <ArrowUpRight /></Link>
         </div>
-        <div className="relative min-h-[280px] [clip-path:polygon(0_0,100%_0,100%_100%,25%_100%)] bg-gradient-to-br from-[#f7a35c] via-[#e44890] to-[#7f52ff]">
-          {/* Original laser-themed illustration */}
-          <svg viewBox="0 0 400 300" className="absolute inset-0 h-full w-full">
-            <rect x="210" y="40" width="70" height="70" rx="12" fill="#e2394f" transform="rotate(-12 245 75)" />
-            <circle cx="330" cy="70" r="16" fill="#fff" opacity=".9" />
-            <circle cx="160" cy="230" r="28" fill="#f1c84b" />
-            <rect x="290" y="150" width="80" height="110" rx="16" fill="#5aa8e6" />
-            <path d="M250 0 L250 190" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity=".9" />
-            <circle cx="250" cy="200" r="14" fill="#fff" />
-            <circle cx="250" cy="200" r="28" fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth="3" />
-            <rect x="170" y="215" width="160" height="40" rx="10" fill="#9be0b4" />
+        <div className="relative min-h-[280px] [clip-path:polygon(0_0,100%_0,100%_100%,25%_100%)]">
+          {/* Original laser-themed illustration in the Heavy-industry palette */}
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
+            <defs>
+              <linearGradient id="fx-bg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#f2c230" />
+                <stop offset=".3" stopColor="#e8691c" />
+                <stop offset=".62" stopColor="#3e4045" />
+                <stop offset="1" stopColor="#16171b" />
+              </linearGradient>
+              <linearGradient id="fx-steel" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#e4e7eb" />
+                <stop offset=".5" stopColor="#c3c7cd" />
+                <stop offset="1" stopColor="#6d7075" />
+              </linearGradient>
+              <radialGradient id="fx-hot" cx=".5" cy=".5" r=".6">
+                <stop offset="0" stopColor="#ffd2a1" />
+                <stop offset=".45" stopColor="#ff5a14" />
+                <stop offset="1" stopColor="#b8360a" />
+              </radialGradient>
+              <pattern id="fx-hazard" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="16" height="16" fill="#16171b" />
+                <rect width="8" height="16" fill="#f2c230" />
+              </pattern>
+              <filter id="fx-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" /></filter>
+            </defs>
+            <rect width="400" height="300" fill="url(#fx-bg)" />
+            {/* hot billet */}
+            <rect x="210" y="40" width="70" height="70" rx="12" fill="#ff5a14" opacity=".55" filter="url(#fx-glow)" transform="rotate(-12 245 75)" />
+            <rect x="210" y="40" width="70" height="70" rx="12" fill="url(#fx-hot)" transform="rotate(-12 245 75)" />
+            {/* reactor-blue status light */}
+            <circle cx="330" cy="70" r="22" fill="#7fd7ff" opacity=".35" filter="url(#fx-glow)" />
+            <circle cx="330" cy="70" r="14" fill="#dff6ff" />
+            {/* hazard-yellow bearing */}
+            <circle cx="160" cy="230" r="28" fill="#f2c230" />
+            <circle cx="160" cy="230" r="10" fill="#16171b" />
+            {/* polished steel block */}
+            <rect x="290" y="150" width="80" height="110" rx="16" fill="url(#fx-steel)" />
+            {/* laser beam (Cadcom violet) */}
+            <path d="M250 0 L250 190" stroke="#c9b6ff" strokeWidth="9" opacity=".35" filter="url(#fx-glow)" />
+            <path d="M250 0 L250 190" stroke="#ffffff" strokeWidth="3.5" strokeLinecap="round" />
+            <circle cx="250" cy="200" r="22" fill="#9b7bff" opacity=".6" filter="url(#fx-glow)" />
+            <circle cx="250" cy="200" r="13" fill="#ffffff" />
+            <circle cx="250" cy="200" r="28" fill="none" stroke="#ffffff" strokeOpacity=".55" strokeWidth="3" />
+            {/* fixture bar with safety stripes */}
+            <rect x="170" y="215" width="160" height="40" rx="10" fill="url(#fx-hazard)" />
+            <rect x="170" y="215" width="160" height="40" rx="10" fill="none" stroke="#e8691c" strokeWidth="3" />
           </svg>
         </div>
       </div>
@@ -224,11 +260,12 @@ export function Partners() {
 export function CtaBand() {
   const t = useTranslations("cta");
   return (
-    <section className="bg-gradient-to-r from-brand-coral via-brand-pink to-brand py-24">
-      <div className="container-k">
+    <section className="cta-industrial relative overflow-hidden py-24">
+      <div className="container-k relative">
         <h2 className="text-[clamp(2rem,4vw,3rem)] font-semibold">{t("title")}</h2>
-        <Link href="/download" className="btn btn-dark mt-8 !text-xl">{t("button")}</Link>
+        <Link href="/download" className="btn mt-8 !text-xl bg-[#f2c230] font-semibold text-[#16171b] hover:bg-[#ffd75a]">{t("button")}</Link>
       </div>
+      <div className="cta-hazard absolute inset-x-0 bottom-0 h-3" aria-hidden />
     </section>
   );
 }

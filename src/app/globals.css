@@ -77,3 +77,15 @@ h1, h2, .font-display {
 
 .feature-swap { animation: featureIn .6s cubic-bezier(.2,.7,.2,1); }
 @keyframes featureIn { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+
+/* CTA band in the Heavy-industry palette: molten orange → gunmetal, with a safety stripe */
+.cta-industrial {
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(255, 90, 20, .55), transparent 55%),
+    linear-gradient(100deg, #e8691c 0%, #b8460f 22%, #3e4045 55%, #2a2c31 78%, #16171b 100%);
+}
+.cta-industrial::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px); /* brushed-steel grain */
+}
+.cta-hazard { background: repeating-linear-gradient(-45deg, #f2c230 0 18px, #16171b 18px 36px); }
