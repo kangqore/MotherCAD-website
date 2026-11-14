@@ -303,9 +303,18 @@
       {
         "eyebrow": "3D & jewellery",
         "title": "Precision you\ncan wear.",
-        "body": "Names, dates and patterns on rings and pendants, with surface compensation for curved metal. Type a name and watch it engrave.",
+        "body": "Rings, pendants, lockets, bangles and bar necklaces in gold, rose gold and silver — with surface compensation for curved metal. Type a name and watch it engrave.",
         "placeholder": "Type a name",
-        "hint": "Press enter to engrave it on the ring"
+        "hint": "Press enter to engrave it on the piece",
+        "items": [
+          "Band Ring",
+          "Signet Ring",
+          "Pendant",
+          "Heart Locket",
+          "Bangle",
+          "Bar Necklace"
+        ],
+        "pick": "jewel"
       },
       {
         "eyebrow": "Serial & batch",

@@ -7,6 +7,7 @@ export type StoryState = {
   industry: number;
   industryStamp: number;
   product: number;
+  jewel: number;
   /** laser loudness reported by each scene, 0..1 */
   laser: number[];
 };
@@ -15,7 +16,7 @@ export const CHAPTERS = 7;
 export const STATION_GAP = 14; // world units between scene stations
 
 export function createStore(): StoryState {
-  return { cf: 0, name: "Aanya", nameStamp: 0, industry: 0, industryStamp: 0, product: 0, laser: new Array(CHAPTERS).fill(0) };
+  return { cf: 0, name: "Aanya", nameStamp: 0, industry: 0, industryStamp: 0, product: 0, jewel: 0, laser: new Array(CHAPTERS).fill(0) };
 }
 
 /** local progress of chapter i (0..1) */

@@ -8,11 +8,14 @@ import { Link } from "@/i18n/navigation";
 import { createStore } from "./store";
 import { sound } from "@/lib/sound";
 
+type Kind = "product" | "jewel" | "industry";
+const SCROLL_KINDS: Kind[] = ["product", "jewel"];
+
 const StoryStage = dynamic(() => import("./StoryStage"), { ssr: false });
 
 type Chapter = {
   eyebrow: string; title: string; body: string; note?: string; stat?: string; statLabel?: string;
-  placeholder?: string; hint?: string; items?: string[]; pick?: "product" | "industry"; cta?: string;
+  placeholder?: string; hint?: string; items?: string[]; pick?: Kind; cta?: string;
 };
 
 export default function Story() {
@@ -23,15 +26,20 @@ export default function Story() {
   const section = useRef<HTMLElement>(null);
   const active = useRef(false);
   const [mounted, setMounted] = useState(false);
-  // the drinkware chapter is 3 screens long so scrolling walks through every product
-  const weights = useMemo(() => chapters.map((c) => (c.pick === "product" ? 3 : 1)), [chapters]);
+  // library chapters (drinkware, jewellery) are 3 screens long: scrolling walks through every item
+  const weights = useMemo(() => chapters.map((c) => (c.pick && SCROLL_KINDS.includes(c.pick) ? 3 : 1)), [chapters]);
   const total = weights.reduce((x, y) => x + y, 0);
-  const productChapter = chapters.findIndex((c) => c.pick === "product");
-  const productCount = chapters[productChapter]?.items?.length ?? 1;
-  const P0 = 0.04, P1 = 0.7; // product range within the chapter (camera glides after .72)
+  const libs = useMemo(
+    () => SCROLL_KINDS.map((kind) => {
+      const idx = chapters.findIndex((c) => c.pick === kind);
+      return { kind, idx, count: chapters[idx]?.items?.length ?? 1 };
+    }).filter((l) => l.idx >= 0),
+    [chapters],
+  );
+  const P0 = 0.04, P1 = 0.7; // item range within the chapter (camera glides after .72)
   const [chapter, setChapter] = useState(0);
   const [progress, setProgress] = useState(0);
-  const [picks, setPicks] = useState({ product: 0, industry: 0 });
+  const [picks, setPicks] = useState<Record<Kind, number>>({ product: 0, jewel: 0, industry: 0 });
   const [name, setName] = useState("");
 
   useEffect(() => {
@@ -54,12 +62,12 @@ export default function Story() {
       store.cf = ci + frac;
       setProgress(p);
       setChapter(ci);
-      if (productChapter >= 0) {
-        const k = ci < productChapter ? 0 : ci > productChapter ? productCount - 1
-          : Math.max(0, Math.min(productCount - 1, Math.floor(((frac - P0) / (P1 - P0)) * productCount)));
-        if (k !== store.product) {
-          store.product = k;
-          setPicks((pk) => ({ ...pk, product: k }));
+      for (const { kind, idx, count } of libs) {
+        const k = ci < idx ? 0 : ci > idx ? count - 1
+          : Math.max(0, Math.min(count - 1, Math.floor(((frac - P0) / (P1 - P0)) * count)));
+        if (k !== store[kind]) {
+          store[kind] = k;
+          setPicks((pk) => ({ ...pk, [kind]: k }));
         }
       }
     };
@@ -71,22 +79,23 @@ export default function Story() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, [store, weights, total, productChapter, productCount]);
+  }, [store, weights, total, libs]);
 
   const engrave = () => {
     store.name = name.trim() || "Cadcom";
     store.nameStamp = performance.now();
     sound?.click();
   };
-  const pick = (kind: "product" | "industry", k: number) => {
+  const pick = (kind: Kind, k: number) => {
     setPicks((p) => ({ ...p, [kind]: k }));
-    if (kind === "product") {
-      // scroll to the spot in the chapter where this product shows
+    const lib = libs.find((l) => l.kind === kind);
+    if (lib) {
+      // scroll to the spot in the chapter where this item shows
       const el = section.current;
       if (el) {
-        const before = weights.slice(0, productChapter).reduce((x, y) => x + y, 0);
-        const frac = P0 + ((k + 0.5) / productCount) * (P1 - P0);
-        const p = (before + frac * weights[productChapter]) / total;
+        const before = weights.slice(0, lib.idx).reduce((x, y) => x + y, 0);
+        const frac = P0 + ((k + 0.5) / lib.count) * (P1 - P0);
+        const p = (before + frac * weights[lib.idx]) / total;
         const top = el.getBoundingClientRect().top + window.scrollY + p * (el.offsetHeight - window.innerHeight);
         window.scrollTo({ top, behavior: "smooth" });
       }

@@ -7,12 +7,13 @@ import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
 import { Embers, PAL } from "../three/kit";
 import { CHAPTERS, STATION_GAP, smooth, type StoryState } from "./store";
 import { DrinkwareScene } from "./Drinkware";
-import { IndustryScene, MarkScene, PipelineScene, RingScene, RotaryScene, SerialScene } from "./Scenes";
+import { JewelleryScene } from "./Jewellery";
+import { IndustryScene, MarkScene, PipelineScene, RotaryScene, SerialScene } from "./Scenes";
 import { sound } from "@/lib/sound";
 
 // text sits left on even chapters → object sits right (and vice versa)
 const side = (i: number) => (i % 2 === 0 ? 1.75 : -1.75);
-const SCENES = [MarkScene, RotaryScene, DrinkwareScene, RingScene, SerialScene, IndustryScene, PipelineScene];
+const SCENES = [MarkScene, RotaryScene, DrinkwareScene, JewelleryScene, SerialScene, IndustryScene, PipelineScene];
 
 // Dark photo studio for reflections: black room with a few softboxes and a copper
 // kicker, prefiltered locally (no HDR download). Gives deep blacks + crisp highlights.
