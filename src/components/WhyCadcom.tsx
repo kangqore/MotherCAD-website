@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Code2, Play } from "lucide-react";
+import { Code, Play } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 
 // Illustrative Cadcom script snippets shown in the feature panel.
@@ -53,7 +53,7 @@ const KW = /\b(job|val|for|in|on|device)\b/g;
 function Line({ src, comment }: { src: string; comment?: string }) {
   const parts = src.split(/("[^"]*")/g);
   return (
-    <div className="grid grid-cols-1 md:grid-cols-[minmax(0,460px)_1fr] md:gap-8">
+    <div className="grid grid-cols-1 md:grid-cols-[350px_1fr] md:gap-4">
       <span className="whitespace-pre">
         {parts.map((p, i) =>
           p.startsWith('"') ? (
@@ -77,29 +77,29 @@ export default function WhyCadcom() {
 
   return (
     <section id="why" className="container-k pb-24">
-      <h2 className="mb-8 text-[clamp(2rem,4vw,3rem)] font-semibold">{t("title")}</h2>
-      <div className="overflow-hidden rounded-xl bg-panel">
+      <h2 className="mb-7 text-[clamp(2rem,3.2vw,2.75rem)]">{t("title")}</h2>
+      <div className="overflow-hidden rounded-lg bg-panel">
         <div className="flex flex-wrap items-center justify-between gap-4 px-4">
           <div className="flex overflow-x-auto">
             {tabs.map((k) => (
-              <button key={k} onClick={() => setActive(k)} className={`whitespace-nowrap border-b-2 px-4 py-5 text-lg transition ${active === k ? "border-white text-white" : "border-transparent text-white/75 hover:text-white"}`}>
+              <button key={k} onClick={() => setActive(k)} className={`whitespace-nowrap border-b-2 px-4 pb-4 pt-5 text-[17px] transition ${active === k ? "border-white text-white" : "border-transparent text-white/75 hover:text-white"}`}>
                 {t(`tabs.${k}`)}
               </button>
             ))}
           </div>
-          <div className="hidden items-center gap-8 pr-4 text-lg md:flex">
-            <Link href="/#docs" className="flex items-center gap-2 hover:text-brand-light"><Code2 /> {t("open")}</Link>
+          <div className="hidden items-center gap-8 pr-4 text-[17px] md:flex">
+            <Link href="/#docs" className="flex items-center gap-2 hover:text-brand-light"><Code size={26} strokeWidth={2} /> {t("open")}</Link>
             <Link href="/download" className="flex items-center gap-2 hover:text-brand-light"><Play fill="currentColor" /> {t("run")}</Link>
           </div>
         </div>
-        <pre className="min-h-[420px] overflow-x-auto px-6 py-6 font-mono text-[15px] leading-7 text-[#bcbec4]">
+        <pre className="min-h-[470px] overflow-x-auto px-5 pb-6 pt-6 font-mono text-[14px] leading-[20px] text-[#bcbec4]">
           {code[active].map((l, i) => {
             const m = l.match(/^(.*?)\s*\/\/(\d)$/);
             return <Line key={active + i} src={m ? m[1] : l} comment={m ? comments[+m[2]] : undefined} />;
           })}
         </pre>
       </div>
-      <Link href="/download" className="btn btn-outline-light mt-8 !text-xl">{nav("getStarted")}</Link>
+      <Link href="/download" className="btn btn-outline-light mt-6 !px-8 !py-[13px] !text-[21px]">{nav("getStarted")}</Link>
     </section>
   );
 }

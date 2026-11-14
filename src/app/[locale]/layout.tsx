@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Noto_Sans_Devanagari } from "next/font/google";
+import { Archivo, JetBrains_Mono, Noto_Sans_Devanagari } from "next/font/google";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -8,7 +8,9 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import "../globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+// Display font: Archivo Expanded as a free stand-in for "Epic Pro".
+// To use real Epic Pro: add the licensed .woff2 to src/fonts and switch to next/font/local.
+const display = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-display" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono-jb" });
 const deva = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--font-deva" });
 
@@ -26,11 +28,11 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   return (
-    <html lang={locale} className={`${inter.variable} ${mono.variable} ${deva.variable}`}>
+    <html lang={locale} className={`${display.variable} ${mono.variable} ${deva.variable}`}>
       <body className="font-sans">
         <NextIntlClientProvider>
           <Navbar />
-          <main className="pt-14">{children}</main>
+          <main className="pt-[62px]">{children}</main>
           <Footer />
         </NextIntlClientProvider>
       </body>

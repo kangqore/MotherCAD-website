@@ -23,21 +23,21 @@ export default function Navbar() {
   ];
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 h-14 bg-[#19191c]">
+    <header className="fixed inset-x-0 top-0 z-50 h-[62px] bg-[#19191c]">
       <div className="flex h-full items-center justify-between px-4 md:px-7">
         <Link href="/" aria-label="Cadcom home"><Logo /></Link>
 
-        <nav className="hidden items-center gap-7 lg:flex">
+        <nav className="hidden items-center gap-8 lg:flex">
           {items.map((i) => (
-            <Link key={i.label} href={i.href} className="flex items-center gap-1 text-[15px] text-white/80 transition hover:text-white">
-              {i.label}{i.drop && <ChevronDown size={16} />}
+            <Link key={i.label} href={i.href} className="flex items-center gap-1.5 text-[17px] text-white/85 transition hover:text-white">
+              {i.label}{i.drop && <ChevronDown size={20} strokeWidth={1.75} />}
             </Link>
           ))}
-          <Link href={pathname} locale={other} className="flex items-center gap-1 text-[15px] text-white/80 hover:text-white" aria-label="Change language">
+          <Link href={pathname} locale={other} className="flex items-center gap-1.5 text-[17px] text-white/85 hover:text-white" aria-label="Change language">
             <Globe size={18} /> {other === "hi" ? "हिन्दी" : "English"}
           </Link>
-          <button aria-label="Search" className="text-white/80 hover:text-white"><Search size={20} /></button>
-          <Link href="/download" className="btn btn-brand !px-6 !py-2 !text-[15px]">{t("getStarted")}</Link>
+          <button aria-label="Search" className="text-white/80 hover:text-white"><Search size={24} strokeWidth={1.75} /></button>
+          <Link href="/download" className="btn btn-brand !px-8 !py-[9px] !text-[17px]">{t("getStarted")}</Link>
         </nav>
 
         <button className="text-white lg:hidden" onClick={() => setOpen(!open)} aria-label="Menu">

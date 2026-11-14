@@ -11,8 +11,6 @@
   },
   "hero": {
     "tagline": "Precise. Powerful. Effortless.",
-    "by": "Laser & galvo control software for",
-    "byWho": "every workshop",
     "cta": "Download free trial",
     "cards": {
       "marking": "Laser Marking",
@@ -20,7 +18,9 @@
       "fiber": "Fiber · CO₂ · UV",
       "automation": "Automation & Vision",
       "tour": "Cadcom tour"
-    }
+    },
+    "byPre": "A",
+    "byPost": "product"
   },
   "why": {
     "title": "Why Cadcom?",

@@ -1,28 +1,17 @@
+import Image from "next/image";
 import { brand } from "@/lib/brand";
 
-// Placeholder mark: a stylised laser beam "C". Replace with the official logo.
+// Cadcom "C" mark (public/brand/cadcom-c.png, trimmed from cadcom-favicon.png)
 export function LogoMark({ className = "h-7 w-7" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden>
-      <defs>
-        <linearGradient id="cg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#e44857" />
-          <stop offset=".5" stopColor="#c711e1" />
-          <stop offset="1" stopColor="#7f52ff" />
-        </linearGradient>
-      </defs>
-      <path d="M28 6H10L4 16l6 10h18l-6-10z" fill="url(#cg)" />
-      <circle cx="20" cy="16" r="3" fill="#fff" />
-    </svg>
-  );
+  return <Image src="/brand/cadcom-c.png" alt="" width={256} height={233} className={`${className} object-contain`} />;
 }
 
-export default function Logo() {
+// Full Cadcom wordmark logo (public/brand/cadcom-wordmark.png, trimmed from cadcom-logo.png)
+export default function Logo({ version = true }: { version?: boolean }) {
   return (
-    <span className="flex items-center gap-2 text-white">
-      <LogoMark />
-      <span className="text-[1.6rem] font-medium tracking-tight">{brand.name}</span>
-      <sup className="-ml-1 text-xs text-white/80">{brand.version}</sup>
+    <span className="flex items-start gap-1 text-white">
+      <Image src="/brand/cadcom-wordmark.png" alt={brand.name} width={464} height={96} priority className="h-7 w-auto" />
+      {version && <sup className="mt-0.5 text-xs text-white/80">{brand.version}</sup>}
     </span>
   );
 }

@@ -10,14 +10,14 @@
   --color-ink: #19191c;
   --color-panel: #0e0e10;
   --color-footer: #27282c;
-  --font-sans: var(--font-inter), var(--font-deva), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: Arial, "Helvetica Neue", Helvetica, var(--font-deva), sans-serif;
   --font-mono: var(--font-mono-jb), ui-monospace, monospace;
 }
 
 html { scroll-behavior: smooth; }
 body { background: #000; color: #fff; -webkit-font-smoothing: antialiased; }
 
-.container-k { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: 16px; }
+.container-k { width: 100%; max-width: 1208px; margin-inline: auto; padding-inline: 16px; }
 @media (min-width: 768px) { .container-k { padding-inline: 32px; } }
 
 .btn { display: inline-flex; align-items: center; gap: .6rem; border-radius: 9999px; padding: .85rem 1.75rem; font-size: 1.125rem; transition: all .2s; white-space: nowrap; }
@@ -34,3 +34,29 @@ body { background: #000; color: #fff; -webkit-font-smoothing: antialiased; }
 
 /* sparkle grain over gradient art */
 .grain { background-image: radial-gradient(rgba(255,255,255,.35) 1px, transparent 1px); background-size: 7px 7px; mix-blend-mode: overlay; opacity: .35; }
+
+/* Typography: Arial for body text, wide heavy display face for headings (Epic Pro style) */
+h1, h2, .font-display {
+  font-family: var(--font-display), var(--font-deva), Arial, sans-serif;
+  font-stretch: 100%;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.btn, nav a { font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; }
+
+/* Hero art: each slab sways slowly around its own centre */
+.slab {
+  transform-box: view-box;
+  animation-name: slab-sway;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+@keyframes slab-sway {
+  0%   { transform: rotate(-2.5deg) translate(-6px, 4px); }
+  100% { transform: rotate(2.5deg) translate(6px, -4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slab { animation: none; }
+}
