@@ -160,10 +160,11 @@ export function Business() {
     <section className="bg-black pb-24">
       <div className="container-k">
         <div className="relative overflow-hidden rounded-xl border border-white/10 bg-[#111] p-8 md:p-11">
-          <div className="pointer-events-none absolute -right-10 bottom-[-40px] hidden h-[110%] w-[55%] md:block" aria-hidden>
+          {/* stepped art: every step runs off the right edge, so only its rounded top-left shows */}
+          <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[52%] md:block" aria-hidden>
             {steps.map((c, i) => (
-              <div key={c} className="absolute bottom-0 rounded-t-[28px]" style={{ background: c, left: `${i * 9}%`, width: "30%", height: `${40 + i * 9}%` }}>
-                <div className="grain absolute inset-0 rounded-t-[28px]" />
+              <div key={c} className="absolute bottom-0 right-[-40px] rounded-tl-[28px] shadow-[-18px_0_30px_rgba(0,0,0,.35)]" style={{ background: c, left: `${i * 10.5}%`, height: `${36 + i * 7.6}%` }}>
+                <div className="grain absolute inset-0 rounded-tl-[28px]" />
               </div>
             ))}
           </div>
