@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import EqoreAssistant from "@/components/EqoreAssistant";
 import "../globals.css";
 
 // Display font: Archivo Expanded as a free stand-in for "Epic Pro".
@@ -34,6 +35,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           <Navbar />
           <main className="pt-[62px]">{children}</main>
           <Footer />
+          <EqoreAssistant />
         </NextIntlClientProvider>
       </body>
     </html>

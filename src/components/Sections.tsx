@@ -3,6 +3,7 @@ import { ArrowUpRight, Play } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { LogoMark } from "./Logo";
 import type { NewsMeta } from "@/lib/news";
+import GlobeStage from "@/components/GlobeStage";
 
 /* ---------- The Cadcom Effect (black card + illustration) ---------- */
 export function Effect() {
@@ -273,12 +274,9 @@ export function CtaBand() {
       <div className="cta-grid pointer-events-none absolute inset-x-[-20%] bottom-[-35%] h-[85%]" aria-hidden />
       {/* fade out into the footer so the grid dissolves instead of ending on a hard line */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-56 bg-gradient-to-b from-transparent via-[#050507]/70 to-[#050507]" aria-hidden />
-      {/* glowing core + orbit rings */}
-      <div className="pointer-events-none absolute right-[8%] top-1/2 hidden h-[420px] w-[420px] -translate-y-1/2 md:block" aria-hidden>
-        <div className="cta-orb absolute inset-[30%] rounded-full" />
-        <div className="cta-ring absolute inset-0 rounded-full" />
-        <div className="cta-ring cta-ring-2 absolute inset-[12%] rounded-full" />
-        <div className="cta-ring cta-ring-3 absolute inset-[22%] rounded-full" />
+      {/* dotted data globe */}
+      <div className="pointer-events-none absolute right-[2%] top-1/2 hidden h-[600px] w-[600px] -translate-y-1/2 md:block" aria-hidden>
+        <GlobeStage className="absolute inset-0" />
       </div>
       <div className="container-k relative">
         <p className="flex items-center gap-3 text-[12px] font-medium uppercase tracking-[0.42em] text-[#b49bff]">

@@ -901,5 +901,23 @@
         ]
       }
     ]
+  },
+  "eqore": {
+    "status": "Hologram online",
+    "role": "Kangqore AI assistant",
+    "greeting": "Namaste! I'm eQORE, your Kangqore assistant. Ask me about pricing, downloads or supported hardware.",
+    "open": "Open eQORE assistant",
+    "close": "Close",
+    "hint": "Ask eQORE",
+    "placeholder": "Ask eQORE anything…",
+    "send": "Send",
+    "q_pricing": "What does it cost?",
+    "q_download": "How do I download?",
+    "q_hardware": "Which machines are supported?",
+    "a_pricing": "Our plans are on the Pricing page — there's a free trial so you can try everything first.",
+    "a_download": "Head to the Download page. Kangqore runs on Windows and macOS.",
+    "a_hardware": "Kangqore works with a wide range of laser and CNC machines — see the Hardware section on the home page for the full list.",
+    "a_news": "The latest releases and updates are on the News page.",
+    "a_fallback": "I'm still learning! For now I can help with pricing, downloads, hardware and news. Try asking about one of those."
   }
 }
