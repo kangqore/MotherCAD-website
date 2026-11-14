@@ -150,19 +150,89 @@
     "sub": "Download the free 30-day trial for Windows or macOS and mark your first part in minutes."
   },
   "footer": {
-    "stay": "Stay in touch:",
-    "links": [
-      "Release notes",
-      "Documentation",
-      "Support",
-      "Security",
-      "Blog",
-      "Partners",
-      "Brand assets",
-      "Careers",
-      "Privacy"
+    "tagline": "Mark anything. Precisely.",
+    "about": "Cadcom is laser marking and engraving software for fiber, MOPA, CO₂ and UV lasers — built by Kangqore for makers, workshops and factories worldwide.",
+    "cols": [
+      {
+        "title": "Product",
+        "links": [
+          [
+            "Download",
+            "/download"
+          ],
+          [
+            "Pricing",
+            "/pricing"
+          ],
+          [
+            "Supported lasers",
+            "/#hardware"
+          ],
+          [
+            "Release notes",
+            "/#docs"
+          ],
+          [
+            "Cadcom tour",
+            "/#story"
+          ]
+        ]
+      },
+      {
+        "title": "Software and learning",
+        "links": [
+          [
+            "Documentation",
+            "/#docs"
+          ],
+          [
+            "Guides and tutorials",
+            "/#docs"
+          ],
+          [
+            "Help me choose",
+            "/pricing"
+          ],
+          [
+            "Automation SDK",
+            "/#story"
+          ],
+          [
+            "News",
+            "/#docs"
+          ]
+        ]
+      },
+      {
+        "title": "Support",
+        "links": [
+          [
+            "Contact us",
+            "/#community"
+          ],
+          [
+            "FAQ",
+            "/pricing"
+          ],
+          [
+            "About Kangqore",
+            "/#community"
+          ],
+          [
+            "Cadcom community",
+            "/#community"
+          ]
+        ]
+      }
     ],
-    "copy": "Cadcom™ — laser and galvo control software. All rights reserved."
+    "copy": "© 2026 Kangqore. All rights reserved.",
+    "legal": [
+      "About Us",
+      "FAQ",
+      "Privacy Policy",
+      "Refund Policy",
+      "Terms and Conditions"
+    ]
   },
   "download": {
     "title": "Download Cadcom",
