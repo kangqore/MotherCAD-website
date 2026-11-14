@@ -19,13 +19,14 @@ export default function Hero() {
       <div className="pt-2">
         <h1 className="-ml-[0.055em] text-[clamp(4rem,10vw,9.4rem)] leading-[1] tracking-[-0.035em]">{brand.name}</h1>
         <p className="mt-3 text-[clamp(1.6rem,2.9vw,2.65rem)] leading-tight">{t("tagline")}</p>
-        <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-2 text-[17px] text-white">
-          <span>{t("byPre")}</span>
-          <a href="#" aria-label="Kangqore" className="flex items-center gap-2">
-            <Image src="/brand/kangqore-mark.png" alt="" width={192} height={256} className="h-6 w-auto" />
-            <span>Kangqore</span>
+        {/* Kotlin-style "Developed by [mark] WORDMARK" line */}
+        <p className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-[22px] font-medium text-white">
+          {t("byPre") && <span>{t("byPre")}</span>}
+          <a href="#" aria-label="Kangqore" className="flex items-center gap-3">
+            <Image src="/brand/kangqore-mark.png" alt="" width={192} height={256} className="h-10 w-auto" />
+            <span className="text-[30px] font-extrabold uppercase leading-none tracking-[-0.02em]">Kangqore</span>
           </a>
-          <span>{t("byPost")}</span>
+          {t("byPost") && <span>{t("byPost")}</span>}
         </p>
         <Link href="/download" className="btn btn-brand mt-11 !px-8 !py-[13px] !text-[21px]">{t("cta")}</Link>
       </div>
