@@ -218,10 +218,10 @@ export default function Story() {
               })()}
 
               {c.items && !c.details && (
-                <div className="mt-9 flex flex-wrap gap-x-7 gap-y-4">
+                <div className="mt-6 flex flex-wrap gap-x-4 gap-y-2.5">
                   {c.items.map((it, k) => (
                     <button key={it} onClick={() => pick(c.pick ?? "industry", k)}
-                      className={`border-b pb-1.5 text-[13px] font-medium uppercase tracking-[0.3em] transition ${picks[c.pick ?? "industry"] === k ? "border-[#9b7bff] text-white" : "border-transparent text-white/50 hover:text-white/80"}`}>
+                      className={`border-b pb-1 text-[8px] font-medium uppercase tracking-[0.25em] transition ${picks[c.pick ?? "industry"] === k ? "border-[#9b7bff] text-white" : "border-transparent text-white/50 hover:text-white/80"}`}>
                       {it}
                     </button>
                   ))}
