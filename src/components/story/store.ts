@@ -36,7 +36,7 @@ export const smooth = (x: number) => {
 /** frame-rate independent smoothing */
 export const damp = (cur: number, target: number, lambda: number, dt: number) => cur + (target - cur) * (1 - Math.exp(-lambda * dt));
 /** engraving progress of item k for a continuous library position f */
-export const itemProgress = (f: number, k: number) => smooth((f - k - 0.24) / 0.44);
+export const itemProgress = (f: number, k: number) => smooth((f - k - 0.18) / 0.4);
 /** fade-out factor for an item at signed offset `off` from centre */
 export const itemPresence = (off: number) => 1 - smooth((Math.abs(off) - 0.48) / 0.42);
 

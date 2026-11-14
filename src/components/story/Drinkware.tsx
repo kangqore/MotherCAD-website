@@ -181,10 +181,10 @@ function Product({ spec, mats, geos, k }: { spec: Spec; mats: Mats; geos: Record
   const bodyMat = spec.kind === "glass" ? mats.glass : spec.kind === "enamel" ? mats.enamel : mats.powder;
   return (
     <>
-      <mesh geometry={geos.body} material={bodyMat} />
+      <mesh geometry={geos.body} material={bodyMat} renderOrder={spec.kind === "glass" ? 1 : 0} />
       {geos.inner && <mesh geometry={geos.inner} material={mats.steel} />}
       {geos.rim && <mesh geometry={geos.rim} material={mats.steel} />}
-      <mesh geometry={geos.band} material={spec.kind === "glass" ? mats.frost[k] : mats.etch[k]} renderOrder={2} />
+      <mesh geometry={geos.band} material={spec.kind === "glass" ? mats.frost[k] : mats.etch[k]} renderOrder={spec.kind === "glass" ? 3 : 2} />
       {geos.handle && <mesh geometry={geos.handle} material={bodyMat} />}
       {geos.cap && <mesh geometry={geos.cap} material={mats.brushed} />}
       {geos.capRing && <mesh geometry={geos.capRing} material={mats.white} />}
@@ -216,9 +216,9 @@ export function DrinkwareScene({ s, i }: { s: StoryState; i: number }) {
       steel: new THREE.MeshStandardMaterial({ color: "#d2d5da", metalness: 1, roughness: 0.2, side: D }),
       brushed: new THREE.MeshStandardMaterial({ color: "#9a9ea6", metalness: 1, roughness: 0.38, side: D }),
       white: new THREE.MeshStandardMaterial({ color: "#e9e9ec", roughness: 0.5, side: D }),
-      glass: new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.02, ior: 1.45, metalness: 0, envMapIntensity: 1.6, specularIntensity: 1, transparent: true, opacity: 0.18, side: THREE.FrontSide }),
+      glass: new THREE.MeshPhysicalMaterial({ color: "#a9bccc", roughness: 0.03, ior: 1.45, metalness: 0.1, envMapIntensity: 2.2, specularIntensity: 1, clearcoat: 1, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }),
       etch: engs.map((e) => new THREE.MeshStandardMaterial({ map: e.texture, metalness: 0.55, roughness: 0.42, emissive: "#ffffff", emissiveMap: e.texture, emissiveIntensity: 0.22, transparent: true, alphaTest: 0.25, side: D, polygonOffset: true, polygonOffsetFactor: -2 })),
-      frost: engs.map((e) => new THREE.MeshStandardMaterial({ map: e.texture, color: "#ffffff", emissive: "#ffffff", emissiveMap: e.texture, emissiveIntensity: 0.3, roughness: 0.9, metalness: 0, transparent: true, opacity: 0.9, alphaTest: 0.15, side: D, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })),
+      frost: engs.map((e) => new THREE.MeshStandardMaterial({ map: e.texture, color: "#ffffff", emissive: "#ffffff", emissiveMap: e.texture, emissiveIntensity: 0.3, roughness: 0.9, metalness: 0, transparent: true, opacity: 1, alphaTest: 0.15, side: D, depthWrite: true, polygonOffset: true, polygonOffsetFactor: -2 })),
     };
   }, [eng, engs]);
 

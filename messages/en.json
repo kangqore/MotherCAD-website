@@ -144,8 +144,10 @@
     "cta": "Learn more"
   },
   "cta": {
-    "title": "Start using Cadcom today!",
-    "button": "Get started"
+    "title": "Start using Cadcom today.",
+    "button": "Get started",
+    "eyebrow": "Ready when you are",
+    "sub": "Download the free 30-day trial for Windows or macOS and mark your first part in minutes."
   },
   "footer": {
     "stay": "Stay in touch:",

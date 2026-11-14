@@ -259,12 +259,33 @@ export function Partners() {
 export function CtaBand() {
   const t = useTranslations("cta");
   return (
-    <section className="cta-industrial relative overflow-hidden py-24">
-      <div className="container-k relative">
-        <h2 className="text-[clamp(2rem,4vw,3rem)] font-semibold">{t("title")}</h2>
-        <Link href="/download" className="btn mt-8 !text-xl bg-[#e4e7eb] font-semibold text-[#16171b] hover:bg-white">{t("button")}</Link>
+    <section className="cta-future relative isolate overflow-hidden py-28 md:py-36">
+      {/* perspective laser grid floor */}
+      <div className="cta-grid pointer-events-none absolute inset-x-[-20%] bottom-[-35%] h-[85%]" aria-hidden />
+      {/* glowing core + orbit rings */}
+      <div className="pointer-events-none absolute right-[8%] top-1/2 hidden h-[420px] w-[420px] -translate-y-1/2 md:block" aria-hidden>
+        <div className="cta-orb absolute inset-[30%] rounded-full" />
+        <div className="cta-ring absolute inset-0 rounded-full" />
+        <div className="cta-ring cta-ring-2 absolute inset-[12%] rounded-full" />
+        <div className="cta-ring cta-ring-3 absolute inset-[22%] rounded-full" />
       </div>
-      <div className="cta-hazard absolute inset-x-0 bottom-0 h-3" aria-hidden />
+      {/* horizontal laser scan */}
+      <div className="cta-scan pointer-events-none absolute inset-x-0 h-px" aria-hidden />
+      <div className="container-k relative">
+        <p className="flex items-center gap-3 text-[12px] font-medium uppercase tracking-[0.42em] text-[#b49bff]">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#c711e1] shadow-[0_0_12px_#c711e1]" /> {t("eyebrow")}
+        </p>
+        <h2 className="cta-title mt-6 max-w-3xl text-[clamp(2.4rem,5.5vw,4.6rem)] leading-[1.02]">{t("title")}</h2>
+        <p className="mt-5 max-w-xl text-lg text-white/60">{t("sub")}</p>
+        <div className="mt-10 flex flex-wrap items-center gap-4">
+          <Link href="/download" className="cta-btn group relative inline-flex items-center gap-3 rounded-full px-9 py-4 text-lg font-semibold text-white">
+            {t("button")} <ArrowUpRight className="transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </Link>
+          <span className="rounded-full border border-white/15 bg-white/[.03] px-5 py-3 font-mono text-[13px] tracking-wider text-white/55 backdrop-blur">
+            WINDOWS · MACOS · v1.0.0
+          </span>
+        </div>
+      </div>
     </section>
   );
 }

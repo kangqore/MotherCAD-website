@@ -159,8 +159,10 @@ export function IndustriesScene({ s, i }: { s: StoryState; i: number }) {
       const pres = itemPresence(off);
       if (off > 1.6 || (off < 0 && pres <= 0.002)) { g.visible = false; return; }
       g.visible = true;
-      if (off > 0) { g.position.set(-off * GAP, 0, -off * 0.6); g.scale.setScalar(1); }
-      else { g.position.set(0, off * 1.1, 0); g.scale.setScalar(Math.max(0.0001, pres)); }
+      // rest in place while being marked; arrive from the far side before, sink away after
+      if (off > 0.32) { const o = off - 0.32; g.position.set(-o * GAP, 0, -o * 0.6); g.scale.setScalar(1); }
+      else if (off < -0.36) { const o = off + 0.36; g.position.set(0, o * 1.6, 0); g.scale.setScalar(Math.max(0.0001, pres)); }
+      else { g.position.set(0, 0, 0); g.scale.setScalar(1); }
     });
 
     if (hd) {
