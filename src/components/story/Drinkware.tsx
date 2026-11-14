@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { Beam, Engraver, Holo, PAL, Sparks, type Op } from "../three/kit";
+import { sound } from "@/lib/sound";
 import { local, smooth, type StoryState } from "./store";
 
 type V2 = [number, number];
@@ -192,7 +193,8 @@ function Product({ spec, mats, geos }: { spec: Spec; mats: Mats; geos: Record<st
 
 const TARGET_H = 2.2;
 const FLOOR = -0.62;
-const ENGRAVE_SECONDS = 4.4;
+const ENGRAVE_SECONDS = 3.4;
+const RISE = 0.9; // seconds for the new product to rise in
 
 export function DrinkwareScene({ s, i }: { s: StoryState; i: number }) {
   const eng = useMemo(() => {
@@ -233,6 +235,9 @@ export function DrinkwareScene({ s, i }: { s: StoryState; i: number }) {
   const start = useRef(-1);
   const lastProduct = useRef(-1);
   const on = useRef(0);
+  const changedAt = useRef(-10);
+  const boost = useRef(0);
+  const ring = useRef<THREE.Mesh>(null);
   const a = useMemo(() => new THREE.Vector3(), []);
   const b = useMemo(() => new THREE.Vector3(), []);
 
@@ -244,8 +249,11 @@ export function DrinkwareScene({ s, i }: { s: StoryState; i: number }) {
     const inView = t > 0 && t < 1;
     // (re)start engraving when a product is chosen while the chapter is on screen
     if (inView && s.product !== lastProduct.current) {
+      if (lastProduct.current >= 0) sound?.whoosh();
       lastProduct.current = s.product;
-      start.current = now + 0.7;
+      changedAt.current = now;
+      boost.current = 9; // spin burst
+      start.current = now + RISE + 0.35;
     }
     const el = start.current < 0 ? -1 : now - start.current;
     const prog = el < 0 ? 0 : smooth(el / ENGRAVE_SECONDS);
@@ -260,17 +268,21 @@ export function DrinkwareScene({ s, i }: { s: StoryState; i: number }) {
       while (target - angle.current > Math.PI) target -= Math.PI * 2;
       while (target - angle.current < -Math.PI) target += Math.PI * 2;
       angle.current += (target - angle.current) * 0.16;
-    } else angle.current += dt * 0.32;
+    } else angle.current += dt * (0.32 + boost.current);
+    boost.current *= Math.pow(0.04, dt); // decays over ~1s
 
     items.current.forEach((g, k) => {
       if (!g) return;
       const want = k === s.product ? 1 : 0;
       const cur = (g.userData.k as number | undefined) ?? want;
-      const nk = cur + (want - cur) * 0.1;
+      // incoming rises over RISE seconds; outgoing sinks away faster
+      const step = want ? dt / RISE : dt / 0.45;
+      const nk = want ? Math.min(1, cur + step) : Math.max(0, cur - step);
       g.userData.k = nk;
-      g.visible = nk > 0.01;
-      g.scale.setScalar(Math.max(0.0001, 0.6 + 0.4 * nk));
-      g.position.y = (1 - nk) * -0.4;
+      const e = smooth(nk);
+      g.visible = nk > 0.001;
+      g.scale.setScalar(Math.max(0.0001, e));
+      g.position.y = (1 - e) * (want ? -0.9 : -0.5);
       const sp = spinners.current[k];
       if (sp) sp.rotation.y = angle.current;
     });
@@ -282,6 +294,21 @@ export function DrinkwareScene({ s, i }: { s: StoryState; i: number }) {
     const y = spec.band[1] - v * (spec.band[1] - spec.band[0]);
     b.set(0, FLOOR + y * sc, (radiusAt(spec.outer, y) + 0.006) * sc);
     a.set(0, 2.05, 1.05);
+
+    // glowing laser ring sweeping up the new product
+    const rt = (now - changedAt.current - RISE * 0.6) / 0.8;
+    if (ring.current) {
+      const m = ring.current.material as THREE.MeshBasicMaterial;
+      if (rt > 0 && rt < 1) {
+        const yy = rt * heightOf(spec);
+        const rr = (radiusAt(spec.outer, Math.min(yy, spec.outer[spec.outer.length - 1][1])) + 0.05) * sc;
+        ring.current.visible = true;
+        ring.current.position.y = FLOOR + yy * sc;
+        ring.current.scale.set(rr, rr, 1);
+        m.opacity = Math.sin(rt * Math.PI);
+      } else ring.current.visible = false;
+    }
+    if (inView && rt > 0 && rt < 1) s.laser[i] = Math.max(s.laser[i], 0.35);
   });
 
   if (!mats) return null;
@@ -306,6 +333,10 @@ export function DrinkwareScene({ s, i }: { s: StoryState; i: number }) {
           </group>
         );
       })}
+      <mesh ref={ring} rotation={[Math.PI / 2, 0, 0]} visible={false}>
+        <torusGeometry args={[1, 0.012, 8, 128]} />
+        <meshBasicMaterial color={PAL.magenta} transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+      </mesh>
       {/* glossy black floor that dims the reflection */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, FLOOR + 0.001, 0]} renderOrder={3}>
         <circleGeometry args={[3.2, 64]} />

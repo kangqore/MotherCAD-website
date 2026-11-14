@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { ArrowRight, CornerDownLeft } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { CHAPTERS, createStore } from "./store";
+import { createStore } from "./store";
 import { sound } from "@/lib/sound";
 
 const StoryStage = dynamic(() => import("./StoryStage"), { ssr: false });
@@ -23,6 +23,12 @@ export default function Story() {
   const section = useRef<HTMLElement>(null);
   const active = useRef(false);
   const [mounted, setMounted] = useState(false);
+  // the drinkware chapter is 3 screens long so scrolling walks through every product
+  const weights = useMemo(() => chapters.map((c) => (c.pick === "product" ? 3 : 1)), [chapters]);
+  const total = weights.reduce((x, y) => x + y, 0);
+  const productChapter = chapters.findIndex((c) => c.pick === "product");
+  const productCount = chapters[productChapter]?.items?.length ?? 1;
+  const P0 = 0.04, P1 = 0.7; // product range within the chapter (camera glides after .72)
   const [chapter, setChapter] = useState(0);
   const [progress, setProgress] = useState(0);
   const [picks, setPicks] = useState({ product: 0, industry: 0 });
@@ -40,11 +46,22 @@ export default function Story() {
     io.observe(el);
     const onScroll = () => {
       const r = el.getBoundingClientRect();
-      const total = r.height - window.innerHeight;
-      const p = Math.max(0, Math.min(1, -r.top / Math.max(1, total)));
-      store.cf = p * CHAPTERS - 0.0001;
+      const totalPx = r.height - window.innerHeight;
+      const p = Math.max(0, Math.min(1, -r.top / Math.max(1, totalPx)));
+      let x = p * total - 0.0001, ci = 0;
+      while (ci < weights.length - 1 && x >= weights[ci]) { x -= weights[ci]; ci++; }
+      const frac = Math.max(0, Math.min(0.9999, x / weights[ci]));
+      store.cf = ci + frac;
       setProgress(p);
-      setChapter(Math.min(CHAPTERS - 1, Math.floor(p * CHAPTERS)));
+      setChapter(ci);
+      if (productChapter >= 0) {
+        const k = ci < productChapter ? 0 : ci > productChapter ? productCount - 1
+          : Math.max(0, Math.min(productCount - 1, Math.floor(((frac - P0) / (P1 - P0)) * productCount)));
+        if (k !== store.product) {
+          store.product = k;
+          setPicks((pk) => ({ ...pk, product: k }));
+        }
+      }
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -54,7 +71,7 @@ export default function Story() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, [store]);
+  }, [store, weights, total, productChapter, productCount]);
 
   const engrave = () => {
     store.name = name.trim() || "Cadcom";
@@ -63,8 +80,17 @@ export default function Story() {
   };
   const pick = (kind: "product" | "industry", k: number) => {
     setPicks((p) => ({ ...p, [kind]: k }));
-    if (kind === "product") store.product = k;
-    else {
+    if (kind === "product") {
+      // scroll to the spot in the chapter where this product shows
+      const el = section.current;
+      if (el) {
+        const before = weights.slice(0, productChapter).reduce((x, y) => x + y, 0);
+        const frac = P0 + ((k + 0.5) / productCount) * (P1 - P0);
+        const p = (before + frac * weights[productChapter]) / total;
+        const top = el.getBoundingClientRect().top + window.scrollY + p * (el.offsetHeight - window.innerHeight);
+        window.scrollTo({ top, behavior: "smooth" });
+      }
+    } else {
       store.industry = k;
       store.industryStamp = performance.now();
     }
@@ -72,7 +98,7 @@ export default function Story() {
   };
 
   return (
-    <section ref={section} id="story" className="story relative bg-[#030203] text-[#f2ede8]" style={{ height: `${CHAPTERS * 100 + 40}vh` }}>
+    <section ref={section} id="story" className="story relative bg-[#030203] text-[#f2ede8]" style={{ height: `${total * 100 + 40}vh` }}>
       {/* sticky WebGL stage */}
       <div className="sticky top-0 h-screen w-full overflow-hidden">
         {mounted && <StoryStage s={store} active={active} />}
@@ -95,7 +121,8 @@ export default function Story() {
       {/* chapters scroll over the stage */}
       <div className="relative z-10 -mt-[100vh]">
         {chapters.map((c, i) => (
-          <div key={i} className={`container-k flex min-h-screen items-center ${i % 2 ? "md:justify-end" : ""}`}>
+          <div key={i} style={{ height: `${weights[i] * 100}vh` }}>
+          <div className={`container-k sticky top-0 flex h-screen items-center ${i % 2 ? "md:justify-end" : ""}`}>
             <div className={`story-copy max-w-[520px] py-24 transition-all duration-700 ${chapter === i ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"}`}>
               <p className="text-[12px] font-medium uppercase tracking-[0.42em] text-white/55">{c.eyebrow}</p>
               <h2 className="story-title mt-6 whitespace-pre-line text-[clamp(2.6rem,5.4vw,5rem)] leading-[1.02]">{c.title}</h2>
@@ -138,6 +165,7 @@ export default function Story() {
                 </Link>
               )}
             </div>
+          </div>
           </div>
         ))}
       </div>
