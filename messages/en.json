@@ -343,6 +343,7 @@
       "Rotary",
       "Drinkware",
       "Jewellery",
+      "Flat work",
       "Serial",
       "Label & log",
       "Industries",
@@ -693,6 +694,66 @@
           "Bar Necklace"
         ],
         "pick": "jewel"
+      },
+      {
+        "eyebrow": "Flat work",
+        "title": "Leather, wood\nand metal cards.",
+        "body": "Not everything is round. Engrave, score and cut flat pieces with the same tools — patches, signs, coasters and business cards.",
+        "pick": "flat",
+        "items": [
+          "Leather patches",
+          "Wood signs",
+          "Business cards"
+        ],
+        "details": [
+          "Hat patches, wallet panels, keychains and labels. A CO₂ or diode laser darkens the leather without burning through, then cuts the shape in the same job.",
+          "Plywood, MDF and hardwood signs, coasters and ornaments. Cadcom engraves fills and line art first and cuts inner shapes before outer edges, so pieces stay in place.",
+          "Anodized aluminium cards marked in one run: a fiber laser removes the coating to bright bare metal. Lay out a full sheet with variable names."
+        ],
+        "kv": [
+          [
+            [
+              "Material",
+              "Veg-tan, PU and suede leather"
+            ],
+            [
+              "Laser",
+              "CO₂ · diode"
+            ],
+            [
+              "Ideas",
+              "Patches, wallets, keychains, labels"
+            ]
+          ],
+          [
+            [
+              "Material",
+              "Plywood, MDF, hardwood"
+            ],
+            [
+              "Laser",
+              "CO₂ · diode"
+            ],
+            [
+              "Ideas",
+              "Signs, coasters, ornaments, puzzles"
+            ]
+          ],
+          [
+            [
+              "Material",
+              "Anodized aluminium, stainless"
+            ],
+            [
+              "Laser",
+              "Fiber · MOPA"
+            ],
+            [
+              "Ideas",
+              "Business cards, name tags, plates"
+            ]
+          ]
+        ]
       },
       {
         "eyebrow": "Serial & batch",

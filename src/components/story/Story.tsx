@@ -9,8 +9,8 @@ import { createStore, type Lib } from "./store";
 import { sound } from "@/lib/sound";
 import { hasWebGL } from "@/lib/webgl";
 
-type Kind = "machine" | "product" | "jewel" | "feature" | "source" | "ui" | "industry";
-const SCROLL_KINDS: Kind[] = ["machine", "product", "jewel", "feature", "source", "ui", "industry"];
+type Kind = "machine" | "product" | "jewel" | "feature" | "source" | "ui" | "industry" | "flat";
+const SCROLL_KINDS: Kind[] = ["machine", "product", "jewel", "feature", "source", "ui", "industry", "flat"];
 
 const StoryStage = dynamic(() => import("./StoryStage"), { ssr: false });
 
@@ -45,7 +45,7 @@ export default function Story() {
   const P0 = 0.03, P1 = 0.66; // item range within the chapter (camera glides after .72)
   const [chapter, setChapter] = useState(0);
   const [progress, setProgress] = useState(0);
-  const [picks, setPicks] = useState<Record<Kind, number>>({ machine: 0, product: 0, jewel: 0, feature: 0, source: 0, ui: 0, industry: 0 });
+  const [picks, setPicks] = useState<Record<Kind, number>>({ machine: 0, product: 0, jewel: 0, feature: 0, source: 0, ui: 0, industry: 0, flat: 0 });
   const [name, setName] = useState("");
 
   useEffect(() => {
