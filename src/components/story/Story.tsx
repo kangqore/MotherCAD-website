@@ -1,0 +1,143 @@
+"use client";
+// Part 2 — the cinematic, PiStudio-style scroll story after "The Cadcom Effect".
+import { useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { useTranslations } from "next-intl";
+import { ArrowRight, CornerDownLeft } from "lucide-react";
+import { Link } from "@/i18n/navigation";
+import { CHAPTERS, createStore } from "./store";
+import { sound } from "@/lib/sound";
+
+const StoryStage = dynamic(() => import("./StoryStage"), { ssr: false });
+
+type Chapter = {
+  eyebrow: string; title: string; body: string; note?: string; stat?: string; statLabel?: string;
+  placeholder?: string; hint?: string; items?: string[]; cta?: string;
+};
+
+export default function Story() {
+  const t = useTranslations("story");
+  const chapters = t.raw("chapters") as Chapter[];
+  const rail = t.raw("rail") as string[];
+  const store = useMemo(() => createStore(), []);
+  const section = useRef<HTMLElement>(null);
+  const active = useRef(false);
+  const [mounted, setMounted] = useState(false);
+  const [chapter, setChapter] = useState(0);
+  const [progress, setProgress] = useState(0);
+  const [industry, setIndustry] = useState(0);
+  const [name, setName] = useState("");
+
+  useEffect(() => {
+    const el = section.current;
+    if (!el) return;
+    // mount WebGL a little before the section scrolls into view
+    const io = new IntersectionObserver(([e]) => {
+      active.current = e.isIntersecting;
+      if (e.isIntersecting) setMounted(true);
+      if (!e.isIntersecting) sound?.laser(0);
+    }, { rootMargin: "600px 0px" });
+    io.observe(el);
+    const onScroll = () => {
+      const r = el.getBoundingClientRect();
+      const total = r.height - window.innerHeight;
+      const p = Math.max(0, Math.min(1, -r.top / Math.max(1, total)));
+      store.cf = p * CHAPTERS - 0.0001;
+      setProgress(p);
+      setChapter(Math.min(CHAPTERS - 1, Math.floor(p * CHAPTERS)));
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      io.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [store]);
+
+  const engrave = () => {
+    store.name = name.trim() || "Cadcom";
+    store.nameStamp = performance.now();
+    sound?.click();
+  };
+  const pick = (k: number) => {
+    setIndustry(k);
+    store.industry = k;
+    store.industryStamp = performance.now();
+    sound?.click();
+  };
+
+  return (
+    <section ref={section} id="story" className="story relative bg-[#030203] text-[#f2ede8]" style={{ height: `${CHAPTERS * 100 + 40}vh` }}>
+      {/* sticky WebGL stage */}
+      <div className="sticky top-0 h-screen w-full overflow-hidden">
+        {mounted && <StoryStage s={store} active={active} />}
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#030203] to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#030203] to-transparent" />
+        {/* progress rail */}
+        <div className="absolute right-6 top-1/2 hidden -translate-y-1/2 flex-col items-end gap-5 lg:flex">
+          {rail.map((r, k) => (
+            <div key={r} className="flex items-center gap-3">
+              <span className={`text-[10px] uppercase tracking-[0.3em] transition ${k === chapter ? "text-[#f0a57a]" : "text-white/0"}`}>{r}</span>
+              <span className={`h-px transition-all ${k === chapter ? "w-6 bg-[#f0a57a]" : "w-3 bg-white/30"}`} />
+            </div>
+          ))}
+          <div className="absolute -right-[3px] top-0 h-full w-px bg-white/10">
+            <span className="absolute -left-[2px] h-[5px] w-[5px] rounded-full bg-[#ff7a1a] shadow-[0_0_10px_#ff7a1a]" style={{ top: `${progress * 100}%` }} />
+          </div>
+        </div>
+      </div>
+
+      {/* chapters scroll over the stage */}
+      <div className="relative z-10 -mt-[100vh]">
+        {chapters.map((c, i) => (
+          <div key={i} className={`container-k flex min-h-screen items-center ${i % 2 ? "md:justify-end" : ""}`}>
+            <div className={`story-copy max-w-[520px] py-24 transition-all duration-700 ${chapter === i ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"}`}>
+              <p className="text-[12px] font-medium uppercase tracking-[0.42em] text-white/55">{c.eyebrow}</p>
+              <h2 className="story-title mt-6 whitespace-pre-line text-[clamp(2.6rem,5.4vw,5rem)] leading-[1.02]">{c.title}</h2>
+              <p className="mt-7 text-[19px] leading-relaxed text-white/70">{c.body}</p>
+
+              {c.note && <p className="mt-6 flex items-center gap-3 text-[15px] text-white/55"><span className="h-1.5 w-1.5 rounded-full bg-[#ff7a1a]" />{c.note}</p>}
+
+              {c.stat && (
+                <p className="mt-9 flex items-baseline gap-4">
+                  <span className="text-5xl font-light tracking-tight text-white">{c.stat}</span>
+                  <span className="text-[12px] uppercase tracking-[0.35em] text-white/50">{c.statLabel}</span>
+                </p>
+              )}
+
+              {c.placeholder && (
+                <div className="mt-9 rounded-2xl border border-dashed border-[#e0955f]/50 p-3">
+                  <form onSubmit={(e) => { e.preventDefault(); engrave(); }} className="flex items-center gap-2 rounded-full border border-white/15 bg-white/[.04] py-1.5 pl-6 pr-1.5">
+                    <input value={name} onChange={(e) => setName(e.target.value)} maxLength={18} placeholder={c.placeholder} aria-label={c.placeholder}
+                      className="w-full bg-transparent text-lg text-white placeholder:text-white/40 focus:outline-none" />
+                    <button type="submit" aria-label="Engrave" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/20 text-white/80 transition hover:border-[#f0a57a] hover:text-[#f0a57a]"><CornerDownLeft size={18} /></button>
+                  </form>
+                  <p className="mt-2 px-3 text-[13px] text-white/45">{c.hint}</p>
+                </div>
+              )}
+
+              {c.items && (
+                <div className="mt-9 flex flex-wrap gap-x-7 gap-y-4">
+                  {c.items.map((it, k) => (
+                    <button key={it} onClick={() => pick(k)}
+                      className={`border-b pb-1.5 text-[13px] font-medium uppercase tracking-[0.3em] transition ${industry === k ? "border-[#f0a57a] text-white" : "border-transparent text-white/50 hover:text-white/80"}`}>
+                      {it}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {c.cta && (
+                <Link href="/download" className="story-cta mt-10 inline-flex items-center gap-3 rounded-full px-8 py-4 text-[14px] font-semibold uppercase tracking-[0.3em] text-[#1a0d06]">
+                  {c.cta} <ArrowRight size={18} />
+                </Link>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}

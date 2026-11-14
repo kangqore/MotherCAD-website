@@ -60,3 +60,17 @@ h1, h2, .font-display {
 @media (prefers-reduced-motion: reduce) {
   .slab { animation: none; }
 }
+
+/* Sound toggle equaliser */
+.eq-bar { animation: eq 0.9s ease-in-out infinite alternate; transform-origin: bottom; }
+@keyframes eq { 0% { transform: scaleY(.3); } 100% { transform: scaleY(1); } }
+
+/* ---------- Part 2: cinematic story ---------- */
+.story .story-title { font-weight: 300 !important; letter-spacing: -0.035em; }
+.story-copy { text-shadow: 0 2px 30px rgba(0,0,0,.85); }
+.story-cta {
+  background: linear-gradient(110deg, #ff2bd6 0%, #ff5a3c 35%, #e0955f 65%, #ffd23f 100%);
+  box-shadow: 0 10px 40px -10px rgba(255, 90, 60, .7);
+  transition: filter .2s, transform .2s;
+}
+.story-cta:hover { filter: brightness(1.1); transform: translateY(-1px); }

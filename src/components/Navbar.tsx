@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ChevronDown, Globe, Menu, Search, X } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import Logo from "./Logo";
+import SoundToggle from "./SoundToggle";
 
 export default function Navbar() {
   const t = useTranslations("nav");
@@ -27,7 +28,7 @@ export default function Navbar() {
       <div className="flex h-full items-center justify-between px-4 md:px-7">
         <Link href="/" aria-label="Cadcom home"><Logo /></Link>
 
-        <nav className="hidden items-center gap-8 lg:flex">
+        <nav className="hidden items-center gap-6 lg:flex">
           {items.map((i) => (
             <Link key={i.label} href={i.href} className="flex items-center gap-1.5 text-[17px] text-white/85 transition hover:text-white">
               {i.label}{i.drop && <ChevronDown size={20} strokeWidth={1.75} />}
@@ -36,13 +37,15 @@ export default function Navbar() {
           <Link href={pathname} locale={other} className="flex items-center gap-1.5 text-[17px] text-white/85 hover:text-white" aria-label="Change language">
             <Globe size={18} /> {other === "hi" ? "हिन्दी" : "English"}
           </Link>
+          <SoundToggle />
           <button aria-label="Search" className="text-white/80 hover:text-white"><Search size={24} strokeWidth={1.75} /></button>
           <Link href="/download" className="btn btn-brand !px-8 !py-[9px] !text-[17px]">{t("getStarted")}</Link>
         </nav>
 
-        <button className="text-white lg:hidden" onClick={() => setOpen(!open)} aria-label="Menu">
+        <div className="flex items-center gap-3 lg:hidden"><SoundToggle className="!px-3" />
+        <button className="text-white" onClick={() => setOpen(!open)} aria-label="Menu">
           {open ? <X /> : <Menu />}
-        </button>
+        </button></div>
       </div>
 
       {open && (

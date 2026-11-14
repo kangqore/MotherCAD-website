@@ -32,13 +32,13 @@ export default function Hero() {
 
       <div className="flex flex-col gap-2">
         {cards.map(({ k, icon: Icon, href }) => (
-          <Link key={k} href={href} className="group flex items-center gap-6 rounded-xl bg-[#150d5c]/60 px-7 py-[22px] backdrop-blur-md transition hover:bg-[#22149a]/70">
+          <Link key={k} href={href} className="group flex items-center gap-6 rounded-xl bg-[#150d5c]/55 px-7 py-[22px] backdrop-blur-[3px] transition hover:bg-[#22149a]/70">
             <Icon size={42} strokeWidth={1.1} className="text-white/85" />
             <span className="flex-1 text-[17px]">{t(`cards.${k}`)}</span>
             <ArrowRight className="transition group-hover:translate-x-1" />
           </Link>
         ))}
-        <Link href="/#why" className="group flex items-center gap-6 rounded-xl bg-[#6a45f0]/60 px-7 py-[22px] backdrop-blur-md transition hover:bg-[#7f52ff]/80">
+        <Link href="/#why" className="group flex items-center gap-6 rounded-xl bg-[#6a45f0]/55 px-7 py-[22px] backdrop-blur-[3px] transition hover:bg-[#7f52ff]/80">
           <LogoMark className="h-[42px] w-[42px]" />
           <span className="flex-1 text-[17px]">{t("cards.tour")}</span>
           <ArrowRight className="transition group-hover:translate-x-1" />

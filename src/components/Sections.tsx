@@ -15,7 +15,7 @@ export function Effect() {
             <h2 className="text-[clamp(1.8rem,3vw,2.6rem)] font-semibold">{t("title")}</h2>
             <p className="mt-3 text-[clamp(1.2rem,2vw,2rem)] font-light">{t("subtitle")}</p>
           </div>
-          <Link href="/#why" className="btn btn-white self-start">{t("cta")} <ArrowUpRight /></Link>
+          <Link href="/#story" className="btn btn-white self-start">{t("cta")} <ArrowUpRight /></Link>
         </div>
         <div className="relative min-h-[280px] [clip-path:polygon(0_0,100%_0,100%_100%,25%_100%)] bg-gradient-to-br from-[#f7a35c] via-[#e44890] to-[#7f52ff]">
           {/* Original laser-themed illustration */}

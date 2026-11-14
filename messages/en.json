@@ -261,5 +261,62 @@
         "a": "Most common galvo controller boards and gantry controllers. See the hardware page for the full list."
       }
     ]
+  },
+  "story": {
+    "rail": [
+      "Mark",
+      "Rotary",
+      "Jewellery",
+      "Serial",
+      "Industries",
+      "Every laser"
+    ],
+    "chapters": [
+      {
+        "eyebrow": "Fiber · CO₂ · UV · MOPA",
+        "title": "Marks anything\nyou can aim at.",
+        "body": "Steel, aluminium, brass, plastics, ceramics. Cadcom drives the galvo at full speed and puts every line exactly where you drew it — logos, QR codes, serials, photos.",
+        "note": "Watch the beam trace the code, line by line."
+      },
+      {
+        "eyebrow": "Rotary · 360°",
+        "title": "Wrap it.\nSeamlessly.",
+        "body": "Cylinders, tumblers, pens and tools. Cadcom splits the design into segments, rotates the part and stitches every pass together so the seam disappears.",
+        "stat": "0.01°",
+        "statLabel": "Rotary resolution"
+      },
+      {
+        "eyebrow": "3D & jewellery",
+        "title": "Precision you\ncan wear.",
+        "body": "Names, dates and patterns on rings and pendants, with surface compensation for curved metal. Type a name and watch it engrave.",
+        "placeholder": "Type a name",
+        "hint": "Press enter to engrave it on the ring"
+      },
+      {
+        "eyebrow": "Serial & batch",
+        "title": "One design.\nTen thousand parts.",
+        "body": "Auto-incrementing serials, dates and DataMatrix codes, pulled live from Excel, CSV or your MES. Every part gets its own mark — no re-typing, no mistakes.",
+        "stat": "SN-1001 →",
+        "statLabel": "Counts itself"
+      },
+      {
+        "eyebrow": "Built for industry",
+        "title": "From jewellery\nto jet engines.",
+        "body": "Pick an industry and see what Cadcom marks there every day.",
+        "items": [
+          "Automotive",
+          "Medical",
+          "Electronics",
+          "Jewellery",
+          "Signage"
+        ]
+      },
+      {
+        "eyebrow": "Hardware",
+        "title": "One software.\nEvery laser.",
+        "body": "Design once in Cadcom and send the job to fiber, CO₂, UV or MOPA — through galvo controllers or gantry systems. Windows and macOS.",
+        "cta": "Download free trial"
+      }
+    ]
   }
 }

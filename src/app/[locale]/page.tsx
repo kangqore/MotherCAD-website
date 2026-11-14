@@ -1,9 +1,10 @@
 import { setRequestLocale } from "next-intl/server";
 import Hero from "@/components/Hero";
 import HeroArt from "@/components/HeroArt";
+import HeroMachineLazy from "@/components/HeroMachineLazy";
 import WhyCadcom from "@/components/WhyCadcom";
-import { Business, Community, CtaBand, Effect, InAction, News, Partners, Pipeline, SmartFactory } from "@/components/Sections";
-import { getAllNews } from "@/lib/news";
+import { CtaBand, Effect } from "@/components/Sections";
+import Story from "@/components/story/Story";
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -12,19 +13,14 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     <>
       <div className="relative">
         <HeroArt />
+        <HeroMachineLazy />
         <div className="relative">
           <Hero />
           <WhyCadcom />
         </div>
       </div>
       <Effect />
-      <SmartFactory />
-      <News items={getAllNews(locale)} locale={locale} />
-      <InAction />
-      <Business />
-      <Pipeline />
-      <Community />
-      <Partners />
+      <Story />
       <CtaBand />
     </>
   );
