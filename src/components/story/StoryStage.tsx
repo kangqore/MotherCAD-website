@@ -8,12 +8,13 @@ import { Embers, PAL } from "../three/kit";
 import { CHAPTERS, STATION_GAP, smooth, type StoryState } from "./store";
 import { DrinkwareScene } from "./Drinkware";
 import { JewelleryScene } from "./Jewellery";
+import { IndustrialScene } from "./Industrial";
 import { IndustryScene, MarkScene, PipelineScene, RotaryScene, SerialScene } from "./Scenes";
 import { sound } from "@/lib/sound";
 
 // text sits left on even chapters → object sits right (and vice versa)
 const side = (i: number) => (i % 2 === 0 ? 1.75 : -1.75);
-const SCENES = [MarkScene, RotaryScene, DrinkwareScene, JewelleryScene, SerialScene, IndustryScene, PipelineScene];
+const SCENES = [IndustrialScene, MarkScene, RotaryScene, DrinkwareScene, JewelleryScene, SerialScene, IndustryScene, PipelineScene];
 
 // Dark photo studio for reflections: black room with a few softboxes and a copper
 // kicker, prefiltered locally (no HDR download). Gives deep blacks + crisp highlights.
@@ -99,7 +100,7 @@ export default function StoryStage({ s, active }: { s: StoryState; active: React
       {SCENES.map((Scene, i) => (
         <group key={i} position={[i * STATION_GAP + side(i), 0, 0]}>
           <pointLight position={[-2, 2, 2.5]} intensity={14} color={PAL.copper} distance={9} />
-          <pointLight position={[2.5, -0.5, 2]} intensity={10} color={PAL.magenta} distance={8} />
+          <pointLight position={[2.5, -0.5, 2]} intensity={4} color={PAL.magenta} distance={8} />
           <group scale={0.74}>
             <Scene s={s} i={i} />
           </group>

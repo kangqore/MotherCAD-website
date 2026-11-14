@@ -264,6 +264,7 @@
   },
   "story": {
     "rail": [
+      "Factory",
       "Mark",
       "Rotary",
       "Drinkware",
@@ -273,6 +274,20 @@
       "Every laser"
     ],
     "chapters": [
+      {
+        "eyebrow": "Heavy industry",
+        "title": "Built for the\nfactory floor.",
+        "body": "Steel coils and billets, engine blocks, crankshafts, gears and brake discs. Cadcom marks heat numbers, VINs and DataMatrix codes that survive paint, heat and decades of service — straight from your MES, on steel plants and automotive lines.",
+        "items": [
+          "Steel Coil",
+          "Steel Billets",
+          "Engine Block",
+          "Crankshaft",
+          "Gear",
+          "Brake Disc"
+        ],
+        "pick": "machine"
+      },
       {
         "eyebrow": "Fiber · CO₂ · UV · MOPA",
         "title": "Marks anything\nyou can aim at.",
