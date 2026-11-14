@@ -1,10 +1,15 @@
 "use client";
 import dynamic from "next/dynamic";
+import { useEffect, useState } from "react";
+import { hasWebGL } from "@/lib/webgl";
 
 // WebGL only runs in the browser — skip it during server rendering.
 const HeroMachine = dynamic(() => import("./HeroMachine"), { ssr: false });
 
 export default function HeroMachineLazy() {
+  const [gl, setGl] = useState(false);
+  useEffect(() => setGl(hasWebGL()), []);
+  if (!gl) return null; // no WebGL: keep the static hero art
   return (
     <div className="pointer-events-none absolute inset-x-0 top-0 hidden h-[780px] md:block" aria-hidden>
       <div className="absolute inset-y-0 left-[30%] right-[14%]">
