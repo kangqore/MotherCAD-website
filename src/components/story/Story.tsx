@@ -1,6 +1,6 @@
 "use client";
 // Part 2 — the cinematic, PiStudio-style scroll story after "The Cadcom Effect".
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { ArrowRight, CornerDownLeft } from "lucide-react";
@@ -8,15 +8,15 @@ import { Link } from "@/i18n/navigation";
 import { createStore, type Lib } from "./store";
 import { sound } from "@/lib/sound";
 
-type Kind = "machine" | "product" | "jewel" | "feature" | "industry";
-const SCROLL_KINDS: Kind[] = ["machine", "product", "jewel", "feature"];
+type Kind = "machine" | "product" | "jewel" | "feature" | "source" | "ui" | "industry";
+const SCROLL_KINDS: Kind[] = ["machine", "product", "jewel", "feature", "source", "ui"];
 
 const StoryStage = dynamic(() => import("./StoryStage"), { ssr: false });
 
 type Chapter = {
   eyebrow: string; title: string; body: string; note?: string; stat?: string; statLabel?: string;
   placeholder?: string; hint?: string; items?: string[]; pick?: Kind; cta?: string;
-  details?: string[]; stats?: { v: string; l: string }[]; steps?: string[]; weight?: number;
+  details?: string[]; kv?: [string, string][][]; stats?: { v: string; l: string }[]; steps?: string[]; weight?: number;
 };
 
 export default function Story() {
@@ -43,7 +43,7 @@ export default function Story() {
   const P0 = 0.03, P1 = 0.66; // item range within the chapter (camera glides after .72)
   const [chapter, setChapter] = useState(0);
   const [progress, setProgress] = useState(0);
-  const [picks, setPicks] = useState<Record<Kind, number>>({ machine: 0, product: 0, jewel: 0, feature: 0, industry: 0 });
+  const [picks, setPicks] = useState<Record<Kind, number>>({ machine: 0, product: 0, jewel: 0, feature: 0, source: 0, ui: 0, industry: 0 });
   const [name, setName] = useState("");
 
   useEffect(() => {
@@ -140,8 +140,8 @@ export default function Story() {
           <div className={`container-k sticky top-0 flex h-screen items-center ${i % 2 ? "md:justify-end" : ""}`}>
             <div className={`story-copy max-w-[520px] py-24 transition-all duration-700 ${chapter === i ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"}`}>
               <p className="text-[12px] font-medium uppercase tracking-[0.42em] text-white/55">{c.eyebrow}</p>
-              <h2 className="story-title mt-6 whitespace-pre-line text-[clamp(2.6rem,5.4vw,5rem)] leading-[1.02]">{c.title}</h2>
-              <p className="mt-7 text-[19px] leading-relaxed text-white/70">{c.body}</p>
+              <h2 className={`story-title mt-6 whitespace-pre-line leading-[1.02] ${c.details ? "text-[clamp(2.2rem,4vw,3.6rem)]" : "text-[clamp(2.6rem,5.4vw,5rem)]"}`}>{c.title}</h2>
+              <p className={`leading-relaxed text-white/70 ${c.details ? "mt-5 text-[17px]" : "mt-7 text-[19px]"}`}>{c.body}</p>
 
               {c.note && <p className="mt-6 flex items-center gap-3 text-[15px] text-white/55"><span className="h-1.5 w-1.5 rounded-full bg-[#9b7bff]" />{c.note}</p>}
 
@@ -185,22 +185,35 @@ export default function Story() {
                 </ol>
               )}
 
-              {c.details && c.items && (
-                <div className="mt-9">
-                  <div className="flex gap-1" aria-hidden>
-                    {c.items.map((_, k) => (
-                      <span key={k} className={`h-[3px] flex-1 rounded-full transition-colors duration-500 ${k <= picks.feature ? "bg-gradient-to-r from-[#7f52ff] to-[#c711e1]" : "bg-white/15"}`} />
-                    ))}
+              {c.details && c.items && c.pick && (() => {
+                const idx = picks[c.pick];
+                return (
+                  <div className="mt-8">
+                    <div className="flex gap-1" aria-hidden>
+                      {c.items.map((_, k) => (
+                        <span key={k} className={`h-[3px] flex-1 rounded-full transition-colors duration-500 ${k <= idx ? "bg-gradient-to-r from-[#7f52ff] to-[#c711e1]" : "bg-white/15"}`} />
+                      ))}
+                    </div>
+                    <p className="mt-5 text-[12px] uppercase tracking-[0.35em] text-[#b49bff]">
+                      {String(idx + 1).padStart(2, "0")} / {String(c.items.length).padStart(2, "0")}
+                    </p>
+                    <div key={idx} className="feature-swap">
+                      <h3 className="mt-2 text-[26px] font-light leading-tight text-white">{c.items[idx]}</h3>
+                      <p className="mt-2 text-[16px] leading-relaxed text-white/65">{c.details[idx]}</p>
+                      {c.kv?.[idx] && (
+                        <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-5 gap-y-2 border-t border-white/10 pt-4 text-[14px]">
+                          {c.kv[idx].map(([kk, vv]) => (
+                            <Fragment key={kk}>
+                              <dt className="pt-0.5 text-[11px] uppercase tracking-[0.2em] text-white/45">{kk}</dt>
+                              <dd className="text-white/85">{vv}</dd>
+                            </Fragment>
+                          ))}
+                        </dl>
+                      )}
+                    </div>
                   </div>
-                  <p className="mt-6 text-[12px] uppercase tracking-[0.35em] text-[#b49bff]">
-                    {String(picks.feature + 1).padStart(2, "0")} / {String(c.items.length).padStart(2, "0")}
-                  </p>
-                  <div key={picks.feature} className="feature-swap">
-                    <h3 className="mt-3 text-[28px] font-light leading-tight text-white">{c.items[picks.feature]}</h3>
-                    <p className="mt-3 text-[17px] leading-relaxed text-white/65">{c.details[picks.feature]}</p>
-                  </div>
-                </div>
-              )}
+                );
+              })()}
 
               {c.items && !c.details && (
                 <div className="mt-9 flex flex-wrap gap-x-7 gap-y-4">

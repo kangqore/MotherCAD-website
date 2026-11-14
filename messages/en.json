@@ -265,8 +265,9 @@
   "story": {
     "rail": [
       "Factory",
-      "Mark",
+      "Lasers",
       "Inside",
+      "Interface",
       "Rotary",
       "Drinkware",
       "Jewellery",
@@ -296,9 +297,95 @@
       },
       {
         "eyebrow": "Fiber · CO₂ · UV · MOPA",
-        "title": "Marks anything\nyou can aim at.",
-        "body": "Steel, aluminium, brass, plastics, ceramics. Cadcom drives the galvo at full speed and puts every line exactly where you drew it — logos, QR codes, serials, photos.",
-        "note": "Watch the beam trace the code, line by line."
+        "title": "Every source.\nEvery material.",
+        "body": "Cadcom drives fiber, MOPA, CO₂ and UV lasers from one workflow. Scroll to see what each source marks best.",
+        "pick": "source",
+        "items": [
+          "Fiber laser",
+          "MOPA laser",
+          "CO₂ laser",
+          "UV laser"
+        ],
+        "details": [
+          "The workhorse of industrial marking. A 1064 nm beam anneals or engraves metals and hard plastics — crisp logos, serials and DataMatrix codes that last for the life of the part.",
+          "A fiber laser with adjustable pulse width. Short pulses give true black on anodized aluminium and a whole palette of oxide colours on stainless steel.",
+          "A 10.6 µm beam that organic materials absorb. Engraves wood, leather, acrylic, paper and fabric — and cuts them too.",
+          "A 355 nm 'cold' laser that breaks chemical bonds instead of melting. Micro-text and tiny codes on glass, PCBs, medical plastics and food packaging with no heat damage."
+        ],
+        "kv": [
+          [
+            [
+              "Wavelength",
+              "1064 nm"
+            ],
+            [
+              "Best on",
+              "Stainless, aluminium, brass, tool steel, hard plastics"
+            ],
+            [
+              "Typical marks",
+              "Logos, serials, QR / DataMatrix, deep engraving"
+            ],
+            [
+              "Power",
+              "20 – 100 W"
+            ]
+          ],
+          [
+            [
+              "Wavelength",
+              "1064 nm · pulse width 2 – 500 ns"
+            ],
+            [
+              "Best on",
+              "Stainless (colour), anodized aluminium, plastics"
+            ],
+            [
+              "Typical marks",
+              "Colour marking, true-black, fine photos"
+            ],
+            [
+              "Power",
+              "20 – 100 W"
+            ]
+          ],
+          [
+            [
+              "Wavelength",
+              "10.6 µm"
+            ],
+            [
+              "Best on",
+              "Wood, leather, acrylic, glass, paper, fabric"
+            ],
+            [
+              "Typical marks",
+              "Engraving, cutting, photo burning"
+            ],
+            [
+              "Power",
+              "30 – 150 W"
+            ]
+          ],
+          [
+            [
+              "Wavelength",
+              "355 nm"
+            ],
+            [
+              "Best on",
+              "Glass, silicon, PCB, medical plastics, packaging"
+            ],
+            [
+              "Typical marks",
+              "Cold marking, micro-text, 0.15 mm codes"
+            ],
+            [
+              "Power",
+              "3 – 10 W"
+            ]
+          ]
+        ]
       },
       {
         "eyebrow": "Inside Cadcom",
@@ -332,6 +419,170 @@
           "Takes a start signal from a foot pedal or PLC and reports back when the job is done.",
           "The Cadcom SDK lets your own software or a factory MES send jobs to the laser — linking every mark to your database.",
           "Corrects distortion across the marking field, so a 100 mm square really comes out as 100 mm."
+        ]
+      },
+      {
+        "eyebrow": "The Cadcom interface",
+        "title": "Learn it in\nan afternoon.",
+        "body": "Every area of the screen has one job. Scroll to tour the workspace an operator uses every day.",
+        "pick": "ui",
+        "items": [
+          "Screen layout",
+          "Projects & imports",
+          "Editing vectors",
+          "Photos & hatch fill",
+          "Drawing & marking order",
+          "System settings",
+          "Pens & running the job"
+        ],
+        "details": [
+          "Menus and toolbars on top, the marking field in the centre, the Object List and Properties on the left, coloured pens on the right, and Light · Mark · Param along the bottom.",
+          "New starts a blank job, Open loads a saved Cadcom project, Save and Save As keep your work. Import logos and CAD drawings as vectors the laser can follow, or photographs as bitmaps with image processing.",
+          "Group objects so they move together, ungroup to edit one piece, combine paths into a single curve. Every edit has a familiar shortcut.",
+          "Prepare a photo with Invert, Gray, Dither and Lighten. Fill a vector with Hatch: scan lines between its edges, at the spacing and angle you choose.",
+          "Draw points, lines, curves and shapes, add text, barcodes and QR codes. The Object List order decides what marks first — drag to reorder. Time, Input and Output objects add delays and talk to other equipment.",
+          "Choose units, paste offsets and grid spacing, colour the editing environment, set the marking field size and origin, and how often Cadcom auto-saves.",
+          "A pen is a numbered, colour-coded set of laser settings. Give a logo one pen and text another. Then preview with Light (F1), mark with Mark (F2) and configure the machine with Param (F3)."
+        ],
+        "kv": [
+          [
+            [
+              "Top",
+              "File · Edit · Draw · Modify · View · Special · Laser · Help"
+            ],
+            [
+              "Centre",
+              "Workspace, rulers, guides, marking field"
+            ],
+            [
+              "Left",
+              "Object List + Object Properties"
+            ],
+            [
+              "Right",
+              "Mark Parameter — coloured pens"
+            ],
+            [
+              "Bottom",
+              "Light · Mark · Param"
+            ]
+          ],
+          [
+            [
+              "Open job",
+              "File → Open · .cdc"
+            ],
+            [
+              "Vectors",
+              "PLT · DXF · AI · SVG · DST · GBR · NC · JPC · BOT"
+            ],
+            [
+              "Bitmaps",
+              "BMP · JPG · PNG · GIF · TGA · TIF"
+            ],
+            [
+              "Source art",
+              "CorelDRAW, SOLIDWORKS and other CAD tools"
+            ]
+          ],
+          [
+            [
+              "Group / Ungroup",
+              "Ctrl+G / Ctrl+U"
+            ],
+            [
+              "Combine / Uncombine",
+              "Ctrl+L / Ctrl+K"
+            ],
+            [
+              "Cut · Copy · Paste",
+              "Ctrl+X · Ctrl+C · Ctrl+V"
+            ],
+            [
+              "Undo / Redo",
+              "Ctrl+Z / Ctrl+Y"
+            ]
+          ],
+          [
+            [
+              "Invert",
+              "Swap light and dark"
+            ],
+            [
+              "Gray",
+              "Colour → grayscale"
+            ],
+            [
+              "Dither",
+              "Shades as dot density"
+            ],
+            [
+              "Lighten",
+              "Brightness & contrast"
+            ],
+            [
+              "Hatch",
+              "Ctrl+H · spacing, angle, pattern, contour"
+            ]
+          ],
+          [
+            [
+              "Draw",
+              "Point, line, curve, rectangle, circle, ellipse, polygon, Node Edit"
+            ],
+            [
+              "Codes",
+              "Text, 1D barcodes, QR / DataMatrix"
+            ],
+            [
+              "Order",
+              "Top of the Object List marks first"
+            ],
+            [
+              "Sequence",
+              "Time delay · Input wait · Output signal"
+            ]
+          ],
+          [
+            [
+              "General",
+              "Units, paste offset, grid"
+            ],
+            [
+              "Colours",
+              "Background, workspace, grid, guides"
+            ],
+            [
+              "Workspace",
+              "Field width, height, lower-left origin"
+            ],
+            [
+              "Auto Save",
+              "Interval in minutes"
+            ]
+          ],
+          [
+            [
+              "Loop count",
+              "Passes per object"
+            ],
+            [
+              "Speed",
+              "mm/s"
+            ],
+            [
+              "Power",
+              "% of laser output"
+            ],
+            [
+              "Frequency",
+              "kHz pulse rate"
+            ],
+            [
+              "F1 · F2 · F3",
+              "Light · Mark · Param"
+            ]
+          ]
         ]
       },
       {

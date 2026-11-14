@@ -50,8 +50,8 @@ export function Holo({
 /* ------------------------------------------------------------------ */
 type Pt = [number, number];
 export type Op =
-  | { kind: "path"; pts: Pt[]; width?: number }
-  | { kind: "text"; text: string; x: number; y: number; size: number; font?: string; align?: "left" | "center" };
+  | { kind: "path"; pts: Pt[]; width?: number; color?: string }
+  | { kind: "text"; text: string; x: number; y: number; size: number; font?: string; align?: "left" | "center"; color?: string };
 
 export class Engraver {
   canvas: HTMLCanvasElement;
@@ -117,6 +117,8 @@ export class Engraver {
       const cost = this.costs[i];
       const frac = Math.min(1, budget / cost);
       budget -= cost;
+      ctx.strokeStyle = op.color ?? mark;
+      ctx.fillStyle = op.color ?? mark;
       if (op.kind === "path") {
         ctx.lineWidth = (op.width ?? 0.004) * size;
         ctx.beginPath();
