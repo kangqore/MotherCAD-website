@@ -659,15 +659,114 @@
       {
         "eyebrow": "Built for industry",
         "title": "From jewellery\nto jet engines.",
-        "body": "Pick an industry and see what Cadcom marks there every day.",
+        "body": "Every industry marks something different. Scroll to see what Cadcom marks there every day.",
+        "pick": "industry",
         "items": [
           "Automotive",
           "Medical",
           "Electronics",
-          "Jewellery",
+          "Jewellery & watches",
           "Signage"
         ],
-        "pick": "industry"
+        "details": [
+          "Spark plugs, sensors, pistons and VIN plates carry part numbers, batches and DataMatrix codes — marked even on curved ceramic as the part rotates.",
+          "Reusable instruments need a permanent UDI: the GS1 code, lot and expiry, marked without damaging the surface finish.",
+          "Chips, boards and connectors get part numbers, date codes and micro-QR codes in a few square millimetres, with no heat damage.",
+          "Case backs, rings and pendants get serials, specs and personal dedications — fine-line or deep-engraved, never fading.",
+          "Acrylic, wood and leather signs engraved and cut in one job — frosted lettering on clear acrylic with no tooling."
+        ],
+        "kv": [
+          [
+            [
+              "Typical parts",
+              "Spark plugs, sensors, pistons, VIN plates"
+            ],
+            [
+              "Marks",
+              "Part no., batch, DataMatrix"
+            ],
+            [
+              "Laser",
+              "Fiber · UV for ceramic"
+            ],
+            [
+              "Why it matters",
+              "Recall tracing down to the batch"
+            ]
+          ],
+          [
+            [
+              "Typical parts",
+              "Scalpels, forceps, implants, trays"
+            ],
+            [
+              "Marks",
+              "UDI (GS1), lot, expiry"
+            ],
+            [
+              "Laser",
+              "Fiber / MOPA black marking"
+            ],
+            [
+              "Why it matters",
+              "Permanent ID through every sterilisation cycle"
+            ]
+          ],
+          [
+            [
+              "Typical parts",
+              "ICs, PCBs, connectors, housings"
+            ],
+            [
+              "Marks",
+              "Part no., date code, micro-QR"
+            ],
+            [
+              "Laser",
+              "UV / fiber, low heat"
+            ],
+            [
+              "Why it matters",
+              "Tiny, legible codes with no heat damage"
+            ]
+          ],
+          [
+            [
+              "Typical parts",
+              "Watch case backs, rings, pendants"
+            ],
+            [
+              "Marks",
+              "Serials, specs, dedications"
+            ],
+            [
+              "Laser",
+              "Fiber / MOPA"
+            ],
+            [
+              "Why it matters",
+              "Personal, permanent, no ink"
+            ]
+          ],
+          [
+            [
+              "Typical parts",
+              "Acrylic, wood, leather, glass signs"
+            ],
+            [
+              "Marks",
+              "Text, logos, frosted fills"
+            ],
+            [
+              "Laser",
+              "CO₂"
+            ],
+            [
+              "Why it matters",
+              "One-off signs without tooling"
+            ]
+          ]
+        ]
       },
       {
         "eyebrow": "Hardware",

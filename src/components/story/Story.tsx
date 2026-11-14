@@ -9,7 +9,7 @@ import { createStore, type Lib } from "./store";
 import { sound } from "@/lib/sound";
 
 type Kind = "machine" | "product" | "jewel" | "feature" | "source" | "ui" | "industry";
-const SCROLL_KINDS: Kind[] = ["machine", "product", "jewel", "feature", "source", "ui"];
+const SCROLL_KINDS: Kind[] = ["machine", "product", "jewel", "feature", "source", "ui", "industry"];
 
 const StoryStage = dynamic(() => import("./StoryStage"), { ssr: false });
 

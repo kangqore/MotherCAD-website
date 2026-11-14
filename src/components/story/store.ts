@@ -18,12 +18,12 @@ export type StoryState = {
   laser: number[];
 };
 
-export type Lib = "machine" | "product" | "jewel" | "feature" | "source" | "ui";
+export type Lib = "machine" | "product" | "jewel" | "feature" | "source" | "ui" | "industry";
 export const CHAPTERS = 11;
 export const STATION_GAP = 14; // world units between scene stations
 
 export function createStore(): StoryState {
-  return { cf: 0, name: "Cadcom", nameStamp: 0, industry: 0, industryStamp: 0, product: 0, jewel: 0, machine: 0, feature: 0, source: 0, ui: 0, lib: { machine: 0.2, product: 0.2, jewel: 0.2, feature: 0.2, source: 0.2, ui: 0.2 }, laser: new Array(CHAPTERS).fill(0) };
+  return { cf: 0, name: "Cadcom", nameStamp: 0, industry: 0, industryStamp: 0, product: 0, jewel: 0, machine: 0, feature: 0, source: 0, ui: 0, lib: { machine: 0.2, product: 0.2, jewel: 0.2, feature: 0.2, source: 0.2, ui: 0.2, industry: 0.2 }, laser: new Array(CHAPTERS).fill(0) };
 }
 
 /** local progress of chapter i (0..1) */
