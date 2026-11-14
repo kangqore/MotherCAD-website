@@ -64,7 +64,7 @@ export default function HeroMachine() {
   return (
     <Canvas
       className="!pointer-events-none"
-      dpr={[1, 1.75]}
+      dpr={[1, 1.5]}
       gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
       frameloop={running ? "always" : "never"}
       camera={{ position: [5.6, 3.6, 7.6], fov: 30 }}

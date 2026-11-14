@@ -27,9 +27,10 @@ export default function Story() {
   const section = useRef<HTMLElement>(null);
   const active = useRef(false);
   const [mounted, setMounted] = useState(false);
+  const [inView, setInView] = useState(false);
   // library chapters (drinkware, jewellery) are 3 screens long: scrolling walks through every item
   const weights = useMemo(
-    () => chapters.map((c) => c.weight ?? (c.pick && SCROLL_KINDS.includes(c.pick) ? 1 + (c.items?.length ?? 1) * 0.5 : 1)),
+    () => chapters.map((c) => c.weight ?? (c.pick && SCROLL_KINDS.includes(c.pick) ? 1 + (c.items?.length ?? 1) * 0.32 : 1)),
     [chapters],
   );
   const total = weights.reduce((x, y) => x + y, 0);
@@ -52,6 +53,7 @@ export default function Story() {
     // mount WebGL a little before the section scrolls into view
     const io = new IntersectionObserver(([e]) => {
       active.current = e.isIntersecting;
+      setInView(e.isIntersecting);
       if (e.isIntersecting) setMounted(true);
       if (!e.isIntersecting) sound?.laser(0);
     }, { rootMargin: "600px 0px" });
@@ -116,7 +118,7 @@ export default function Story() {
     <section ref={section} id="story" className="story relative bg-[#030203] text-[#f2ede8]" style={{ height: `${total * 100 + 40}vh` }}>
       {/* sticky WebGL stage */}
       <div className="sticky top-0 h-screen w-full overflow-hidden">
-        {mounted && <StoryStage s={store} active={active} />}
+        {mounted && <StoryStage s={store} active={active} running={inView} />}
         <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#030203] to-transparent" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#030203] to-transparent" />
         {/* progress rail */}

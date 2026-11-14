@@ -253,7 +253,7 @@ export function IndustrialScene({ s, i }: { s: StoryState; i: number }) {
     const now = st.clock.elapsedTime;
     const t = local(s, i);
     const inView = t > 0 && t < 1;
-    sm.current = damp(sm.current, s.lib.machine, 6, Math.min(dtRaw, 0.25));
+    sm.current = damp(sm.current, s.lib.machine, 10, Math.min(dtRaw, 0.25));
     const f = sm.current;
     const k = Math.max(0, Math.min(PARTS.length - 1, Math.floor(f)));
     if (inView && k !== S.current.lastK) {

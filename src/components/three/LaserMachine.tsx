@@ -36,7 +36,7 @@ function build() {
       alu: new THREE.MeshStandardMaterial({ color: "#b8bcc3", metalness: 1, roughness: 0.32 }),
       chrome: new THREE.MeshStandardMaterial({ color: "#e4e7eb", metalness: 1, roughness: 0.14 }),
       rubber: new THREE.MeshStandardMaterial({ color: "#0b0b0d", metalness: 0.1, roughness: 0.75 }),
-      lensGlass: new THREE.MeshPhysicalMaterial({ color: "#2a1f55", metalness: 0, roughness: 0.04, transmission: 0.6, thickness: 0.05, iridescence: 0.8, iridescenceIOR: 1.6, clearcoat: 1 }),
+      lensGlass: new THREE.MeshPhysicalMaterial({ color: "#2a1f55", metalness: 0.3, roughness: 0.04, iridescence: 0.8, iridescenceIOR: 1.6, clearcoat: 1 }),
       led: new THREE.MeshBasicMaterial({ color: "#7f52ff", toneMapped: false }),
       ledGreen: new THREE.MeshBasicMaterial({ color: "#3dff8a", toneMapped: false }),
       label: new THREE.MeshBasicMaterial({ map: label, transparent: true, toneMapped: false }),

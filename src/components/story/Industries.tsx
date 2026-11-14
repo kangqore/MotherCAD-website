@@ -89,7 +89,7 @@ export function IndustriesScene({ s, i }: { s: StoryState; i: number }) {
       pad: new THREE.MeshStandardMaterial({ color: "#e3b55d", metalness: 1, roughness: 0.3 }),
       cap: new THREE.MeshStandardMaterial({ color: "#c9b48a", roughness: 0.5 }),
       watch: new THREE.MeshPhysicalMaterial({ color: "#d7dade", metalness: 1, roughness: 0.18, clearcoat: 0.4 }),
-      acrylic: new THREE.MeshPhysicalMaterial({ color: "#ffffff", transmission: 1, roughness: 0.04, thickness: 0.08, ior: 1.49, transparent: true }),
+      acrylic: new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.04, ior: 1.49, transparent: true, opacity: 0.22 }),
       decals: engs.map((e, k) => (k === 0 ? null : new THREE.MeshStandardMaterial({
         map: e.texture, transparent: true, alphaTest: 0.15, roughness: 0.75, metalness: 0.2, polygonOffset: true, polygonOffsetFactor: -2,
         emissive: ITEMS[k].light ? "#ffffff" : "#000000", emissiveMap: ITEMS[k].light ? e.texture : null, emissiveIntensity: ITEMS[k].light ? 0.45 : 0,
@@ -128,7 +128,7 @@ export function IndustriesScene({ s, i }: { s: StoryState; i: number }) {
     const dt = Math.min(dtRaw, 0.05);
     const t = local(s, i);
     const inView = t > 0 && t < 1;
-    sm.current = damp(sm.current, s.lib.industry, 6, Math.min(dtRaw, 0.25));
+    sm.current = damp(sm.current, s.lib.industry, 10, Math.min(dtRaw, 0.25));
     const f = sm.current;
     const k = Math.max(0, Math.min(ITEMS.length - 1, Math.floor(f)));
     if (inView && k !== lastK.current) { if (lastK.current >= 0) sound?.whoosh(); lastK.current = k; }

@@ -216,7 +216,7 @@ export function DrinkwareScene({ s, i }: { s: StoryState; i: number }) {
       steel: new THREE.MeshStandardMaterial({ color: "#d2d5da", metalness: 1, roughness: 0.2, side: D }),
       brushed: new THREE.MeshStandardMaterial({ color: "#9a9ea6", metalness: 1, roughness: 0.38, side: D }),
       white: new THREE.MeshStandardMaterial({ color: "#e9e9ec", roughness: 0.5, side: D }),
-      glass: new THREE.MeshPhysicalMaterial({ color: "#ffffff", transmission: 1, roughness: 0.02, thickness: 0.05, ior: 1.45, metalness: 0, envMapIntensity: 1.6, specularIntensity: 1, transparent: true, side: THREE.FrontSide }),
+      glass: new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.02, ior: 1.45, metalness: 0, envMapIntensity: 1.6, specularIntensity: 1, transparent: true, opacity: 0.18, side: THREE.FrontSide }),
       etch: engs.map((e) => new THREE.MeshStandardMaterial({ map: e.texture, metalness: 0.55, roughness: 0.42, emissive: "#ffffff", emissiveMap: e.texture, emissiveIntensity: 0.22, transparent: true, alphaTest: 0.25, side: D, polygonOffset: true, polygonOffsetFactor: -2 })),
       frost: engs.map((e) => new THREE.MeshStandardMaterial({ map: e.texture, color: "#ffffff", emissive: "#ffffff", emissiveMap: e.texture, emissiveIntensity: 0.3, roughness: 0.9, metalness: 0, transparent: true, opacity: 0.9, alphaTest: 0.15, side: D, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })),
     };
@@ -249,7 +249,7 @@ export function DrinkwareScene({ s, i }: { s: StoryState; i: number }) {
     const dt = Math.min(dtRaw, 0.05);
     const t = local(s, i);
     const inView = t > 0 && t < 1;
-    sm.current = damp(sm.current, s.lib.product, 6, Math.min(dtRaw, 0.25));
+    sm.current = damp(sm.current, s.lib.product, 10, Math.min(dtRaw, 0.25));
     const f = sm.current;
     const kc = Math.max(0, Math.min(PRODUCTS.length - 1, Math.floor(f)));
     if (inView && kc !== lastK.current) {

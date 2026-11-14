@@ -1,6 +1,7 @@
 "use client";
 // The single WebGL stage behind the story. The camera flies between scene stations.
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { PerformanceMonitor } from "@react-three/drei";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
@@ -62,7 +63,7 @@ function StudioEnvironment() {
   return null;
 }
 
-function CameraRig({ s, active }: { s: StoryState; active: React.RefObject<boolean> }) {
+function CameraRig({ s, active, stations }: { s: StoryState; active: React.RefObject<boolean>; stations: React.RefObject<(THREE.Group | null)[]> }) {
   const look = useRef(new THREE.Vector3());
   const lastChapter = useRef(-1);
   useFrame(({ camera, size, clock }, delta) => {
@@ -77,7 +78,9 @@ function CameraRig({ s, active }: { s: StoryState; active: React.RefObject<boole
     const t = clock.elapsedTime;
     const tx = x + (narrow ? side(i) * (1 - k) + side(i + 1) * k : 0);
     const pull = Math.sin(k * Math.PI) * 1.6; // dolly back mid-glide
-    const ease = 1 - Math.exp(-delta * 7);
+    // cull scenes that are off-screen: only the current and neighbouring stations render
+    stations.current?.forEach((g, j) => { if (g) g.visible = Math.abs(j - station) < 1.05; });
+    const ease = 1 - Math.exp(-Math.min(delta, 0.1) * 10);
     camera.position.lerp(new THREE.Vector3(tx + Math.sin(t * 0.15) * 0.2, 1.75 + Math.sin(t * 0.2) * 0.06 + pull * 0.25, (narrow ? 9 : 7.2) + pull), ease);
     look.current.lerp(new THREE.Vector3(tx, 0.72, 0), ease);
     camera.lookAt(look.current);
@@ -91,22 +94,25 @@ function CameraRig({ s, active }: { s: StoryState; active: React.RefObject<boole
   return null;
 }
 
-export default function StoryStage({ s, active }: { s: StoryState; active: React.RefObject<boolean> }) {
+export default function StoryStage({ s, active, running }: { s: StoryState; active: React.RefObject<boolean>; running: boolean }) {
+  const stations = useRef<(THREE.Group | null)[]>([]);
+  const [dpr, setDpr] = useState(1.5);
   return (
     <Canvas
-      dpr={[1, 1.6]}
+      dpr={dpr}
       gl={{ antialias: false, powerPreference: "high-performance" }}
       camera={{ position: [0, 1.3, 6.4], fov: 32 }}
-      frameloop="always"
+      frameloop={running ? "always" : "never"}
     >
       <color attach="background" args={["#030203"]} />
       <fog attach="fog" args={["#030203", 7, 19]} />
       <ambientLight intensity={0.35} />
       <directionalLight position={[3, 5, 4]} intensity={1.4} color="#ffe6d0" />
       <StudioEnvironment />
-      <CameraRig s={s} active={active} />
+      <CameraRig s={s} active={active} stations={stations} />
+      <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(1.5)} />
       {SCENES.map((Scene, i) => (
-        <group key={i} position={[i * STATION_GAP + side(i), 0, 0]}>
+        <group key={i} ref={(g) => { stations.current[i] = g; }} position={[i * STATION_GAP + side(i), 0, 0]}>
           <pointLight position={[-2, 2, 2.5]} intensity={10} color="#ffffff" distance={9} />
           <pointLight position={[2.5, -0.5, -1.5]} intensity={4} color={PAL.violet} distance={8} />
           <group scale={0.74}>
@@ -115,9 +121,9 @@ export default function StoryStage({ s, active }: { s: StoryState; active: React
         </group>
       ))}
       <group position={[(CHAPTERS * STATION_GAP) / 2 - 7, 0, 0]}>
-        <Embers count={900} spread={[CHAPTERS * STATION_GAP + 14, 9, 10]} />
+        <Embers count={500} spread={[CHAPTERS * STATION_GAP + 14, 9, 10]} />
       </group>
-      <EffectComposer multisampling={4}>
+      <EffectComposer multisampling={0}>
         <Bloom mipmapBlur intensity={0.75} luminanceThreshold={0.78} luminanceSmoothing={0.15} />
         <Vignette offset={0.25} darkness={0.75} />
       </EffectComposer>

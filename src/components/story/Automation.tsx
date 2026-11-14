@@ -121,7 +121,7 @@ export function AutomationScene({ s, i }: { s: StoryState; i: number }) {
     const dt = Math.min(dtRaw, 0.05);
     const t = local(s, i);
     const inView = t > 0 && t < 1;
-    sm.current = damp(sm.current, Math.min(1, t / 0.66), 6, Math.min(dtRaw, 0.25));
+    sm.current = damp(sm.current, Math.min(1, t / 0.66), 10, Math.min(dtRaw, 0.25));
     const p = sm.current;
 
     const trig = win(p, W.trig), mark = win(p, W.mark), det = win(p, W.detect), pr = win(p, W.print), lg = win(p, W.log);

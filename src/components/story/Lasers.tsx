@@ -215,8 +215,8 @@ export function LasersScene({ s, i }: { s: StoryState; i: number }) {
       greyBody: new THREE.MeshPhysicalMaterial({ color: "#3a3b44", metalness: 0.5, roughness: 0.4, clearcoat: 0.4 }),
       face: new THREE.MeshStandardMaterial({ color: "#0d0e11", metalness: 0.4, roughness: 0.5 }),
       faceLight: new THREE.MeshStandardMaterial({ color: "#c3c6cc", metalness: 0.7, roughness: 0.35 }),
-      glass: new THREE.MeshPhysicalMaterial({ color: "#dff4ff", transmission: 0.92, roughness: 0.04, thickness: 0.05, ior: 1.47, transparent: true, opacity: 0.6 }),
-      water: new THREE.MeshPhysicalMaterial({ color: "#7fd0ff", transmission: 0.7, roughness: 0.1, transparent: true, opacity: 0.35 }),
+      glass: new THREE.MeshPhysicalMaterial({ color: "#dff4ff", roughness: 0.04, ior: 1.47, transparent: true, opacity: 0.6 }),
+      water: new THREE.MeshPhysicalMaterial({ color: "#7fd0ff", roughness: 0.1, transparent: true, opacity: 0.35 }),
       plasma: new THREE.MeshStandardMaterial({ color: "#ffd6f7", emissive: "#ff4fd8", emissiveIntensity: 0.2, toneMapped: false }),
       cap: new THREE.MeshStandardMaterial({ color: "#c7cad0", metalness: 1, roughness: 0.25 }),
       hose: new THREE.MeshStandardMaterial({ color: "#2b6cff", roughness: 0.6 }),
@@ -250,7 +250,7 @@ export function LasersScene({ s, i }: { s: StoryState; i: number }) {
     const dt = Math.min(dtRaw, 0.05);
     const t = local(s, i);
     const inView = t > 0 && t < 1;
-    sm.current = damp(sm.current, s.lib.source, 6, Math.min(dtRaw, 0.25));
+    sm.current = damp(sm.current, s.lib.source, 10, Math.min(dtRaw, 0.25));
     const f = sm.current;
     const k = Math.max(0, Math.min(LASERS.length - 1, Math.floor(f)));
     if (inView && k !== lastK.current) { if (lastK.current >= 0) sound?.whoosh(); lastK.current = k; }

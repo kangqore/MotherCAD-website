@@ -604,7 +604,7 @@ export function InterfaceScene({ s, i }: { s: StoryState; i: number }) {
     const dt = Math.min(dtRaw, 0.05);
     const t = local(s, i);
     const inView = t > 0 && t < 1;
-    sm.current = damp(sm.current, s.lib.ui, 6, Math.min(dtRaw, 0.25));
+    sm.current = damp(sm.current, s.lib.ui, 10, Math.min(dtRaw, 0.25));
     const f = sm.current;
     const k = Math.max(0, Math.min(N - 1, Math.floor(f)));
     const p = Math.max(0, Math.min(1, f - k));

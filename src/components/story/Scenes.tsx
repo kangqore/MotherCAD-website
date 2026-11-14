@@ -25,7 +25,7 @@ const MAT = {
   chip: new THREE.MeshStandardMaterial({ color: "#121316", metalness: 0.2, roughness: 0.5 }),
   pad: new THREE.MeshStandardMaterial({ color: "#e0b25c", metalness: 1, roughness: 0.3 }),
   gold: new THREE.MeshPhysicalMaterial({ color: "#f2c46d", metalness: 1, roughness: 0.22, clearcoat: 0.3 }),
-  acrylic: new THREE.MeshPhysicalMaterial({ color: "#ffffff", transmission: 1, roughness: 0.05, thickness: 0.06, ior: 1.49 }),
+  acrylic: new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.05, ior: 1.49, transparent: true, opacity: 0.22 }),
   panel: new THREE.MeshPhysicalMaterial({ color: "#12101c", metalness: 0.3, roughness: 0.35, clearcoat: 0.6 }),
 };
 
