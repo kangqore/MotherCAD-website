@@ -271,6 +271,8 @@ export function CtaBand() {
       <div className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-48 bg-gradient-to-b from-black to-transparent" aria-hidden />
       {/* perspective laser grid floor */}
       <div className="cta-grid pointer-events-none absolute inset-x-[-20%] bottom-[-35%] h-[85%]" aria-hidden />
+      {/* fade out into the footer so the grid dissolves instead of ending on a hard line */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-56 bg-gradient-to-b from-transparent via-[#050507]/70 to-[#050507]" aria-hidden />
       {/* glowing core + orbit rings */}
       <div className="pointer-events-none absolute right-[8%] top-1/2 hidden h-[420px] w-[420px] -translate-y-1/2 md:block" aria-hidden>
         <div className="cta-orb absolute inset-[30%] rounded-full" />

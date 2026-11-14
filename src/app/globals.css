@@ -87,7 +87,8 @@ h1, h2, .font-display {
   background-size: 64px 64px;
   transform: perspective(500px) rotateX(62deg);
   transform-origin: center top;
-  mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 60%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 45%, transparent 85%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 45%, transparent 85%);
   animation: cta-grid 3s linear infinite;
 }
 @keyframes cta-grid { to { background-position: 0 64px, 0 0; } }
