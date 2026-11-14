@@ -103,3 +103,6 @@ h1, h2, .font-display {
 .cta-btn { background: linear-gradient(110deg, #5b2bff, #7f52ff 45%, #c711e1); box-shadow: 0 0 0 1px rgba(255,255,255,.18) inset, 0 10px 40px -8px rgba(127,82,255,.8); transition: box-shadow .25s, transform .25s; }
 .cta-btn:hover { transform: translateY(-1px); box-shadow: 0 0 0 1px rgba(255,255,255,.35) inset, 0 14px 50px -6px rgba(199,17,225,.9); }
 @media (prefers-reduced-motion: reduce) { .cta-grid, .cta-orb, .cta-ring, .cta-scan { animation: none; } }
+
+/* Footer: giant outlined wordmark */
+.footer-giant { font-family: var(--font-display), Arial, sans-serif; font-size: clamp(4rem, 19.5vw, 24rem); letter-spacing: -0.03em; color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,.14); }
