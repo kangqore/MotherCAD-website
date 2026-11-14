@@ -475,9 +475,9 @@ export function IndustrialScene({ s, i }: { s: StoryState; i: number }) {
           <group ref={setR(turn, 8)}>
             <mesh geometry={geos.chassis} material={mats.chassis} />
             {[-1.15, -0.6, 0.6, 1.15].map((x) => (
-              <mesh key={x} material={mats.dark} position={[x, 0.12, 0.071]}><circleGeometry args={[0.05, 24]} /></mesh>
+              <mesh key={x} material={mats.dark} position={[x, 0.12, 0.107]}><circleGeometry args={[0.05, 24]} /></mesh>
             ))}
-            {decal(8, 1.6, 0.3, [0, -0.08, 0.072])}
+            {decal(8, 1.6, 0.3, [0, -0.06, 0.107])}
           </group>
         </group>
       </group>
