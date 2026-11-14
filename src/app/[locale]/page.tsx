@@ -1,0 +1,27 @@
+import { setRequestLocale } from "next-intl/server";
+import Hero from "@/components/Hero";
+import HeroArt from "@/components/HeroArt";
+import HeroMachineLazy from "@/components/HeroMachineLazy";
+import WhyCadcom from "@/components/WhyCadcom";
+import { CtaBand, Effect } from "@/components/Sections";
+import Story from "@/components/story/Story";
+
+export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  return (
+    <>
+      <div className="relative">
+        <HeroArt />
+        <HeroMachineLazy />
+        <div className="relative">
+          <Hero />
+          <WhyCadcom />
+        </div>
+      </div>
+      <Effect />
+      <Story />
+      <CtaBand />
+    </>
+  );
+}

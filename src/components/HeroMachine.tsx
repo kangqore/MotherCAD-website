@@ -1,0 +1,76 @@
+"use client";
+// Hero hologram: the Cadcom galvo marker assembles itself, marks a plate on a loop,
+// and opens into an exploded view as you scroll ("Watch Cadcom mark").
+import { useEffect, useRef, useState } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
+import * as THREE from "three";
+import Machine, { type MachineState } from "./three/Machine";
+import { sound } from "@/lib/sound";
+
+function Rig({ scroll }: { scroll: React.RefObject<number> }) {
+  const g = useRef<THREE.Group>(null);
+  const st = useRef<MachineState>({ explode: 1, mark: 0, on: 0 });
+  const visible = useRef(true);
+
+  useFrame((state) => {
+    const t = state.clock.elapsedTime;
+    const sc = scroll.current ?? 0;
+    // intro: exploded → assembled over 2.2s
+    const intro = Math.max(0, 1 - t / 2.2);
+    const introE = intro * intro * (3 - 2 * intro);
+    // marking loop: 6s marking, 1.6s hold, repeat (starts after assembly)
+    const cyc = Math.max(0, t - 2.4) % 7.6;
+    const mark = Math.min(1, cyc / 6);
+    const on = t > 2.4 && cyc < 6 ? 1 : 0;
+    st.current = { explode: Math.max(introE, Math.min(1, sc * 1.4)), mark, on: on * (1 - Math.min(1, sc * 2)) };
+    // only drive the sound while the hero is on screen; hand off cleanly once when leaving
+    const nowVisible = sc < 1.1;
+    if (nowVisible) sound?.laser(st.current.on * 0.8);
+    else if (visible.current) sound?.laser(0);
+    visible.current = nowVisible;
+    if (g.current) {
+      g.current.rotation.y = -0.55 + Math.sin(t * 0.25) * 0.12 + sc * 1.3;
+      g.current.position.y = Math.sin(t * 0.8) * 0.04 - sc * 0.6;
+    }
+  });
+
+  return (
+    <group ref={g} scale={0.92}>
+      <Machine get={() => st.current} />
+    </group>
+  );
+}
+
+export default function HeroMachine() {
+  const scroll = useRef(0);
+  const [running, setRunning] = useState(true);
+  useEffect(() => {
+    // pause rendering entirely once the hero has scrolled well out of view
+    const check = () => setRunning(window.scrollY < window.innerHeight * 1.6);
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    return () => window.removeEventListener("scroll", check);
+  }, []);
+  useEffect(() => {
+    const on = () => (scroll.current = window.scrollY / Math.max(1, window.innerHeight));
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", on);
+      sound?.laser(0);
+    };
+  }, []);
+
+  return (
+    <Canvas
+      className="!pointer-events-none"
+      dpr={[1, 1.5]}
+      gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
+      frameloop={running ? "always" : "never"}
+      camera={{ position: [5.6, 3.6, 7.6], fov: 30 }}
+      onCreated={({ camera }) => camera.lookAt(0, 0.45, 0)}
+    >
+      <Rig scroll={scroll} />
+    </Canvas>
+  );
+}

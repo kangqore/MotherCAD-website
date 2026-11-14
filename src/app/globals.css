@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+/* Placeholder Cadcom brand tokens — swap these when the official brand arrives */
+@theme {
+  --color-brand: #7f52ff;
+  --color-brand-light: #9b7bff;
+  --color-brand-deep: #3d17d6;
+  --color-brand-pink: #c711e1;
+  --color-brand-coral: #e44857;
+  --color-ink: #19191c;
+  --color-panel: #0e0e10;
+  --color-footer: #27282c;
+  --font-sans: Arial, "Helvetica Neue", Helvetica, var(--font-deva), sans-serif;
+  --font-mono: var(--font-mono-jb), ui-monospace, monospace;
+}
+
+html { scroll-behavior: smooth; }
+body { background: #000; color: #fff; -webkit-font-smoothing: antialiased; }
+
+.container-k { width: 100%; max-width: 1208px; margin-inline: auto; padding-inline: 16px; }
+@media (min-width: 768px) { .container-k { padding-inline: 32px; } }
+
+.btn { display: inline-flex; align-items: center; gap: .6rem; border-radius: 9999px; padding: .85rem 1.75rem; font-size: 1.125rem; transition: all .2s; white-space: nowrap; }
+.btn-brand { background: var(--color-brand); color: #fff; }
+.btn-brand:hover { background: var(--color-brand-light); }
+.btn-dark { background: var(--color-ink); color: #fff; }
+.btn-dark:hover { background: #303033; }
+.btn-white { background: #fff; color: var(--color-ink); }
+.btn-white:hover { background: #e8e8ec; }
+.btn-outline-light { border: 1px solid rgba(255,255,255,.4); color: #fff; }
+.btn-outline-light:hover { border-color: #fff; }
+.btn-outline-dark { border: 1px solid rgba(25,25,28,.3); color: var(--color-ink); }
+.btn-outline-dark:hover { border-color: var(--color-ink); }
+
+/* sparkle grain over gradient art */
+.grain { background-image: radial-gradient(rgba(255,255,255,.35) 1px, transparent 1px); background-size: 7px 7px; mix-blend-mode: overlay; opacity: .35; }
+
+/* Typography: Arial for body text, wide heavy display face for headings (Epic Pro style) */
+h1, h2, .font-display {
+  font-family: var(--font-display), var(--font-deva), Arial, sans-serif;
+  font-stretch: 100%;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.btn, nav a { font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; }
+
+/* Hero art: each slab sways slowly around its own centre */
+.slab {
+  transform-box: view-box;
+  animation-name: slab-sway;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+@keyframes slab-sway {
+  0%   { transform: rotate(-2.5deg) translate(-6px, 4px); }
+  100% { transform: rotate(2.5deg) translate(6px, -4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slab { animation: none; }
+}
+
+/* Sound toggle equaliser */
+.eq-bar { animation: eq 0.9s ease-in-out infinite alternate; transform-origin: bottom; }
+@keyframes eq { 0% { transform: scaleY(.3); } 100% { transform: scaleY(1); } }
+
+/* ---------- Part 2: cinematic story ---------- */
+.story .story-title { font-weight: 300 !important; letter-spacing: -0.035em; }
+.story-copy { text-shadow: 0 2px 30px rgba(0,0,0,.85); }
+.story-cta {
+  background: linear-gradient(110deg, #5b2bff 0%, #7f52ff 40%, #c711e1 100%);
+  box-shadow: 0 10px 40px -10px rgba(127, 82, 255, .75);
+  transition: filter .2s, transform .2s;
+}
+.story-cta:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+.feature-swap { animation: featureIn .6s cubic-bezier(.2,.7,.2,1); }
+@keyframes featureIn { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+
+/* Futuristic CTA: laser grid, orbiting rings, scan line, chrome→violet type */
+.cta-future { background: radial-gradient(80% 120% at 75% 50%, #1a0f3d 0%, #07060c 55%, #030203 100%); border-top: 1px solid rgba(155,123,255,.25); }
+.cta-grid {
+  background-image:
+    linear-gradient(rgba(127,82,255,.55) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(127,82,255,.55) 1px, transparent 1px);
+  background-size: 64px 64px;
+  transform: perspective(500px) rotateX(62deg);
+  transform-origin: center top;
+  mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 60%, transparent);
+  animation: cta-grid 3s linear infinite;
+}
+@keyframes cta-grid { to { background-position: 0 64px, 0 0; } }
+.cta-orb { background: radial-gradient(circle, #fff 0%, #c9b6ff 18%, #7f52ff 45%, rgba(199,17,225,.0) 72%); filter: blur(2px); animation: cta-pulse 3.2s ease-in-out infinite; }
+@keyframes cta-pulse { 50% { transform: scale(1.12); opacity: .85; } }
+.cta-ring { border: 1px solid rgba(201,182,255,.35); border-top-color: #c711e1; box-shadow: 0 0 30px rgba(127,82,255,.25) inset; animation: cta-spin 14s linear infinite; }
+.cta-ring-2 { border-color: rgba(155,123,255,.25); border-right-color: #9b7bff; animation-duration: 9s; animation-direction: reverse; }
+.cta-ring-3 { border-style: dashed; border-color: rgba(255,255,255,.18); animation-duration: 22s; }
+@keyframes cta-spin { to { transform: rotate(360deg); } }
+.cta-scan { background: linear-gradient(90deg, transparent, #c711e1 30%, #fff 50%, #7f52ff 70%, transparent); box-shadow: 0 0 18px 2px rgba(199,17,225,.6); animation: cta-scan 4.5s ease-in-out infinite; }
+@keyframes cta-scan { 0% { top: 8%; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { top: 92%; opacity: 0; } }
+.cta-title { background: linear-gradient(100deg, #ffffff 0%, #e4e7eb 35%, #b49bff 70%, #c711e1 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.cta-btn { background: linear-gradient(110deg, #5b2bff, #7f52ff 45%, #c711e1); box-shadow: 0 0 0 1px rgba(255,255,255,.18) inset, 0 10px 40px -8px rgba(127,82,255,.8); transition: box-shadow .25s, transform .25s; }
+.cta-btn:hover { transform: translateY(-1px); box-shadow: 0 0 0 1px rgba(255,255,255,.35) inset, 0 14px 50px -6px rgba(199,17,225,.9); }
+@media (prefers-reduced-motion: reduce) { .cta-grid, .cta-orb, .cta-ring, .cta-scan { animation: none; } }

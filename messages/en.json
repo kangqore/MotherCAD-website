@@ -1,0 +1,781 @@
+{
+  "nav": {
+    "solutions": "Solutions",
+    "cases": "Case studies",
+    "docs": "Docs",
+    "hardware": "Hardware",
+    "community": "Community",
+    "pricing": "Pricing",
+    "download": "Download",
+    "getStarted": "Get started"
+  },
+  "hero": {
+    "tagline": "Precise. Powerful. Effortless.",
+    "cta": "Download free trial",
+    "cards": {
+      "marking": "Laser Marking",
+      "engraving": "3D & Deep Engraving",
+      "fiber": "Fiber · CO₂ · UV",
+      "automation": "Automation & Vision",
+      "tour": "Cadcom tour"
+    },
+    "byPre": "A",
+    "byPost": "product"
+  },
+  "why": {
+    "title": "Why Cadcom?",
+    "open": "View in docs",
+    "run": "Preview",
+    "tabs": {
+      "design": "Design",
+      "mark": "Marking",
+      "serial": "Serial & Batch",
+      "automation": "Automation API",
+      "hardware": "Hardware"
+    },
+    "comments": {
+      "design": [
+        "Import any vector or bitmap",
+        "Fit text to an arc",
+        "Auto-hatch for fill marking"
+      ],
+      "mark": [
+        "Pick a material preset",
+        "Tune power, speed & frequency",
+        "Mark with red-light preview first"
+      ],
+      "serial": [
+        "Auto-increment serial numbers",
+        "QR / DataMatrix codes",
+        "Pull data from Excel or CSV"
+      ],
+      "automation": [
+        "Drive Cadcom from your MES",
+        "Wait for the part sensor",
+        "Start marking over TCP/IP"
+      ],
+      "hardware": [
+        "Auto-detect the controller",
+        "Calibrate lens & field",
+        "Rotary axis for cylinders"
+      ]
+    }
+  },
+  "effect": {
+    "title": "The Cadcom Effect",
+    "subtitle": "Design less. Mark more. Enjoy the process.",
+    "cta": "Explore"
+  },
+  "ai": {
+    "title": "Cadcom, Built for Smart Factories",
+    "body": "Vision alignment, MES integration and a scriptable API make Cadcom the brain of your marking line. Connect, automate and scale without changing your hardware.",
+    "cta1": "See automation features",
+    "cta2": "Read the API docs"
+  },
+  "news": {
+    "title": "Latest news",
+    "blog": "Cadcom blog",
+    "back": "Back to home"
+  },
+  "action": {
+    "title": "Cadcom in action",
+    "all": "See all case studies",
+    "playbook": "Industry playbook",
+    "items": [
+      {
+        "name": "Jewelry Studio",
+        "tag": "Fiber Marking",
+        "text": "A jewelry workshop engraves names, logos and photos on rings and pendants in seconds, with 3D surface compensation for curved pieces."
+      },
+      {
+        "name": "Auto Parts Maker",
+        "tag": "Industrial",
+        "text": "VIN and DataMatrix codes are marked on every component, with serial data pulled live from the factory MES and verified by camera."
+      },
+      {
+        "name": "PCB Manufacturer",
+        "tag": "UV Laser",
+        "text": "UV marking of tiny QR codes on boards, batch processed from CSV with zero manual re-entry between shifts."
+      },
+      {
+        "name": "Medical Devices",
+        "tag": "Compliance",
+        "text": "UDI marking on surgical tools with full audit logs, password-protected profiles and repeatable parameter sets."
+      },
+      {
+        "name": "Signage Shop",
+        "tag": "CO₂ Laser",
+        "text": "Cutting and engraving acrylic, wood and leather on a CO₂ machine, with one workflow from design to job queue."
+      },
+      {
+        "name": "Tool Manufacturer",
+        "tag": "Rotary",
+        "text": "Rotary-axis marking around drills and cylinders with automatic segmenting and seamless stitching."
+      }
+    ]
+  },
+  "business": {
+    "brand": "Cadcom for Business",
+    "title": "Mark more without expanding your team.",
+    "cta": "Explore"
+  },
+  "pipeline": {
+    "title": "One software for every laser and controller",
+    "body": "Design once in Cadcom and send the job to fiber, CO₂, UV or MOPA lasers — through galvo controllers or gantry systems. Cadcom runs on Windows and macOS, with a consistent workflow across machines.",
+    "cta": "See supported hardware",
+    "core": "Cadcom Design",
+    "engine": "Cadcom Motion Engine",
+    "targets": [
+      "Fiber",
+      "CO₂",
+      "UV",
+      "MOPA",
+      "Rotary"
+    ]
+  },
+  "community": {
+    "title": "Big, friendly and helpful community",
+    "body": "Thousands of operators, integrators and makers share presets, tips and projects. Help is never far away — browse tutorials, join the forum or ask the Cadcom team directly.",
+    "cta": "Join the community"
+  },
+  "partners": {
+    "title": "Hardware partners",
+    "body": "Cadcom works with leading controller boards, laser sources and machine builders.",
+    "cta": "Learn more"
+  },
+  "cta": {
+    "title": "Start using Cadcom today.",
+    "button": "Get started",
+    "eyebrow": "Ready when you are",
+    "sub": "Download the free 30-day trial for Windows or macOS and mark your first part in minutes."
+  },
+  "footer": {
+    "stay": "Stay in touch:",
+    "links": [
+      "Release notes",
+      "Documentation",
+      "Support",
+      "Security",
+      "Blog",
+      "Partners",
+      "Brand assets",
+      "Careers",
+      "Privacy"
+    ],
+    "copy": "Cadcom™ — laser and galvo control software. All rights reserved."
+  },
+  "download": {
+    "title": "Download Cadcom",
+    "subtitle": "Available for Windows and macOS. Start with a free 30-day trial — no credit card required.",
+    "latest": "Latest version",
+    "windows": "Windows 10 / 11 (64-bit)",
+    "button": "Download for Windows",
+    "requirements": "System requirements",
+    "req": [
+      "4 GB RAM (8 GB recommended)",
+      "500 MB free disk space",
+      "USB 2.0+ port for the controller",
+      "OpenGL 3.3 / Metal compatible graphics"
+    ],
+    "drivers": "Drivers & older versions",
+    "driversBody": "Controller drivers, previous releases and release notes are available in the downloads archive.",
+    "archive": "Open archive",
+    "mac": "macOS 12 Monterey or later (Apple Silicon & Intel)",
+    "buttonMac": "Download for macOS",
+    "winTitle": "Windows",
+    "macTitle": "macOS",
+    "reqWin": [
+      "Windows 10 or 11, 64-bit"
+    ],
+    "reqMac": [
+      "macOS 12 or later",
+      "Apple Silicon (M1+) or Intel"
+    ]
+  },
+  "pricing": {
+    "title": "Simple, perpetual licensing",
+    "subtitle": "Buy once, use forever. One license per machine, with free updates for the first year.",
+    "popular": "Most popular",
+    "perpetual": "one-time",
+    "contact": "Contact sales",
+    "buy": "Buy now",
+    "trial": "Start free trial",
+    "plans": [
+      {
+        "name": "Trial",
+        "price": "Free",
+        "note": "30 days",
+        "features": [
+          "All Pro features",
+          "Watermark-free marking",
+          "Community support"
+        ]
+      },
+      {
+        "name": "Core",
+        "price": "₹14,999",
+        "note": "one-time",
+        "features": [
+          "2D marking & engraving",
+          "Text, barcodes & QR",
+          "Serial numbers",
+          "1 year of updates",
+          "Email support"
+        ]
+      },
+      {
+        "name": "Pro",
+        "price": "₹29,999",
+        "note": "one-time",
+        "features": [
+          "Everything in Core",
+          "Rotary & 3D engraving",
+          "Excel/CSV data import",
+          "Camera alignment",
+          "Priority support"
+        ]
+      },
+      {
+        "name": "Enterprise",
+        "price": "Custom",
+        "note": "volume",
+        "features": [
+          "Everything in Pro",
+          "Automation API & MES",
+          "Multi-machine licences",
+          "OEM / white-label",
+          "Dedicated engineer"
+        ]
+      }
+    ],
+    "faqTitle": "Frequently asked questions",
+    "faq": [
+      {
+        "q": "Is the license perpetual?",
+        "a": "Yes. You own the version you buy forever. Updates are free for one year, then optional."
+      },
+      {
+        "q": "Can I move my license to another PC?",
+        "a": "Yes — deactivate on the old PC and activate on the new one from your account."
+      },
+      {
+        "q": "Which controllers are supported?",
+        "a": "Most common galvo controller boards and gantry controllers. See the hardware page for the full list."
+      }
+    ]
+  },
+  "story": {
+    "rail": [
+      "Factory",
+      "Lasers",
+      "Inside",
+      "Interface",
+      "Rotary",
+      "Drinkware",
+      "Jewellery",
+      "Serial",
+      "Label & log",
+      "Industries",
+      "Every laser"
+    ],
+    "chapters": [
+      {
+        "eyebrow": "Heavy industry",
+        "title": "Built for the\nfactory floor.",
+        "body": "Steel coils and billets, engine blocks, crankshafts, gears and brake discs. Cadcom marks heat numbers, VINs and DataMatrix codes that survive paint, heat and decades of service — straight from your MES, on steel plants and automotive lines.",
+        "items": [
+          "Steel Coil",
+          "Steel Billets",
+          "Engine Block",
+          "Crankshaft",
+          "Gear",
+          "Brake Disc",
+          "Alloy Wheel",
+          "Piston",
+          "Chassis Rail",
+          "Reactor Core"
+        ],
+        "pick": "machine"
+      },
+      {
+        "eyebrow": "Fiber · CO₂ · UV · MOPA",
+        "title": "Every source.\nEvery material.",
+        "body": "Cadcom drives fiber, MOPA, CO₂ and UV lasers from one workflow. Scroll to see what each source marks best.",
+        "pick": "source",
+        "items": [
+          "Fiber laser",
+          "MOPA laser",
+          "CO₂ laser",
+          "UV laser"
+        ],
+        "details": [
+          "The workhorse of industrial marking. A 1064 nm beam anneals or engraves metals and hard plastics — crisp logos, serials and DataMatrix codes that last for the life of the part.",
+          "A fiber laser with adjustable pulse width. Short pulses give true black on anodized aluminium and a whole palette of oxide colours on stainless steel.",
+          "A 10.6 µm beam that organic materials absorb. Engraves wood, leather, acrylic, paper and fabric — and cuts them too.",
+          "A 355 nm 'cold' laser that breaks chemical bonds instead of melting. Micro-text and tiny codes on glass, PCBs, medical plastics and food packaging with no heat damage."
+        ],
+        "kv": [
+          [
+            [
+              "Wavelength",
+              "1064 nm"
+            ],
+            [
+              "Best on",
+              "Stainless, aluminium, brass, tool steel, hard plastics"
+            ],
+            [
+              "Typical marks",
+              "Logos, serials, QR / DataMatrix, deep engraving"
+            ],
+            [
+              "Power",
+              "20 – 100 W"
+            ]
+          ],
+          [
+            [
+              "Wavelength",
+              "1064 nm · pulse width 2 – 500 ns"
+            ],
+            [
+              "Best on",
+              "Stainless (colour), anodized aluminium, plastics"
+            ],
+            [
+              "Typical marks",
+              "Colour marking, true-black, fine photos"
+            ],
+            [
+              "Power",
+              "20 – 100 W"
+            ]
+          ],
+          [
+            [
+              "Wavelength",
+              "10.6 µm"
+            ],
+            [
+              "Best on",
+              "Wood, leather, acrylic, glass, paper, fabric"
+            ],
+            [
+              "Typical marks",
+              "Engraving, cutting, photo burning"
+            ],
+            [
+              "Power",
+              "30 – 150 W"
+            ]
+          ],
+          [
+            [
+              "Wavelength",
+              "355 nm"
+            ],
+            [
+              "Best on",
+              "Glass, silicon, PCB, medical plastics, packaging"
+            ],
+            [
+              "Typical marks",
+              "Cold marking, micro-text, 0.15 mm codes"
+            ],
+            [
+              "Power",
+              "3 – 10 W"
+            ]
+          ]
+        ]
+      },
+      {
+        "eyebrow": "Inside Cadcom",
+        "title": "Everything a\nmarking line needs.",
+        "body": "A controller board inside the machine drives two fast mirrors — the galvo scanner — that steer the beam and switch the laser on and off. Cadcom puts every part of that in your hands.",
+        "pick": "feature",
+        "items": [
+          "Controller & galvo",
+          "Design & layout",
+          "Laser parameters (pens)",
+          "Hatching",
+          "Red-light preview",
+          "Variable data",
+          "Barcodes",
+          "Rotary axis",
+          "Fly marking",
+          "Automation I/O",
+          "SDK & MES",
+          "Lens calibration"
+        ],
+        "details": [
+          "A JCZ-compatible controller board drives two fast galvo mirrors that steer the beam across the field and switch the laser on and off in microseconds.",
+          "Text, shapes, imported vectors (DXF, AI, PLT) and bitmaps (BMP, JPG, PNG), saved in Cadcom's own project format.",
+          "Each colour or layer gets its own power, speed, pulse frequency, pulse width (on MOPA lasers), number of passes and fill pattern.",
+          "Fills shapes with line patterns at set angles and spacing — this decides how deep the engraving goes, how dark or bright it looks, and even its colour.",
+          "A visible red pointer traces the outline so you can line the part up before firing the laser.",
+          "Serial numbers that count up automatically, date/time/shift codes and names pulled from Excel or TXT. One file can mark 1,000 parts, each with a different code.",
+          "QR, DataMatrix, Code128 and more — for traceability and medical device ID codes (UDI).",
+          "Rotates cylinders — tumblers, pens, rings — while marking, so the design wraps all the way around.",
+          "Marks parts while they move along a conveyor, using a speed sensor (encoder) to keep up.",
+          "Takes a start signal from a foot pedal or PLC and reports back when the job is done.",
+          "The Cadcom SDK lets your own software or a factory MES send jobs to the laser — linking every mark to your database.",
+          "Corrects distortion across the marking field, so a 100 mm square really comes out as 100 mm."
+        ]
+      },
+      {
+        "eyebrow": "The Cadcom interface",
+        "title": "Learn it in\nan afternoon.",
+        "body": "Every area of the screen has one job. Scroll to tour the workspace an operator uses every day.",
+        "pick": "ui",
+        "items": [
+          "Screen layout",
+          "Projects & imports",
+          "Editing vectors",
+          "Photos & hatch fill",
+          "Drawing & marking order",
+          "System settings",
+          "Pens & running the job"
+        ],
+        "details": [
+          "Menus and toolbars on top, the marking field in the centre, the Object List and Properties on the left, coloured pens on the right, and Light · Mark · Param along the bottom.",
+          "New starts a blank job, Open loads a saved Cadcom project, Save and Save As keep your work. Import logos and CAD drawings as vectors the laser can follow, or photographs as bitmaps with image processing.",
+          "Group objects so they move together, ungroup to edit one piece, combine paths into a single curve. Every edit has a familiar shortcut.",
+          "Prepare a photo with Invert, Gray, Dither and Lighten. Fill a vector with Hatch: scan lines between its edges, at the spacing and angle you choose.",
+          "Draw points, lines, curves and shapes, add text, barcodes and QR codes. The Object List order decides what marks first — drag to reorder. Time, Input and Output objects add delays and talk to other equipment.",
+          "Choose units, paste offsets and grid spacing, colour the editing environment, set the marking field size and origin, and how often Cadcom auto-saves.",
+          "A pen is a numbered, colour-coded set of laser settings. Give a logo one pen and text another. Then preview with Light (F1), mark with Mark (F2) and configure the machine with Param (F3)."
+        ],
+        "kv": [
+          [
+            [
+              "Top",
+              "File · Edit · Draw · Modify · View · Special · Laser · Help"
+            ],
+            [
+              "Centre",
+              "Workspace, rulers, guides, marking field"
+            ],
+            [
+              "Left",
+              "Object List + Object Properties"
+            ],
+            [
+              "Right",
+              "Mark Parameter — coloured pens"
+            ],
+            [
+              "Bottom",
+              "Light · Mark · Param"
+            ]
+          ],
+          [
+            [
+              "Open job",
+              "File → Open · .cdc"
+            ],
+            [
+              "Vectors",
+              "PLT · DXF · AI · SVG · DST · GBR · NC · JPC · BOT"
+            ],
+            [
+              "Bitmaps",
+              "BMP · JPG · PNG · GIF · TGA · TIF"
+            ],
+            [
+              "Source art",
+              "CorelDRAW, SOLIDWORKS and other CAD tools"
+            ]
+          ],
+          [
+            [
+              "Group / Ungroup",
+              "Ctrl+G / Ctrl+U"
+            ],
+            [
+              "Combine / Uncombine",
+              "Ctrl+L / Ctrl+K"
+            ],
+            [
+              "Cut · Copy · Paste",
+              "Ctrl+X · Ctrl+C · Ctrl+V"
+            ],
+            [
+              "Undo / Redo",
+              "Ctrl+Z / Ctrl+Y"
+            ]
+          ],
+          [
+            [
+              "Invert",
+              "Swap light and dark"
+            ],
+            [
+              "Gray",
+              "Colour → grayscale"
+            ],
+            [
+              "Dither",
+              "Shades as dot density"
+            ],
+            [
+              "Lighten",
+              "Brightness & contrast"
+            ],
+            [
+              "Hatch",
+              "Ctrl+H · spacing, angle, pattern, contour"
+            ]
+          ],
+          [
+            [
+              "Draw",
+              "Point, line, curve, rectangle, circle, ellipse, polygon, Node Edit"
+            ],
+            [
+              "Codes",
+              "Text, 1D barcodes, QR / DataMatrix"
+            ],
+            [
+              "Order",
+              "Top of the Object List marks first"
+            ],
+            [
+              "Sequence",
+              "Time delay · Input wait · Output signal"
+            ]
+          ],
+          [
+            [
+              "General",
+              "Units, paste offset, grid"
+            ],
+            [
+              "Colours",
+              "Background, workspace, grid, guides"
+            ],
+            [
+              "Workspace",
+              "Field width, height, lower-left origin"
+            ],
+            [
+              "Auto Save",
+              "Interval in minutes"
+            ]
+          ],
+          [
+            [
+              "Loop count",
+              "Passes per object"
+            ],
+            [
+              "Speed",
+              "mm/s"
+            ],
+            [
+              "Power",
+              "% of laser output"
+            ],
+            [
+              "Frequency",
+              "kHz pulse rate"
+            ],
+            [
+              "F1 · F2 · F3",
+              "Light · Mark · Param"
+            ]
+          ]
+        ]
+      },
+      {
+        "eyebrow": "Rotary · 360°",
+        "title": "Wrap it.\nSeamlessly.",
+        "body": "Cylinders, tumblers, pens and tools. Cadcom splits the design into segments, rotates the part and stitches every pass together so the seam disappears.",
+        "stat": "0.01°",
+        "statLabel": "Rotary resolution"
+      },
+      {
+        "eyebrow": "Drinkware library",
+        "title": "Every shape.\nOne workflow.",
+        "body": "Tumblers, wine glasses, mugs and bottles. Pick a shape and watch Cadcom wrap the design all the way around it — powder coat, stainless or glass.",
+        "items": [
+          "20 oz Tumbler",
+          "40 oz Tumbler",
+          "Wine Glass",
+          "Rocks Glass",
+          "Camp Mug",
+          "Water Bottle"
+        ],
+        "pick": "product"
+      },
+      {
+        "eyebrow": "3D & jewellery",
+        "title": "Precision you\ncan wear.",
+        "body": "Rings, pendants, lockets, bangles and bar necklaces in gold, rose gold and silver — with surface compensation for curved metal. Type a name and watch it engrave.",
+        "placeholder": "Type a name",
+        "hint": "Press enter to engrave it on the piece",
+        "items": [
+          "Band Ring",
+          "Signet Ring",
+          "Pendant",
+          "Heart Locket",
+          "Bangle",
+          "Bar Necklace"
+        ],
+        "pick": "jewel"
+      },
+      {
+        "eyebrow": "Serial & batch",
+        "title": "One design.\nTen thousand parts.",
+        "body": "Auto-incrementing serials, dates and DataMatrix codes, pulled live from Excel, CSV or your MES. Every part gets its own mark — no re-typing, no mistakes.",
+        "stat": "SN-1001 →",
+        "statLabel": "Counts itself"
+      },
+      {
+        "eyebrow": "Mark → Label → Log",
+        "title": "One press.\nMarked, labelled,\nlogged.",
+        "body": "Parts are laser-marked in about 5 seconds — then someone had to print a matching sticker by hand, causing bottlenecks, missed prints and no audit trail. Cadcom's Mark & Label add-on closes the gap: press F12 or a USB footswitch, Cadcom marks the part, detects completion, prints a matching 100 × 50 mm barcode label and writes a tamper-evident record to a CSV audit log.",
+        "weight": 2.4,
+        "steps": [
+          "Trigger",
+          "Mark",
+          "Detect",
+          "Print",
+          "Log"
+        ],
+        "stats": [
+          {
+            "v": "~5.0 s",
+            "l": "Mark cycle"
+          },
+          {
+            "v": "100×50",
+            "l": "mm label"
+          },
+          {
+            "v": "0",
+            "l": "Missed prints"
+          }
+        ]
+      },
+      {
+        "eyebrow": "Built for industry",
+        "title": "From jewellery\nto jet engines.",
+        "body": "Every industry marks something different. Scroll to see what Cadcom marks there every day.",
+        "pick": "industry",
+        "items": [
+          "Automotive",
+          "Medical",
+          "Electronics",
+          "Jewellery & watches",
+          "Signage"
+        ],
+        "details": [
+          "Spark plugs, sensors, pistons and VIN plates carry part numbers, batches and DataMatrix codes — marked even on curved ceramic as the part rotates.",
+          "Reusable instruments need a permanent UDI: the GS1 code, lot and expiry, marked without damaging the surface finish.",
+          "Chips, boards and connectors get part numbers, date codes and micro-QR codes in a few square millimetres, with no heat damage.",
+          "Case backs, rings and pendants get serials, specs and personal dedications — fine-line or deep-engraved, never fading.",
+          "Acrylic, wood and leather signs engraved and cut in one job — frosted lettering on clear acrylic with no tooling."
+        ],
+        "kv": [
+          [
+            [
+              "Typical parts",
+              "Spark plugs, sensors, pistons, VIN plates"
+            ],
+            [
+              "Marks",
+              "Part no., batch, DataMatrix"
+            ],
+            [
+              "Laser",
+              "Fiber · UV for ceramic"
+            ],
+            [
+              "Why it matters",
+              "Recall tracing down to the batch"
+            ]
+          ],
+          [
+            [
+              "Typical parts",
+              "Scalpels, forceps, implants, trays"
+            ],
+            [
+              "Marks",
+              "UDI (GS1), lot, expiry"
+            ],
+            [
+              "Laser",
+              "Fiber / MOPA black marking"
+            ],
+            [
+              "Why it matters",
+              "Permanent ID through every sterilisation cycle"
+            ]
+          ],
+          [
+            [
+              "Typical parts",
+              "ICs, PCBs, connectors, housings"
+            ],
+            [
+              "Marks",
+              "Part no., date code, micro-QR"
+            ],
+            [
+              "Laser",
+              "UV / fiber, low heat"
+            ],
+            [
+              "Why it matters",
+              "Tiny, legible codes with no heat damage"
+            ]
+          ],
+          [
+            [
+              "Typical parts",
+              "Watch case backs, rings, pendants"
+            ],
+            [
+              "Marks",
+              "Serials, specs, dedications"
+            ],
+            [
+              "Laser",
+              "Fiber / MOPA"
+            ],
+            [
+              "Why it matters",
+              "Personal, permanent, no ink"
+            ]
+          ],
+          [
+            [
+              "Typical parts",
+              "Acrylic, wood, leather, glass signs"
+            ],
+            [
+              "Marks",
+              "Text, logos, frosted fills"
+            ],
+            [
+              "Laser",
+              "CO₂"
+            ],
+            [
+              "Why it matters",
+              "One-off signs without tooling"
+            ]
+          ]
+        ]
+      },
+      {
+        "eyebrow": "Hardware",
+        "title": "One software.\nEvery laser.",
+        "body": "Design once in Cadcom and send the job to fiber, CO₂, UV or MOPA — through galvo controllers or gantry systems. Windows and macOS.",
+        "cta": "Download free trial"
+      }
+    ]
+  }
+}
