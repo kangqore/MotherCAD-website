@@ -79,11 +79,11 @@ h1, h2, .font-display {
 @keyframes featureIn { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
 
 /* Futuristic CTA: laser grid, orbiting rings, scan line, chrome→violet type */
-.cta-future { background: radial-gradient(80% 120% at 75% 50%, #1a0f3d 0%, #07060c 55%, #030203 100%); border-top: 1px solid rgba(155,123,255,.25); }
+.cta-future { background: radial-gradient(80% 120% at 75% 50%, #1a0f3d 0%, #07060c 55%, #030203 100%); }
 .cta-grid {
   background-image:
-    linear-gradient(rgba(127,82,255,.55) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(127,82,255,.55) 1px, transparent 1px);
+    linear-gradient(rgba(255,255,255,.10) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.10) 1px, transparent 1px);
   background-size: 64px 64px;
   transform: perspective(500px) rotateX(62deg);
   transform-origin: center top;

@@ -276,8 +276,6 @@ export function CtaBand() {
         <div className="cta-ring cta-ring-2 absolute inset-[12%] rounded-full" />
         <div className="cta-ring cta-ring-3 absolute inset-[22%] rounded-full" />
       </div>
-      {/* horizontal laser scan */}
-      <div className="cta-scan pointer-events-none absolute inset-x-0 h-px" aria-hidden />
       <div className="container-k relative">
         <p className="flex items-center gap-3 text-[12px] font-medium uppercase tracking-[0.42em] text-[#b49bff]">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#c711e1] shadow-[0_0_12px_#c711e1]" /> {t("eyebrow")}
