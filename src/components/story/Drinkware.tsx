@@ -8,7 +8,7 @@ import { useFrame } from "@react-three/fiber";
 import { Beam, Engraver, PAL, Sparks, type Op } from "../three/kit";
 import LaserMachine from "../three/LaserMachine";
 import { sound } from "@/lib/sound";
-import { damp, FireMeter, itemPresence, itemProgress, local, type StoryState } from "./store";
+import { damp, FireMeter, itemPresence, itemProgress, local, smooth, type StoryState } from "./store";
 
 type V2 = [number, number];
 type Spec = {
@@ -149,6 +149,21 @@ function buildGeos(p: Spec) {
     return [radiusAt(p.outer, y) + 0.004, y];
   });
   g.band = lathe(bandPts, 160);
+  if (p.kind === "glass" && p.inner) {
+    const lipR = (top[0] + p.inner[0][0]) / 2;
+    const lip = new THREE.TorusGeometry(lipR, Math.max(0.008, (top[0] - p.inner[0][0]) / 2 + 0.004), 10, 160);
+    lip.rotateX(Math.PI / 2);
+    lip.translate(0, top[1], 0);
+    g.lip = lip;
+    const innerBottom = p.inner[p.inner.length - 1][1];
+    if (innerBottom > 0.15 && innerBottom < 0.6) {
+      // thick, slightly green glass base (rocks glass)
+      const r0 = p.outer[1][0];
+      const base = new THREE.CylinderGeometry(r0 * 0.98, r0 * 0.96, innerBottom - 0.02, 96);
+      base.translate(0, innerBottom / 2, 0);
+      g.base = base;
+    }
+  }
   if (p.rim && p.inner) {
     const wall = top[0] - p.inner[0][0];
     const t = new THREE.TorusGeometry(top[0] - wall / 2, wall / 2 + 0.008, 12, 128);
@@ -175,7 +190,7 @@ function buildGeos(p: Spec) {
   return g;
 }
 
-type Mats = Record<"powder" | "enamel" | "steel" | "brushed" | "glass" | "white", THREE.Material> & { etch: THREE.Material[]; frost: THREE.Material[] };
+type Mats = Record<"powder" | "enamel" | "steel" | "brushed" | "glass" | "glassEdge" | "glassBase" | "white", THREE.Material> & { etch: THREE.Material[]; frost: THREE.Material[]; frostBack: THREE.Material[] };
 
 function Product({ spec, mats, geos, k }: { spec: Spec; mats: Mats; geos: Record<string, THREE.BufferGeometry>; k: number }) {
   const bodyMat = spec.kind === "glass" ? mats.glass : spec.kind === "enamel" ? mats.enamel : mats.powder;
@@ -184,7 +199,17 @@ function Product({ spec, mats, geos, k }: { spec: Spec; mats: Mats; geos: Record
       <mesh geometry={geos.body} material={bodyMat} renderOrder={spec.kind === "glass" ? 1 : 0} />
       {geos.inner && <mesh geometry={geos.inner} material={mats.steel} />}
       {geos.rim && <mesh geometry={geos.rim} material={mats.steel} />}
-      <mesh geometry={geos.band} material={spec.kind === "glass" ? mats.frost[k] : mats.etch[k]} renderOrder={spec.kind === "glass" ? 3 : 2} />
+      {spec.kind === "glass" ? (
+        <>
+          {/* etch seen through the glass from behind: faint, like real frosted glass */}
+          <mesh geometry={geos.band} material={mats.frostBack[k]} renderOrder={2} />
+          <mesh geometry={geos.band} material={mats.frost[k]} renderOrder={4} />
+        </>
+      ) : (
+        <mesh geometry={geos.band} material={mats.etch[k]} renderOrder={2} />
+      )}
+      {geos.lip && <mesh geometry={geos.lip} material={mats.glassEdge} renderOrder={3} />}
+      {geos.base && <mesh geometry={geos.base} material={mats.glassBase} renderOrder={1} />}
       {geos.handle && <mesh geometry={geos.handle} material={bodyMat} />}
       {geos.cap && <mesh geometry={geos.cap} material={mats.brushed} />}
       {geos.capRing && <mesh geometry={geos.capRing} material={mats.white} />}
@@ -216,9 +241,14 @@ export function DrinkwareScene({ s, i }: { s: StoryState; i: number }) {
       steel: new THREE.MeshStandardMaterial({ color: "#d2d5da", metalness: 1, roughness: 0.2, side: D }),
       brushed: new THREE.MeshStandardMaterial({ color: "#9a9ea6", metalness: 1, roughness: 0.38, side: D }),
       white: new THREE.MeshStandardMaterial({ color: "#e9e9ec", roughness: 0.5, side: D }),
-      glass: new THREE.MeshPhysicalMaterial({ color: "#a9bccc", roughness: 0.03, ior: 1.45, metalness: 0.1, envMapIntensity: 2.2, specularIntensity: 1, clearcoat: 1, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }),
+      // clear glass: almost no body colour, strong reflections; edges and base carry the "glass" read
+      glass: new THREE.MeshPhysicalMaterial({ color: "#0c1012", roughness: 0.0, metalness: 0.2, ior: 1.5, envMapIntensity: 1.6, specularIntensity: 1, clearcoat: 1, clearcoatRoughness: 0, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.FrontSide }),
+      glassEdge: new THREE.MeshPhysicalMaterial({ color: "#dfeef0", roughness: 0.02, envMapIntensity: 3, clearcoat: 1, transparent: true, opacity: 0.55, depthWrite: false }),
+      glassBase: new THREE.MeshPhysicalMaterial({ color: "#bcd9d6", roughness: 0.04, envMapIntensity: 2, clearcoat: 1, transparent: true, opacity: 0.16, depthWrite: false }),
       etch: engs.map((e) => new THREE.MeshStandardMaterial({ map: e.texture, metalness: 0.55, roughness: 0.42, emissive: "#ffffff", emissiveMap: e.texture, emissiveIntensity: 0.22, transparent: true, alphaTest: 0.25, side: D, polygonOffset: true, polygonOffsetFactor: -2 })),
-      frost: engs.map((e) => new THREE.MeshStandardMaterial({ map: e.texture, color: "#ffffff", emissive: "#ffffff", emissiveMap: e.texture, emissiveIntensity: 0.3, roughness: 0.9, metalness: 0, transparent: true, opacity: 1, alphaTest: 0.15, side: D, depthWrite: true, polygonOffset: true, polygonOffsetFactor: -2 })),
+      // frosted etch: matte white, no glow; crisp on the near side, faint on the far side
+      frost: engs.map((e) => new THREE.MeshStandardMaterial({ map: e.texture, color: "#f4f6f7", roughness: 0.95, metalness: 0, transparent: true, opacity: 0.92, alphaTest: 0.15, side: THREE.FrontSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })),
+      frostBack: engs.map((e) => new THREE.MeshStandardMaterial({ map: e.texture, color: "#c9d1d4", roughness: 0.95, metalness: 0, transparent: true, opacity: 0.18, alphaTest: 0.15, side: THREE.BackSide, depthWrite: false })),
     };
   }, [eng, engs]);
 
@@ -243,6 +273,7 @@ export function DrinkwareScene({ s, i }: { s: StoryState; i: number }) {
   const a = useMemo(() => new THREE.Vector3(), []);
   const b = useMemo(() => new THREE.Vector3(), []);
   const R = 3.1; // turntable radius
+  const timed = useRef(PRODUCTS.map(() => 0)); // time-driven progress so the mark always finishes
 
   useFrame((_, dtRaw) => {
     if (!eng) return;
@@ -259,12 +290,18 @@ export function DrinkwareScene({ s, i }: { s: StoryState; i: number }) {
 
     // engraving for every product near the centre, scrubbed by scroll
     let head: [number, number] | null = null;
+    const progOf: number[] = [];
     PRODUCTS.forEach((_, k) => {
-      if (Math.abs(k + 0.5 - f) > 1.3) return;
-      const h = engs[k].draw(itemProgress(f, k));
+      const off = Math.abs(k + 0.5 - f);
+      // once a product rests at the front, the laser finishes it even if scrolling stops
+      if (off < 0.3) timed.current[k] = Math.min(1, timed.current[k] + dt / 3.2);
+      else if (off > 0.95) timed.current[k] = 0;
+      progOf[k] = Math.max(itemProgress(f, k), smooth(timed.current[k]));
+      if (off > 1.3) return;
+      const h = engs[k].draw(progOf[k]);
       if (k === kc) head = h ?? null;
     });
-    const prog = itemProgress(f, kc);
+    const prog = progOf[kc];
     on.current = fire.update(prog, dt);
     s.laser[i] = inView ? on.current : 0;
 
