@@ -17,7 +17,7 @@ export default function Hero() {
   return (
     <section id="solutions" className="container-k grid gap-12 pb-[68px] pt-14 md:pt-[72px] lg:grid-cols-[1fr_428px] lg:gap-6">
       <div className="pt-2">
-        <h1 className="-ml-[0.055em] text-[clamp(3.5rem,8.4vw,7.8rem)] leading-[1] tracking-[-0.035em]">{brand.name}</h1>
+        <h1 className="-ml-[0.055em] text-[clamp(4rem,10vw,9.4rem)] leading-[1] tracking-[-0.035em]">{brand.name}</h1>
         <p className="mt-3 text-[clamp(1.6rem,2.9vw,2.65rem)] leading-tight">{t("tagline")}</p>
         <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-2 text-[17px] text-white">
           <span>{t("byPre")}</span>
