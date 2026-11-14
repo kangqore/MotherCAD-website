@@ -266,10 +266,12 @@
     "rail": [
       "Factory",
       "Mark",
+      "Inside",
       "Rotary",
       "Drinkware",
       "Jewellery",
       "Serial",
+      "Label & log",
       "Industries",
       "Every laser"
     ],
@@ -284,7 +286,11 @@
           "Engine Block",
           "Crankshaft",
           "Gear",
-          "Brake Disc"
+          "Brake Disc",
+          "Alloy Wheel",
+          "Piston",
+          "Chassis Rail",
+          "Reactor Core"
         ],
         "pick": "machine"
       },
@@ -293,6 +299,40 @@
         "title": "Marks anything\nyou can aim at.",
         "body": "Steel, aluminium, brass, plastics, ceramics. Cadcom drives the galvo at full speed and puts every line exactly where you drew it — logos, QR codes, serials, photos.",
         "note": "Watch the beam trace the code, line by line."
+      },
+      {
+        "eyebrow": "Inside Cadcom",
+        "title": "Everything a\nmarking line needs.",
+        "body": "A controller board inside the machine drives two fast mirrors — the galvo scanner — that steer the beam and switch the laser on and off. Cadcom puts every part of that in your hands.",
+        "pick": "feature",
+        "items": [
+          "Controller & galvo",
+          "Design & layout",
+          "Laser parameters (pens)",
+          "Hatching",
+          "Red-light preview",
+          "Variable data",
+          "Barcodes",
+          "Rotary axis",
+          "Fly marking",
+          "Automation I/O",
+          "SDK & MES",
+          "Lens calibration"
+        ],
+        "details": [
+          "A JCZ-compatible controller board drives two fast galvo mirrors that steer the beam across the field and switch the laser on and off in microseconds.",
+          "Text, shapes, imported vectors (DXF, AI, PLT) and bitmaps (BMP, JPG, PNG), saved in Cadcom's own project format.",
+          "Each colour or layer gets its own power, speed, pulse frequency, pulse width (on MOPA lasers), number of passes and fill pattern.",
+          "Fills shapes with line patterns at set angles and spacing — this decides how deep the engraving goes, how dark or bright it looks, and even its colour.",
+          "A visible red pointer traces the outline so you can line the part up before firing the laser.",
+          "Serial numbers that count up automatically, date/time/shift codes and names pulled from Excel or TXT. One file can mark 1,000 parts, each with a different code.",
+          "QR, DataMatrix, Code128 and more — for traceability and medical device ID codes (UDI).",
+          "Rotates cylinders — tumblers, pens, rings — while marking, so the design wraps all the way around.",
+          "Marks parts while they move along a conveyor, using a speed sensor (encoder) to keep up.",
+          "Takes a start signal from a foot pedal or PLC and reports back when the job is done.",
+          "The Cadcom SDK lets your own software or a factory MES send jobs to the laser — linking every mark to your database.",
+          "Corrects distortion across the marking field, so a 100 mm square really comes out as 100 mm."
+        ]
       },
       {
         "eyebrow": "Rotary · 360°",
@@ -337,6 +377,33 @@
         "body": "Auto-incrementing serials, dates and DataMatrix codes, pulled live from Excel, CSV or your MES. Every part gets its own mark — no re-typing, no mistakes.",
         "stat": "SN-1001 →",
         "statLabel": "Counts itself"
+      },
+      {
+        "eyebrow": "Mark → Label → Log",
+        "title": "One press.\nMarked, labelled,\nlogged.",
+        "body": "Parts are laser-marked in about 5 seconds — then someone had to print a matching sticker by hand, causing bottlenecks, missed prints and no audit trail. Cadcom's Mark & Label add-on closes the gap: press F12 or a USB footswitch, Cadcom marks the part, detects completion, prints a matching 100 × 50 mm barcode label and writes a tamper-evident record to a CSV audit log.",
+        "weight": 2.4,
+        "steps": [
+          "Trigger",
+          "Mark",
+          "Detect",
+          "Print",
+          "Log"
+        ],
+        "stats": [
+          {
+            "v": "~5.0 s",
+            "l": "Mark cycle"
+          },
+          {
+            "v": "100×50",
+            "l": "mm label"
+          },
+          {
+            "v": "0",
+            "l": "Missed prints"
+          }
+        ]
       },
       {
         "eyebrow": "Built for industry",

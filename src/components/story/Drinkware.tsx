@@ -249,7 +249,7 @@ export function DrinkwareScene({ s, i }: { s: StoryState; i: number }) {
     const dt = Math.min(dtRaw, 0.05);
     const t = local(s, i);
     const inView = t > 0 && t < 1;
-    sm.current = damp(sm.current, s.lib.product, 6, dt);
+    sm.current = damp(sm.current, s.lib.product, 6, Math.min(dtRaw, 0.25));
     const f = sm.current;
     const kc = Math.max(0, Math.min(PRODUCTS.length - 1, Math.floor(f)));
     if (inView && kc !== lastK.current) {

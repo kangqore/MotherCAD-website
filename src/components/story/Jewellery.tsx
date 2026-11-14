@@ -229,7 +229,7 @@ export function JewelleryScene({ s, i }: { s: StoryState; i: number }) {
     const now = st.clock.elapsedTime;
     const t = local(s, i);
     const inView = t > 0 && t < 1;
-    sm.current = damp(sm.current, s.lib.jewel, 6, dt);
+    sm.current = damp(sm.current, s.lib.jewel, 6, Math.min(dtRaw, 0.25));
     const f = sm.current;
     const k = Math.max(0, Math.min(PIECES.length - 1, Math.floor(f)));
     const piece = PIECES[k];

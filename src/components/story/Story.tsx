@@ -8,14 +8,15 @@ import { Link } from "@/i18n/navigation";
 import { createStore, type Lib } from "./store";
 import { sound } from "@/lib/sound";
 
-type Kind = "machine" | "product" | "jewel" | "industry";
-const SCROLL_KINDS: Kind[] = ["machine", "product", "jewel"];
+type Kind = "machine" | "product" | "jewel" | "feature" | "industry";
+const SCROLL_KINDS: Kind[] = ["machine", "product", "jewel", "feature"];
 
 const StoryStage = dynamic(() => import("./StoryStage"), { ssr: false });
 
 type Chapter = {
   eyebrow: string; title: string; body: string; note?: string; stat?: string; statLabel?: string;
   placeholder?: string; hint?: string; items?: string[]; pick?: Kind; cta?: string;
+  details?: string[]; stats?: { v: string; l: string }[]; steps?: string[]; weight?: number;
 };
 
 export default function Story() {
@@ -27,7 +28,10 @@ export default function Story() {
   const active = useRef(false);
   const [mounted, setMounted] = useState(false);
   // library chapters (drinkware, jewellery) are 3 screens long: scrolling walks through every item
-  const weights = useMemo(() => chapters.map((c) => (c.pick && SCROLL_KINDS.includes(c.pick) ? 4 : 1)), [chapters]);
+  const weights = useMemo(
+    () => chapters.map((c) => c.weight ?? (c.pick && SCROLL_KINDS.includes(c.pick) ? 1 + (c.items?.length ?? 1) * 0.5 : 1)),
+    [chapters],
+  );
   const total = weights.reduce((x, y) => x + y, 0);
   const libs = useMemo(
     () => SCROLL_KINDS.map((kind) => {
@@ -39,7 +43,7 @@ export default function Story() {
   const P0 = 0.03, P1 = 0.66; // item range within the chapter (camera glides after .72)
   const [chapter, setChapter] = useState(0);
   const [progress, setProgress] = useState(0);
-  const [picks, setPicks] = useState<Record<Kind, number>>({ machine: 0, product: 0, jewel: 0, industry: 0 });
+  const [picks, setPicks] = useState<Record<Kind, number>>({ machine: 0, product: 0, jewel: 0, feature: 0, industry: 0 });
   const [name, setName] = useState("");
 
   useEffect(() => {
@@ -159,7 +163,46 @@ export default function Story() {
                 </div>
               )}
 
-              {c.items && (
+              {c.stats && (
+                <div className="mt-9 flex flex-wrap gap-x-10 gap-y-5">
+                  {c.stats.map((st) => (
+                    <p key={st.l} className="flex flex-col">
+                      <span className="text-4xl font-light tracking-tight text-white">{st.v}</span>
+                      <span className="mt-1 text-[11px] uppercase tracking-[0.32em] text-white/50">{st.l}</span>
+                    </p>
+                  ))}
+                </div>
+              )}
+
+              {c.steps && (
+                <ol className="mt-8 flex flex-wrap items-center gap-2 text-[11px] font-medium uppercase tracking-[0.25em]">
+                  {c.steps.map((st, k) => (
+                    <li key={st} className="flex items-center gap-2 text-white/60">
+                      {k > 0 && <span className="text-[#9b7bff]">→</span>}
+                      <span className="rounded-full border border-white/15 px-3 py-1.5">{st}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+
+              {c.details && c.items && (
+                <div className="mt-9">
+                  <div className="flex gap-1" aria-hidden>
+                    {c.items.map((_, k) => (
+                      <span key={k} className={`h-[3px] flex-1 rounded-full transition-colors duration-500 ${k <= picks.feature ? "bg-gradient-to-r from-[#7f52ff] to-[#c711e1]" : "bg-white/15"}`} />
+                    ))}
+                  </div>
+                  <p className="mt-6 text-[12px] uppercase tracking-[0.35em] text-[#b49bff]">
+                    {String(picks.feature + 1).padStart(2, "0")} / {String(c.items.length).padStart(2, "0")}
+                  </p>
+                  <div key={picks.feature} className="feature-swap">
+                    <h3 className="mt-3 text-[28px] font-light leading-tight text-white">{c.items[picks.feature]}</h3>
+                    <p className="mt-3 text-[17px] leading-relaxed text-white/65">{c.details[picks.feature]}</p>
+                  </div>
+                </div>
+              )}
+
+              {c.items && !c.details && (
                 <div className="mt-9 flex flex-wrap gap-x-7 gap-y-4">
                   {c.items.map((it, k) => (
                     <button key={it} onClick={() => pick(c.pick ?? "industry", k)}

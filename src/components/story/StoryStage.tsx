@@ -9,12 +9,14 @@ import { CHAPTERS, STATION_GAP, type StoryState } from "./store";
 import { DrinkwareScene } from "./Drinkware";
 import { JewelleryScene } from "./Jewellery";
 import { IndustrialScene } from "./Industrial";
+import { FeaturesScene } from "./Features";
+import { AutomationScene } from "./Automation";
 import { IndustryScene, MarkScene, PipelineScene, RotaryScene, SerialScene } from "./Scenes";
 import { sound } from "@/lib/sound";
 
 // text sits left on even chapters → object sits right (and vice versa)
 const side = (i: number) => (i % 2 === 0 ? 1.75 : -1.75);
-const SCENES = [IndustrialScene, MarkScene, RotaryScene, DrinkwareScene, JewelleryScene, SerialScene, IndustryScene, PipelineScene];
+const SCENES = [IndustrialScene, MarkScene, FeaturesScene, RotaryScene, DrinkwareScene, JewelleryScene, SerialScene, AutomationScene, IndustryScene, PipelineScene];
 
 // Dark photo studio for reflections: black room with a few softboxes and a violet
 // kicker, prefiltered locally (no HDR download). Gives deep blacks + crisp highlights.

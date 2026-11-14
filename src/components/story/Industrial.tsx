@@ -50,6 +50,10 @@ export const PARTS: Part[] = [
   { name: "crank", aspect: 1, ops: [{ kind: "path", pts: circle(0.5, 0.5, 0.44), width: 0.02 }, T("CS-2604", 0.5, 0.26, 0.15, 700, "center"), ...dataMatrix(0.36, 0.38, 0.28, 1, 12, 4), T("LOT 0417", 0.5, 0.78, 0.11, 600, "center")] },
   { name: "gear", aspect: 2.5, ops: [...dataMatrix(0.03, 0.1, 0.8, 2.5, 14, 5), T("PN 26-GR-3417", 0.38, 0.3, 0.2), T("Z30 · m3 · 20CrMnTi", 0.38, 0.62, 0.14, 600)] },
   { name: "brake", aspect: 1, ops: [T("BD-0417", 0.5, 0.16, 0.13, 700, "center"), ...dataMatrix(0.32, 0.27, 0.36, 1, 12, 6), T("MIN TH 22MM", 0.5, 0.82, 0.11, 600, "center")] },
+  { name: "wheel", aspect: 1, ops: [{ kind: "path", pts: circle(0.5, 0.5, 0.45), width: 0.03 }, T("18×7.5J", 0.5, 0.36, 0.17, 700, "center"), T("ET45", 0.5, 0.58, 0.15, 700, "center"), T("CDC-26", 0.5, 0.77, 0.1, 600, "center")] },
+  { name: "piston", aspect: 1, ops: [{ kind: "path", pts: [[0.5, 0.14], [0.5, 0.36]], width: 0.04 }, { kind: "path", pts: [[0.42, 0.24], [0.5, 0.13], [0.58, 0.24]], width: 0.04 }, T("FRONT", 0.5, 0.44, 0.09, 700, "center"), T("PST-2604", 0.5, 0.58, 0.12, 700, "center"), ...dataMatrix(0.41, 0.67, 0.18, 1, 10, 7)] },
+  { name: "chassis", aspect: 5.3, ops: [T("VIN  CDC4X2026M0417", 0.04, 0.38, 0.36), T("FRAME 26-CH-1180 · LH", 0.04, 0.78, 0.2, 600), ...dataMatrix(0.86, 0.12, 0.76, 5.3, 14, 8)] },
+  { name: "reactor", aspect: 4, ops: [T("CORE-01", 0.04, 0.36, 0.42), T("CADCOM · 3 GJ/s", 0.04, 0.78, 0.22, 600), ...dataMatrix(0.82, 0.1, 0.8, 4, 14, 9)] },
 ];
 function circle(cx: number, cy: number, r: number, n = 120): V2[] {
   return Array.from({ length: n + 1 }, (_, k) => [cx + Math.cos((k / n) * Math.PI * 2) * r, cy + Math.sin((k / n) * Math.PI * 2) * r]);
@@ -178,6 +182,13 @@ export function IndustrialScene({ s, i }: { s: StoryState; i: number }) {
       hazard: new THREE.MeshStandardMaterial({ map: hazard, roughness: 0.6 }),
       paint: new THREE.MeshPhysicalMaterial({ color: "#e8691c", metalness: 0.2, roughness: 0.38, clearcoat: 0.7, clearcoatRoughness: 0.2 }),
       joint: new THREE.MeshStandardMaterial({ color: "#2b2d32", metalness: 0.7, roughness: 0.4 }),
+      rubber: new THREE.MeshStandardMaterial({ color: "#0d0d0f", metalness: 0, roughness: 0.82 }),
+      alloy: new THREE.MeshPhysicalMaterial({ color: "#c9ccd2", metalness: 1, roughness: 0.22, clearcoat: 0.6, clearcoatRoughness: 0.15 }),
+      piston: new THREE.MeshStandardMaterial({ color: "#c7cad0", metalness: 0.95, roughness: 0.38 }),
+      chassis: new THREE.MeshPhysicalMaterial({ color: "#141518", metalness: 0.5, roughness: 0.5, clearcoat: 0.4 }),
+      coilWire: new THREE.MeshStandardMaterial({ color: "#c9cdd4", metalness: 1, roughness: 0.28 }),
+      glow: new THREE.MeshStandardMaterial({ color: "#dff6ff", emissive: "#7fd7ff", emissiveIntensity: 3, toneMapped: false }),
+      glowRing: new THREE.MeshStandardMaterial({ color: "#bfefff", emissive: "#5fc9ff", emissiveIntensity: 2.2, toneMapped: false }),
     };
     const decals = engravers.map(
       (e, k) =>
@@ -193,6 +204,21 @@ export function IndustrialScene({ s, i }: { s: StoryState; i: number }) {
       strap: new THREE.TorusGeometry(1.006, 0.012, 8, 160),
       gear: gearGeometry(),
       disc: lathe([[0.45, -0.07], [1, -0.07], [1, 0.07], [0.45, 0.07], [0.45, -0.07]], 160),
+      piston: lathe([[0, 0.55], [0.4, 0.55], [0.42, 0.53], [0.42, 0.47], [0.405, 0.465], [0.405, 0.445], [0.42, 0.44], [0.42, 0.4], [0.405, 0.395], [0.405, 0.375], [0.42, 0.37], [0.42, 0.33], [0.405, 0.325], [0.405, 0.305], [0.42, 0.3], [0.415, -0.05], [0.37, -0.05], [0.37, 0.4], [0, 0.4]], 96),
+      chassis: (() => {
+        const sh = new THREE.Shape();
+        ([[0, 0], [0.14, 0], [0.14, 0.035], [0.035, 0.035], [0.035, 0.565], [0.14, 0.565], [0.14, 0.6], [0, 0.6]] as V2[]).forEach(([x, y], k) => (k ? sh.lineTo(x, y) : sh.moveTo(x, y)));
+        const g = new THREE.ExtrudeGeometry(sh, { depth: 2.8, bevelEnabled: false });
+        g.rotateY(-Math.PI / 2); // length along x, web facing the camera
+        g.translate(1.4, -0.3, 0.07);
+        return g;
+      })(),
+      tyre: new THREE.TorusGeometry(0.78, 0.2, 24, 96),
+      rimBarrel: new THREE.CylinderGeometry(0.62, 0.62, 0.42, 96, 1, true),
+      lip: new THREE.TorusGeometry(0.62, 0.035, 12, 96),
+      spoke: new THREE.BoxGeometry(0.46, 0.11, 0.07),
+      coilBlock: new THREE.BoxGeometry(0.17, 0.2, 0.15),
+      winding: new THREE.TorusGeometry(0.105, 0.012, 6, 24),
       plane: new THREE.PlaneGeometry(1, 1),
     };
     return { mats, decals, geos, textures: [coilTex, hazard] };
@@ -227,7 +253,7 @@ export function IndustrialScene({ s, i }: { s: StoryState; i: number }) {
     const now = st.clock.elapsedTime;
     const t = local(s, i);
     const inView = t > 0 && t < 1;
-    sm.current = damp(sm.current, s.lib.machine, 6, dt);
+    sm.current = damp(sm.current, s.lib.machine, 6, Math.min(dtRaw, 0.25));
     const f = sm.current;
     const k = Math.max(0, Math.min(PARTS.length - 1, Math.floor(f)));
     if (inView && k !== S.current.lastK) {
@@ -267,6 +293,7 @@ export function IndustrialScene({ s, i }: { s: StoryState; i: number }) {
       if (tr) tr.rotation.y = j === k ? S.current.angle : off * 0.6;
     });
 
+    if (res) (res.mats.glow as THREE.MeshStandardMaterial).emissiveIntensity = 2.6 + Math.sin(now * 3) * 0.6;
     const dm = decalMesh.current[k];
     if (dm && sceneRoot.current) b.copy(sceneRoot.current.worldToLocal(dm.localToWorld(new THREE.Vector3(u - 0.5, 0.5 - v, 0.002))));
   });
@@ -406,7 +433,84 @@ export function IndustrialScene({ s, i }: { s: StoryState; i: number }) {
           </group>
         </group>
       </group>
-      <LaserMachine position={[0, 2.38, 1.25]} scale={0.75} reach={3.2} drop={5.8} armAngle={i % 2 ? 0.8 : -0.8} />
+            {/* 7. alloy wheel with tyre */}
+      <group ref={setR(roots, 6)}>
+        <group position={[0, TOP + 0.98, 0]}>
+          <mesh material={mats.fixture} position={[0, -0.93, 0]}><boxGeometry args={[0.7, 0.1, 0.5]} /></mesh>
+          <group ref={setR(turn, 6)}>
+            <mesh geometry={geos.tyre} material={mats.rubber} scale={[1, 1, 1.15]} />
+            <mesh geometry={geos.rimBarrel} material={mats.alloy} rotation={[Math.PI / 2, 0, 0]} />
+            {[-0.21, 0.21].map((z) => <mesh key={z} geometry={geos.lip} material={mats.alloy} position={[0, 0, z]} />)}
+            {Array.from({ length: 5 }, (_, n) => {
+              const ang = (n / 5) * Math.PI * 2 + Math.PI / 2;
+              return <mesh key={n} geometry={geos.spoke} material={mats.alloy} position={[Math.cos(ang) * 0.38, Math.sin(ang) * 0.38, 0.15]} rotation={[0, 0, ang]} />;
+            })}
+            <mesh material={mats.alloy} position={[0, 0, 0.12]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.17, 0.17, 0.2, 48]} /></mesh>
+            <mesh material={mats.steel} position={[0, 0, 0.224]}><circleGeometry args={[0.13, 48]} /></mesh>
+            {decal(6, 0.24, 0.24, [0, 0, 0.226])}
+          </group>
+        </group>
+      </group>
+
+      {/* 8. piston + connecting rod, crown tilted toward the laser */}
+      <group ref={setR(roots, 7)}>
+        <group position={[0, TOP + 0.95, 0]}>
+          <mesh material={mats.fixture} position={[0, -0.9, 0]}><boxGeometry args={[0.5, 0.1, 0.4]} /></mesh>
+          <group ref={setR(turn, 7)}>
+            <group rotation={[0.55, 0, 0]}>
+              <mesh geometry={geos.piston} material={mats.piston} />
+              <mesh material={mats.steel} position={[0, 0.12, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.09, 0.09, 0.86, 24]} /></mesh>
+              <mesh material={mats.steel} position={[0, -0.35, 0]}><boxGeometry args={[0.12, 0.9, 0.07]} /></mesh>
+              <mesh material={mats.steel} position={[0, -0.85, 0]}><torusGeometry args={[0.2, 0.06, 16, 48]} /></mesh>
+              {decal(7, 0.56, 0.56, [0, 0.552, 0], [-Math.PI / 2, 0, 0])}
+            </group>
+          </group>
+        </group>
+      </group>
+
+      {/* 9. chassis rail with stamped VIN */}
+      <group ref={setR(roots, 8)}>
+        <group position={[0, TOP + 0.55, 0]}>
+          {[-0.9, 0.9].map((x) => <mesh key={x} material={mats.fixture} position={[x, -0.4, 0]}><boxGeometry args={[0.2, 0.3, 0.4]} /></mesh>)}
+          <group ref={setR(turn, 8)}>
+            <mesh geometry={geos.chassis} material={mats.chassis} />
+            {[-1.15, -0.6, 0.6, 1.15].map((x) => (
+              <mesh key={x} material={mats.dark} position={[x, 0.12, 0.071]}><circleGeometry args={[0.05, 24]} /></mesh>
+            ))}
+            {decal(8, 1.6, 0.3, [0, -0.08, 0.072])}
+          </group>
+        </group>
+      </group>
+
+      {/* 10. Reactor Core (original concept piece) */}
+      <group ref={setR(roots, 9)}>
+        <group position={[0, TOP + 1.05, 0]}>
+          <mesh material={mats.fixture} position={[0, -0.98, 0]}><boxGeometry args={[0.9, 0.1, 0.6]} /></mesh>
+          <mesh material={mats.joint} position={[0, -0.62, -0.1]}><boxGeometry args={[0.14, 0.6, 0.14]} /></mesh>
+          <group ref={setR(turn, 9)}>
+            <mesh material={mats.hot} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.72, 0.72, 0.22, 96]} /></mesh>
+            <mesh material={mats.steel} position={[0, 0, 0.115]}><torusGeometry args={[0.66, 0.045, 16, 96]} /></mesh>
+            {Array.from({ length: 10 }, (_, n) => {
+              const ang = (n / 10) * Math.PI * 2;
+              return (
+                <group key={n} position={[Math.cos(ang) * 0.46, Math.sin(ang) * 0.46, 0.17]} rotation={[0, 0, ang]}>
+                  <mesh geometry={geos.coilBlock} material={mats.joint} />
+                  {[-0.05, 0, 0.05].map((o) => <mesh key={o} geometry={geos.winding} material={mats.coilWire} position={[o, 0, 0]} rotation={[0, Math.PI / 2, 0]} />)}
+                </group>
+              );
+            })}
+            <mesh material={mats.glowRing} position={[0, 0, 0.2]}><torusGeometry args={[0.27, 0.03, 16, 64]} /></mesh>
+            <mesh material={mats.steel} position={[0, 0, 0.16]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.22, 0.22, 0.12, 64]} /></mesh>
+            <mesh material={mats.glow} position={[0, 0, 0.225]}><circleGeometry args={[0.17, 64]} /></mesh>
+            <pointLight position={[0, 0, 0.6]} intensity={4} color="#7fd7ff" distance={3} />
+            {/* steel ID plaque under the core */}
+            <mesh material={mats.steel} position={[0, -0.86, 0.13]}><boxGeometry args={[0.92, 0.24, 0.02]} /></mesh>
+            {decal(9, 0.88, 0.22, [0, -0.86, 0.1415])}
+          </group>
+        </group>
+      </group>
+
+<LaserMachine position={[0, 2.38, 1.25]} scale={0.75} reach={3.2} drop={5.8} armAngle={i % 2 ? 0.8 : -0.8} />
       <pointLight position={[1.5, 2.2, 2.6]} intensity={9} color="#ffffff" distance={9} />
       <pointLight position={[-2.6, 1, 1]} intensity={6} color={PAL.violet} distance={8} />
       <Beam get={() => ({ a, b, on: on.current })} color={PAL.magenta} />

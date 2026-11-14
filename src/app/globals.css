@@ -74,3 +74,6 @@ h1, h2, .font-display {
   transition: filter .2s, transform .2s;
 }
 .story-cta:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+.feature-swap { animation: featureIn .6s cubic-bezier(.2,.7,.2,1); }
+@keyframes featureIn { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }

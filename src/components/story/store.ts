@@ -9,18 +9,19 @@ export type StoryState = {
   product: number;
   jewel: number;
   machine: number;
+  feature: number;
   /** continuous item position per library (item k is centred at k + 0.5) */
   lib: Record<Lib, number>;
   /** laser loudness reported by each scene, 0..1 */
   laser: number[];
 };
 
-export type Lib = "machine" | "product" | "jewel";
-export const CHAPTERS = 8;
+export type Lib = "machine" | "product" | "jewel" | "feature";
+export const CHAPTERS = 10;
 export const STATION_GAP = 14; // world units between scene stations
 
 export function createStore(): StoryState {
-  return { cf: 0, name: "Cadcom", nameStamp: 0, industry: 0, industryStamp: 0, product: 0, jewel: 0, machine: 0, lib: { machine: 0.2, product: 0.2, jewel: 0.2 }, laser: new Array(CHAPTERS).fill(0) };
+  return { cf: 0, name: "Cadcom", nameStamp: 0, industry: 0, industryStamp: 0, product: 0, jewel: 0, machine: 0, feature: 0, lib: { machine: 0.2, product: 0.2, jewel: 0.2, feature: 0.2 }, laser: new Array(CHAPTERS).fill(0) };
 }
 
 /** local progress of chapter i (0..1) */
