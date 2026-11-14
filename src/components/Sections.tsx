@@ -267,6 +267,8 @@ export function CtaBand() {
   const t = useTranslations("cta");
   return (
     <section className="cta-future relative isolate overflow-hidden py-28 md:py-36">
+      {/* fade in from the black section above so there is no hard edge */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-48 bg-gradient-to-b from-black to-transparent" aria-hidden />
       {/* perspective laser grid floor */}
       <div className="cta-grid pointer-events-none absolute inset-x-[-20%] bottom-[-35%] h-[85%]" aria-hidden />
       {/* glowing core + orbit rings */}
