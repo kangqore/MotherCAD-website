@@ -10,6 +10,8 @@ export const PAL = {
   holo: "#b9c8ff", // hologram edge (hero)
   holoFill: "#6f4bff",
   copper: "#e0955f",
+  violet: "#7f52ff",
+  violetLight: "#9b7bff",
   copperDeep: "#b8693c",
   magenta: "#ff2bd6",
   orange: "#ff7a1a",
@@ -382,7 +384,7 @@ export function Sparks({
 /* ------------------------------------------------------------------ */
 /* Floating embers filling the background                               */
 /* ------------------------------------------------------------------ */
-export function Embers({ count = 500, spread = [14, 9, 8], color = PAL.copper }: { count?: number; spread?: [number, number, number]; color?: string }) {
+export function Embers({ count = 500, spread = [14, 9, 8], color = PAL.violetLight }: { count?: number; spread?: [number, number, number]; color?: string }) {
   const ref = useRef<THREE.Points>(null);
   const geo = useMemo(() => {
     const g = new THREE.BufferGeometry();

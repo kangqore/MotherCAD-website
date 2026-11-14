@@ -6,13 +6,13 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
-import { Beam, Engraver, Holo, PAL, Sparks, type Op } from "../three/kit";
-import { local, smooth, type StoryState } from "./store";
+import { Beam, Engraver, PAL, Sparks, type Op } from "../three/kit";
+import LaserMachine from "../three/LaserMachine";
+import { damp, FireMeter, itemPresence, itemProgress, local, type StoryState } from "./store";
 import { sound } from "@/lib/sound";
 
 const TOP = -0.69; // fixture top surface
-const ENGRAVE_SECONDS = 3;
-const RISE = 0.85;
+const LINE_GAP = 3.6; // spacing between parts on the production line
 
 /* ---------- marking content ---------- */
 type V2 = [number, number];
@@ -155,7 +155,7 @@ export function IndustrialScene({ s, i }: { s: StoryState; i: number }) {
   const engravers = useMemo(() => {
     if (typeof document === "undefined") return [];
     return PARTS.map((p) => {
-      const e = new Engraver(256, { bg: null, mark: "#f6f6f4", glow: "rgba(255,150,70,.95)", aspect: p.aspect });
+      const e = new Engraver(256, { bg: null, mark: "#f6f6f4", glow: "rgba(190,140,255,.95)", aspect: p.aspect });
       e.setOps(p.ops);
       return e;
     });
@@ -166,7 +166,7 @@ export function IndustrialScene({ s, i }: { s: StoryState; i: number }) {
     const coilTex = coilFaceTexture();
     const hazard = hazardTexture();
     hazard.wrapS = THREE.RepeatWrapping;
-    hazard.repeat.set(3, 1);
+    hazard.repeat.set(12, 1);
     const mats = {
       steel: new THREE.MeshStandardMaterial({ color: "#c3c7cd", metalness: 1, roughness: 0.3 }),
       coilFace: new THREE.MeshStandardMaterial({ map: coilTex, metalness: 0.75, roughness: 0.42, color: "#ffffff" }),
@@ -213,7 +213,9 @@ export function IndustrialScene({ s, i }: { s: StoryState; i: number }) {
   const roots = useRef<(THREE.Group | null)[]>([]);
   const turn = useRef<(THREE.Group | null)[]>([]);
   const decalMesh = useRef<(THREE.Mesh | null)[]>([]);
-  const S = useRef({ last: -1, start: -1, angle: 0, boost: 0 });
+  const S = useRef({ lastK: -1, angle: 0 });
+  const sm = useRef(0.2);
+  const fire = useMemo(() => new FireMeter(), []);
   const on = useRef(0);
   const sceneRoot = useRef<THREE.Group>(null);
   const a = useMemo(() => new THREE.Vector3(0, 1.98, 1.25), []);
@@ -225,40 +227,44 @@ export function IndustrialScene({ s, i }: { s: StoryState; i: number }) {
     const now = st.clock.elapsedTime;
     const t = local(s, i);
     const inView = t > 0 && t < 1;
-    const k = s.machine;
-    const st8 = S.current;
-    if (inView && k !== st8.last) {
-      if (st8.last >= 0) sound?.whoosh();
-      st8.last = k;
-      st8.boost = 7;
-      st8.start = now + RISE + 0.2;
+    sm.current = damp(sm.current, s.lib.machine, 6, dt);
+    const f = sm.current;
+    const k = Math.max(0, Math.min(PARTS.length - 1, Math.floor(f)));
+    if (inView && k !== S.current.lastK) {
+      if (S.current.lastK >= 0) sound?.whoosh();
+      S.current.lastK = k;
     }
-    const el = st8.start < 0 ? -1 : now - st8.start;
-    const prog = el < 0 ? 0 : smooth(el / ENGRAVE_SECONDS);
-    const firing = el > 0 && el < ENGRAVE_SECONDS ? 1 : 0;
-    on.current += (firing - on.current) * 0.25;
+
+    let head: [number, number] | null = null;
+    PARTS.forEach((_, j) => {
+      if (Math.abs(j + 0.5 - f) > 1.3) return;
+      const h = engravers[j].draw(itemProgress(f, j));
+      if (j === k) head = h ?? null;
+    });
+    const prog = itemProgress(f, k);
+    on.current = fire.update(prog, dt);
     s.laser[i] = inView ? on.current : 0;
-    const head = engravers[k].draw(prog);
-    const [u, v] = head ?? engravers[k].head;
+    const hd = head as [number, number] | null;
+    const [u, v] = hd ?? engravers[k].head;
+    const marking = prog > 0.001 && prog < 0.999;
 
-    // parts turn to face the laser while marking, and drift gently otherwise
-    const target = firing ? 0 : Math.sin(now * 0.4) * 0.45;
-    st8.angle += (target - st8.angle) * (firing ? 0.12 : 0.04);
-    st8.boost *= Math.pow(0.05, dt);
+    // parts face the laser while marking, drift gently otherwise
+    const target = marking ? 0 : Math.sin(now * 0.4) * 0.35;
+    S.current.angle = damp(S.current.angle, target, marking ? 8 : 2, dt);
 
+    // production line: parts slide in from the right and move on to the left
     PARTS.forEach((_, j) => {
       const g = roots.current[j];
       if (!g) return;
-      const want = j === k ? 1 : 0;
-      const cur = (g.userData.k as number | undefined) ?? want;
-      const nk = want ? Math.min(1, cur + dt / RISE) : Math.max(0, cur - dt / 0.4);
-      g.userData.k = nk;
-      const e = smooth(nk);
-      g.visible = nk > 0.001;
-      g.scale.setScalar(Math.max(0.0001, e));
-      g.position.y = (1 - e) * (want ? 1.4 : 1.0); // parts lower in from above, like a crane
+      const off = j + 0.5 - f;
+      const pres = itemPresence(off);
+      if (off > 1.6 || (off < 0 && pres <= 0.002)) { g.visible = false; return; }
+      g.position.set(off * LINE_GAP, 0, 0);
+      // incoming parts arrive off-screen at full size; finished parts shrink away as they leave
+      g.scale.setScalar(off > 0 ? 1 : Math.max(0.0001, pres));
+      g.visible = off > 0 ? off < 1.6 : pres > 0.002;
       const tr = turn.current[j];
-      if (tr && j === k) tr.rotation.y = st8.angle + st8.boost * 0.3;
+      if (tr) tr.rotation.y = j === k ? S.current.angle : off * 0.6;
     });
 
     const dm = decalMesh.current[k];
@@ -277,12 +283,12 @@ export function IndustrialScene({ s, i }: { s: StoryState; i: number }) {
   return (
     <group ref={sceneRoot}>
       {/* steel fixture table with T-slots and a safety-stripe edge */}
-      <mesh material={mats.fixture} position={[0, TOP - 0.08, 0]}><boxGeometry args={[3.4, 0.16, 2]} /></mesh>
+      <mesh material={mats.fixture} position={[0, TOP - 0.08, 0]}><boxGeometry args={[13, 0.16, 2]} /></mesh>
       {[-0.6, -0.2, 0.2, 0.6].map((z) => (
-        <mesh key={z} material={mats.dark} position={[0, TOP + 0.001, z]}><boxGeometry args={[3.38, 0.002, 0.05]} /></mesh>
+        <mesh key={z} material={mats.dark} position={[0, TOP + 0.001, z]}><boxGeometry args={[12.98, 0.002, 0.05]} /></mesh>
       ))}
-      <mesh material={mats.hazard} position={[0, TOP - 0.08, 1.002]}><planeGeometry args={[3.4, 0.16]} /></mesh>
-      <mesh material={mats.fixture} position={[0, TOP - 0.55, 0]}><boxGeometry args={[3, 0.8, 1.7]} /></mesh>
+      <mesh material={mats.hazard} position={[0, TOP - 0.08, 1.002]}><planeGeometry args={[13, 0.16]} /></mesh>
+      <mesh material={mats.fixture} position={[0, TOP - 0.55, 0]}><boxGeometry args={[12.6, 0.8, 1.7]} /></mesh>
 
       {/* industrial robot arm beside the fixture */}
       <group position={[2.15, TOP - 0.95, -1.35]} scale={0.95}>
@@ -400,15 +406,9 @@ export function IndustrialScene({ s, i }: { s: StoryState; i: number }) {
           </group>
         </group>
       </group>
-
-      {/* galvo head on the line */}
-      <group position={[0, 2.4, 1.25]} scale={0.75}>
-        <Holo edge={PAL.copper} fill={PAL.copperDeep} fillOpacity={0.12}><boxGeometry args={[0.5, 0.4, 0.5]} /></Holo>
-        <Holo edge={PAL.copper} fill={PAL.copperDeep} position={[0, -0.3, 0]} fillOpacity={0.2}><cylinderGeometry args={[0.14, 0.12, 0.22, 32]} /></Holo>
-        <Holo edge={PAL.copper} fill={PAL.copperDeep} position={[0.32, 0.05, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.07, 0.07, 0.15, 20]} /></Holo>
-      </group>
-      <pointLight position={[1.5, 2.2, 2.6]} intensity={9} color="#fff1dc" distance={9} />
-      <pointLight position={[-2.6, 1, 1]} intensity={6} color={PAL.copper} distance={8} />
+      <LaserMachine position={[0, 2.38, 1.25]} scale={0.75} reach={3.2} drop={5.8} armAngle={i % 2 ? 0.8 : -0.8} />
+      <pointLight position={[1.5, 2.2, 2.6]} intensity={9} color="#ffffff" distance={9} />
+      <pointLight position={[-2.6, 1, 1]} intensity={6} color={PAL.violet} distance={8} />
       <Beam get={() => ({ a, b, on: on.current })} color={PAL.magenta} />
       <Sparks get={() => ({ p: b, on: on.current })} color={PAL.orange} normal={[0, 0.3, 1]} count={300} />
     </group>

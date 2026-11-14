@@ -4,8 +4,9 @@
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
-import { Beam, circlePath, Engraver, Holo, PAL, Sparks, type Op } from "../three/kit";
-import { local, smooth, type StoryState } from "./store";
+import { Beam, circlePath, Engraver, PAL, Sparks, type Op } from "../three/kit";
+import LaserMachine from "../three/LaserMachine";
+import { damp, FireMeter, itemPresence, itemProgress, local, smooth, type StoryState } from "./store";
 import { sound } from "@/lib/sound";
 
 type V2 = [number, number];
@@ -88,8 +89,7 @@ export const PIECES: Piece[] = [
 ];
 
 const METAL: Record<Metal, string> = { gold: "#f2c46d", rose: "#f0a98e", silver: "#e3e6ea" };
-const ENGRAVE_SECONDS = 2.8;
-const RISE = 0.85;
+const REPLAY_SECONDS = 2.4; // re-engrave after typing a new name
 
 /* ---------- shared geometry ---------- */
 function heartGeometry() {
@@ -156,7 +156,7 @@ export function JewelleryScene({ s, i }: { s: StoryState; i: number }) {
       const e = new Engraver(wrap ? 256 : 512, {
         bg: wrap ? "#ffffff" : null,
         mark: wrap ? (p.metal === "silver" ? "#15171a" : "#2a1405") : p.metal === "silver" ? "#ffffff" : "#fff1d6",
-        glow: "rgba(255,170,90,.95)",
+        glow: "rgba(190,140,255,.95)",
         aspect: p.aspect,
       });
       if (p.mode === "wrapRing") {
@@ -213,7 +213,9 @@ export function JewelleryScene({ s, i }: { s: StoryState; i: number }) {
 
   const roots = useRef<(THREE.Group | null)[]>([]);
   const turn = useRef<(THREE.Group | null)[]>([]);
-  const state = useRef({ last: -1, stamp: -1, start: -1, changed: -10, angle: 0, boost: 0, names: PIECES.map(() => "") });
+  const S = useRef({ lastK: -1, stamp: 0, replayAt: -10, angle: 0, names: PIECES.map(() => "") });
+  const sm = useRef(0.2);
+  const fire = useMemo(() => new FireMeter(), []);
   const on = useRef(0);
   const a = useMemo(() => new THREE.Vector3(0, 2.0, 1.25), []);
   const b = useMemo(() => new THREE.Vector3(), []);
@@ -223,68 +225,79 @@ export function JewelleryScene({ s, i }: { s: StoryState; i: number }) {
   useFrame((st, dtRaw) => {
     if (!engravers.length) return;
     const dt = Math.min(dtRaw, 0.05);
-    const S = state.current;
+    const st8 = S.current;
     const now = st.clock.elapsedTime;
     const t = local(s, i);
     const inView = t > 0 && t < 1;
-    const k = s.jewel;
+    sm.current = damp(sm.current, s.lib.jewel, 6, dt);
+    const f = sm.current;
+    const k = Math.max(0, Math.min(PIECES.length - 1, Math.floor(f)));
     const piece = PIECES[k];
-    const eng = engravers[k];
-    const name = (s.name || "Aanya").slice(0, 16);
-    if (S.names[k] !== name) {
-      S.names[k] = name;
-      eng.setOps(piece.ops(name));
+    const name = (s.name || "Cadcom").slice(0, 16);
+    if (inView && k !== st8.lastK) {
+      if (st8.lastK >= 0) sound?.whoosh();
+      st8.lastK = k;
     }
-    if (inView && (k !== S.last || s.nameStamp !== S.stamp)) {
-      const switched = k !== S.last;
-      if (switched && S.last >= 0) sound?.whoosh();
-      if (switched) {
-        S.changed = now;
-        S.boost = 8;
+    if (s.nameStamp !== st8.stamp) {
+      st8.stamp = s.nameStamp;
+      st8.replayAt = now;
+    }
+
+    // engraving is scrubbed by scroll; a freshly typed name replays on the current piece
+    let head: [number, number] | null = null;
+    PIECES.forEach((p, j) => {
+      if (Math.abs(j + 0.5 - f) > 1.3) return;
+      if (st8.names[j] !== name) {
+        st8.names[j] = name;
+        engravers[j].setOps(p.ops(name));
       }
-      S.last = k;
-      S.stamp = s.nameStamp;
-      S.start = now + (switched ? RISE + 0.2 : 0.1);
-    }
-    const el = S.start < 0 ? -1 : now - S.start;
-    const prog = el < 0 ? 0 : smooth(el / ENGRAVE_SECONDS);
-    const firing = el > 0 && el < ENGRAVE_SECONDS ? 1 : 0;
-    on.current += (firing - on.current) * 0.25;
+      let prog = itemProgress(f, j);
+      const since = (now - st8.replayAt) / REPLAY_SECONDS;
+      if (j === k && since >= 0 && since < 1) prog = Math.min(prog, smooth(since));
+      const h = engravers[j].draw(prog);
+      if (j === k) head = h ?? null;
+    });
+    const since = (now - st8.replayAt) / REPLAY_SECONDS;
+    const replaying = since >= 0 && since < 1;
+    const prog = replaying ? smooth(since) : itemProgress(f, k);
+    on.current = replaying ? 1 : fire.update(prog, dt);
     s.laser[i] = inView ? on.current : 0;
-    const head = eng.draw(prog);
-    const [u, v] = head ?? eng.head;
+    const hd = head as [number, number] | null;
+    const [u, v] = hd ?? engravers[k].head;
+    const marking = (prog > 0.001 && prog < 0.999) || replaying;
 
     // orientation: wrap pieces track the engraving point; flat pieces face the laser
     let target = 0;
     if (piece.mode === "wrapRing") target = Math.PI / 2 - u * Math.PI * 2 - Math.PI;
     if (piece.mode === "wrapBangle") target = -u * Math.PI * 2;
-    if (firing || piece.mode === "flat") {
-      let d = target - S.angle;
+    if (marking || piece.mode === "flat") {
+      let d = target - st8.angle;
       if (piece.mode !== "flat") {
         while (d > Math.PI) d -= Math.PI * 2;
         while (d < -Math.PI) d += Math.PI * 2;
       }
-      S.angle += d * (firing ? 0.16 : 0.05);
-    } else S.angle += dt * 0.3;
-    S.boost *= Math.pow(0.05, dt);
-    const sway = piece.hang && !firing ? Math.sin(now * 0.7) * 0.35 : 0;
+      st8.angle += d * (1 - Math.exp(-dt * (marking ? 10 : 3)));
+    } else st8.angle += dt * 0.3;
+    const sway = piece.hang && !marking ? Math.sin(now * 0.7) * 0.3 : 0;
 
+    // pieces float up into place and drift away upward as you scroll
     PIECES.forEach((p, j) => {
       const g = roots.current[j];
       const tr = turn.current[j];
       if (!g || !tr) return;
-      const want = j === k ? 1 : 0;
-      const cur = (g.userData.k as number | undefined) ?? want;
-      const nk = want ? Math.min(1, cur + dt / RISE) : Math.max(0, cur - dt / 0.4);
-      g.userData.k = nk;
-      const e = smooth(nk);
-      g.visible = nk > 0.001;
-      g.scale.setScalar(Math.max(0.0001, e));
-      g.position.y = (1 - e) * (want ? -1.0 : -0.6);
-      if (j !== k) return;
-      const spin = S.boost * 0.35; // burst on arrival
-      if (p.mode === "wrapRing") tr.rotation.set(0, spin, S.angle);
-      else tr.rotation.set(0, (p.mode === "wrapBangle" ? S.angle : sway) + spin, 0);
+      const off = j + 0.5 - f;
+      const pres = itemPresence(off);
+      g.visible = pres > 0.002;
+      if (!g.visible) return;
+      g.position.set(0, -off * 2.6, -Math.abs(off) * 0.9);
+      g.scale.setScalar(Math.max(0.0001, pres));
+      const spin = off * 2.4;
+      if (j !== k) {
+        tr.rotation.set(0, spin, p.mode === "wrapRing" ? st8.angle : 0);
+        return;
+      }
+      if (p.mode === "wrapRing") tr.rotation.set(0, spin, st8.angle);
+      else tr.rotation.set(0, (p.mode === "wrapBangle" ? st8.angle : sway) + spin, 0);
     });
 
     // where the beam lands (in scene space)
@@ -293,16 +306,11 @@ export function JewelleryScene({ s, i }: { s: StoryState; i: number }) {
       if (piece.mode === "wrapRing") tmp.set(0, 0.85 + 0.2, 0);
       else if (piece.mode === "wrapBangle") tmp.set(0, (0.5 - v) * 0.55, 0.905);
       else {
-        const f = piece.flat!;
-        tmp.set(f.cx + (u - 0.5) * f.w, f.cy + (0.5 - v) * f.h, f.z);
+        const fl = piece.flat!;
+        tmp.set(fl.cx + (u - 0.5) * fl.w, fl.cy + (0.5 - v) * fl.h, fl.z);
       }
-      if (piece.mode !== "flat") {
-        // wrap pieces rotate the engraving point to the front/top: use the tilted, unspun frame
-        const parent = tr.parent!;
-        b.copy(sceneRoot.current.worldToLocal(parent.localToWorld(tmp.clone())));
-      } else {
-        b.copy(sceneRoot.current.worldToLocal(tr.localToWorld(tmp.clone())));
-      }
+      const frame = piece.mode !== "flat" ? tr.parent! : tr;
+      b.copy(sceneRoot.current.worldToLocal(frame.localToWorld(tmp.clone())));
     }
   });
 
@@ -389,15 +397,9 @@ export function JewelleryScene({ s, i }: { s: StoryState; i: number }) {
           <Chain a={new THREE.Vector3(0.72, 0.33, 0)} b={new THREE.Vector3(1.1, 2.6, -0.3)} mat={mats.chainSilver} />
         </group>
       </group>
-
-      {/* galvo head (copper hologram) in front of the piece */}
-      <group position={[0, 2.42, 1.25]} scale={0.75}>
-        <Holo edge={PAL.copper} fill={PAL.copperDeep} fillOpacity={0.12}><boxGeometry args={[0.5, 0.4, 0.5]} /></Holo>
-        <Holo edge={PAL.copper} fill={PAL.copperDeep} position={[0, -0.3, 0]} fillOpacity={0.2}><cylinderGeometry args={[0.14, 0.12, 0.22, 32]} /></Holo>
-        <Holo edge={PAL.copper} fill={PAL.copperDeep} position={[0.32, 0.05, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.07, 0.07, 0.15, 20]} /></Holo>
-      </group>
-      <pointLight position={[1.8, 1.8, 2.4]} intensity={7} color="#fff1dc" distance={8} />
-      <pointLight position={[-2.2, 0.5, 1.5]} intensity={4} color={PAL.copper} distance={7} />
+      <LaserMachine position={[0, 2.38, 1.25]} scale={0.75} reach={3} drop={5} armAngle={i % 2 ? 0.8 : -0.8} />
+      <pointLight position={[1.8, 1.8, 2.4]} intensity={7} color="#ffffff" distance={8} />
+      <pointLight position={[-2.2, 0.5, 1.5]} intensity={4} color="#ffffff" distance={7} />
       <Beam get={() => ({ a, b, on: on.current })} color={PAL.magenta} />
       <Sparks get={() => ({ p: b, on: on.current })} color={PAL.yellow} normal={[0, 0.3, 1]} count={220} />
     </group>

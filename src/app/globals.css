@@ -69,8 +69,8 @@ h1, h2, .font-display {
 .story .story-title { font-weight: 300 !important; letter-spacing: -0.035em; }
 .story-copy { text-shadow: 0 2px 30px rgba(0,0,0,.85); }
 .story-cta {
-  background: linear-gradient(110deg, #ff2bd6 0%, #ff5a3c 35%, #e0955f 65%, #ffd23f 100%);
-  box-shadow: 0 10px 40px -10px rgba(255, 90, 60, .7);
+  background: linear-gradient(110deg, #5b2bff 0%, #7f52ff 40%, #c711e1 100%);
+  box-shadow: 0 10px 40px -10px rgba(127, 82, 255, .75);
   transition: filter .2s, transform .2s;
 }
 .story-cta:hover { filter: brightness(1.1); transform: translateY(-1px); }

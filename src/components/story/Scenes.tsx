@@ -3,28 +3,31 @@
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
-import { Beam, circlePath, Engraver, Holo, Label, PAL, qrHatch, Sparks, glowTexture, type Op } from "../three/kit";
+import { Beam, circlePath, Engraver, Label, PAL, qrHatch, Sparks, glowTexture, type Op } from "../three/kit";
+import LaserMachine from "../three/LaserMachine";
 import { local, smooth, type StoryState } from "./store";
 
 type P = { s: StoryState; i: number };
-const COP = { edge: PAL.copper, fill: PAL.copperDeep };
 
-/* Shared: floating galvo head (copper hologram). Lens tip sits at local y = -0.42 */
-function GalvoHead({ scale = 1 }: { scale?: number }) {
-  return (
-    <group scale={scale}>
-      <Holo {...COP} fillOpacity={0.12}><boxGeometry args={[0.5, 0.4, 0.5]} /></Holo>
-      <Holo {...COP} position={[0.32, 0.05, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.07, 0.07, 0.15, 20]} /></Holo>
-      <Holo {...COP} position={[0, 0.05, -0.32]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.07, 0.07, 0.15, 20]} /></Holo>
-      <Holo {...COP} position={[0, -0.3, 0]} fillOpacity={0.2}><cylinderGeometry args={[0.14, 0.12, 0.22, 32]} /></Holo>
-      <Holo {...COP} position={[0, 0.45, 0]}><cylinderGeometry args={[0.03, 0.03, 0.5, 8]} /></Holo>
-      <mesh position={[0, -0.415, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[0.1, 32]} />
-        <meshBasicMaterial color={PAL.magenta} transparent opacity={0.55} toneMapped={false} />
-      </mesh>
-    </group>
-  );
+/* Shared: the realistic laser machine. Lens tip sits at local y = -0.42 */
+function GalvoHead({ scale = 1, reach = 1.4, drop = 3, i = 0 }: { scale?: number; reach?: number; drop?: number; i?: number }) {
+  // column swings back and away from the text side of the screen
+  return <LaserMachine scale={scale} reach={reach} drop={drop} armAngle={i % 2 ? 0.8 : -0.8} />;
 }
+
+/* realistic shared materials */
+const MAT = {
+  steel: new THREE.MeshStandardMaterial({ color: "#c3c7cd", metalness: 1, roughness: 0.3 }),
+  alu: new THREE.MeshStandardMaterial({ color: "#a9adb4", metalness: 1, roughness: 0.4 }),
+  black: new THREE.MeshPhysicalMaterial({ color: "#16171b", metalness: 0.7, roughness: 0.4, clearcoat: 0.3 }),
+  belt: new THREE.MeshStandardMaterial({ color: "#111214", metalness: 0.1, roughness: 0.85 }),
+  pcb: new THREE.MeshStandardMaterial({ color: "#0e5a36", metalness: 0.1, roughness: 0.55 }),
+  chip: new THREE.MeshStandardMaterial({ color: "#121316", metalness: 0.2, roughness: 0.5 }),
+  pad: new THREE.MeshStandardMaterial({ color: "#e0b25c", metalness: 1, roughness: 0.3 }),
+  gold: new THREE.MeshPhysicalMaterial({ color: "#f2c46d", metalness: 1, roughness: 0.22, clearcoat: 0.3 }),
+  acrylic: new THREE.MeshPhysicalMaterial({ color: "#ffffff", transmission: 1, roughness: 0.05, thickness: 0.06, ior: 1.49 }),
+  panel: new THREE.MeshPhysicalMaterial({ color: "#12101c", metalness: 0.3, roughness: 0.35, clearcoat: 0.6 }),
+};
 
 function useEngraver(ops: Op[], size = 1024, opts: ConstructorParameters<typeof Engraver>[1] = {}) {
   const e = useMemo(() => {
@@ -96,12 +99,13 @@ export function MarkScene({ s, i }: P) {
           </mesh>
         )}
         <group position={[0, 1.6, 0]}>
-          <GalvoHead scale={1} />
+          <GalvoHead scale={1} reach={1.3} drop={2.2} i={i} />
         </group>
-        {/* honeycomb-ish bed lines */}
-        {Array.from({ length: 9 }, (_, k) => (
-          <Holo key={k} {...COP} position={[0, -0.12, (k - 4) * 0.32]} fillOpacity={0.02}><boxGeometry args={[3, 0.02, 0.02]} /></Holo>
+        {/* aluminium slat bed */}
+        {Array.from({ length: 11 }, (_, k) => (
+          <mesh key={k} material={MAT.alu} position={[0, -0.09, (k - 5) * 0.27]}><boxGeometry args={[2.8, 0.06, 0.05]} /></mesh>
         ))}
+        <mesh material={MAT.black} position={[0, -0.16, 0]}><boxGeometry args={[3, 0.08, 3]} /></mesh>
       </group>
       <Beam get={() => ({ a, b, on: on.current })} color={PAL.magenta} />
       <Sparks get={() => ({ p: b, on: on.current })} color={PAL.orange} />
@@ -169,14 +173,18 @@ export function RotaryScene({ s, i }: P) {
           </mesh>
         ))}
       </group>
-      {/* rotary chuck + motor (copper hologram) */}
+      {/* rotary chuck (3 jaws) + stepper motor housing + base plate */}
       <group position={[Hh / 2 + 0.35, 0, 0]}>
-        <Holo {...COP} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.45, 0.45, 0.25, 40]} /></Holo>
-        <Holo {...COP} position={[0.45, 0, 0]}><boxGeometry args={[0.6, 0.7, 0.7]} /></Holo>
-        <Holo {...COP} position={[0.2, -0.75, 0]}><boxGeometry args={[1.4, 0.08, 1.2]} /></Holo>
+        <mesh material={MAT.steel} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.45, 0.45, 0.25, 48]} /></mesh>
+        {[0, 1, 2].map((k) => (
+          <mesh key={k} material={MAT.black} position={[-0.16, Math.cos((k * Math.PI * 2) / 3) * 0.5, Math.sin((k * Math.PI * 2) / 3) * 0.5]} rotation={[(k * Math.PI * 2) / 3, 0, 0]}><boxGeometry args={[0.12, 0.14, 0.1]} /></mesh>
+        ))}
+        <mesh material={MAT.black} position={[0.45, 0, 0]}><boxGeometry args={[0.6, 0.7, 0.7]} /></mesh>
+        <mesh material={MAT.alu} position={[0.76, 0, 0]}><boxGeometry args={[0.02, 0.6, 0.6]} /></mesh>
+        <mesh material={MAT.black} position={[0.2, -0.75, 0]}><boxGeometry args={[1.4, 0.08, 1.2]} /></mesh>
       </group>
-      <Holo {...COP} position={[-Hh / 2 - 0.25, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.12, 0.25, 0.3, 24]} /></Holo>
-      <group position={[0, 1.97, 0]}><GalvoHead scale={0.9} /></group>
+      <mesh material={MAT.steel} position={[-Hh / 2 - 0.25, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.12, 0.25, 0.3, 32]} /></mesh>
+      <group position={[0, 1.97, 0]}><GalvoHead scale={0.9} reach={1.2} drop={3.5} i={i} /></group>
       <Beam get={() => ({ a, b, on: on.current })} color={PAL.magenta} />
       <Sparks get={() => ({ p: b, on: on.current })} color={PAL.orange} />
     </group>
@@ -326,9 +334,12 @@ export function SerialScene({ s, i }: P) {
   return (
     <group ref={root} rotation={[0.35, -0.35, 0]}>
       {/* conveyor */}
-      <Holo {...COP} position={[0, -0.05, 0]} fillOpacity={0.06}><boxGeometry args={[7.2, 0.14, 0.9]} /></Holo>
+      <mesh material={MAT.belt} position={[0, -0.02, 0]}><boxGeometry args={[7.2, 0.06, 0.82]} /></mesh>
+      {[-0.46, 0.46].map((z) => (
+        <mesh key={z} material={MAT.alu} position={[0, -0.02, z]}><boxGeometry args={[7.2, 0.16, 0.06]} /></mesh>
+      ))}
       {Array.from({ length: 24 }, (_, k) => (
-        <Holo key={k} {...COP} position={[-3.45 + k * 0.3, -0.13, 0]} rotation={[Math.PI / 2, 0, 0]} fillOpacity={0.05}><cylinderGeometry args={[0.06, 0.06, 0.88, 12]} /></Holo>
+        <mesh key={k} material={MAT.steel} position={[-3.45 + k * 0.3, -0.1, 0]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.05, 0.05, 0.86, 16]} /></mesh>
       ))}
       {tags.map((tag, k) => (
         <group key={k} ref={(g) => { meshes.current[k] = g; }} position={[0, 0.1, 0]}>
@@ -342,7 +353,7 @@ export function SerialScene({ s, i }: P) {
           </mesh>
         </group>
       ))}
-      <group position={[0, 1.92, 0]}><GalvoHead scale={0.85} /></group>
+      <group position={[0, 1.92, 0]}><GalvoHead scale={0.85} reach={1} drop={2.95} i={i} /></group>
       <Beam get={() => ({ a, b, on: on.current })} color={PAL.magenta} />
       <Sparks get={() => ({ p: b, on: on.current })} color={PAL.orange} count={220} />
     </group>
@@ -409,36 +420,42 @@ export function IndustryScene({ s, i }: P) {
     <group ref={root}>
       {/* Automotive: gear */}
       <group ref={set(0)}>
-        <Holo {...COP} position={[0, 0, -0.11]} fillOpacity={0.12}><primitive object={gear} attach="geometry" /></Holo>
+        <mesh material={MAT.steel} position={[0, 0, -0.11]}><primitive object={gear} attach="geometry" /></mesh>
       </group>
       {/* Medical: scalpel */}
       <group ref={set(1)} scale={0.0001}>
-        <Holo {...COP} position={[0.35, 0, 0]}><boxGeometry args={[1.1, 0.18, 0.05]} /></Holo>
-        <Holo {...COP} position={[-0.55, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.07, 0.07, 0.8, 16]} /></Holo>
-        <Holo {...COP} position={[1.05, 0.02, 0]} rotation={[0, 0, -0.5]}><boxGeometry args={[0.35, 0.12, 0.03]} /></Holo>
+        <mesh material={MAT.steel} position={[0.35, 0, 0]}><boxGeometry args={[1.1, 0.16, 0.03]} /></mesh>
+        <mesh material={MAT.alu} position={[-0.55, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.07, 0.07, 0.8, 24]} /></mesh>
+        <mesh material={MAT.steel} position={[1.05, 0.02, 0]} rotation={[0, 0, -0.5]}><boxGeometry args={[0.35, 0.1, 0.015]} /></mesh>
       </group>
       {/* Electronics: PCB */}
       <group ref={set(2)} scale={0.0001}>
-        <Holo {...COP} fillOpacity={0.15}><boxGeometry args={[1.8, 0.06, 1.2]} /></Holo>
+        <mesh material={MAT.pcb}><boxGeometry args={[1.8, 0.05, 1.2]} /></mesh>
         {[[-0.4, 0.2], [0.35, -0.2], [0.5, 0.3], [-0.5, -0.3]].map(([x, z], k) => (
-          <Holo key={k} {...COP} position={[x, 0.08, z]} fillOpacity={0.3}><boxGeometry args={[k === 0 ? 0.5 : 0.25, 0.1, k === 0 ? 0.5 : 0.18]} /></Holo>
+          <mesh key={k} material={MAT.chip} position={[x, 0.06, z]}><boxGeometry args={[k === 0 ? 0.5 : 0.25, 0.07, k === 0 ? 0.5 : 0.18]} /></mesh>
+        ))}
+        {Array.from({ length: 10 }, (_, k) => (
+          <mesh key={`p${k}`} material={MAT.pad} position={[-0.8 + k * 0.05, 0.027, -0.55]}><boxGeometry args={[0.025, 0.004, 0.06]} /></mesh>
         ))}
       </group>
       {/* Jewellery: pendant */}
       <group ref={set(3)} scale={0.0001}>
-        <Holo {...COP} rotation={[Math.PI / 2, 0, 0]} fillOpacity={0.15}><cylinderGeometry args={[0.7, 0.7, 0.08, 64]} /></Holo>
-        <Holo {...COP} position={[0, 0.85, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.12, 0.03, 12, 32]} /></Holo>
+        <mesh material={MAT.gold} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.7, 0.7, 0.08, 64]} /></mesh>
+        <mesh material={MAT.gold} position={[0, 0.85, 0]}><torusGeometry args={[0.12, 0.03, 12, 32]} /></mesh>
       </group>
-      {/* Signage: acrylic sign on a stand */}
+      {/* Signage: acrylic sign on standoffs */}
       <group ref={set(4)} scale={0.0001}>
-        <Holo {...COP} fillOpacity={0.12}><boxGeometry args={[2, 1, 0.06]} /></Holo>
-        <Holo {...COP} position={[0, -0.75, 0]}><boxGeometry args={[0.8, 0.5, 0.06]} /></Holo>
+        <mesh material={MAT.acrylic}><boxGeometry args={[2, 1, 0.06]} /></mesh>
+        {[[-0.85, 0.38], [0.85, 0.38], [-0.85, -0.38], [0.85, -0.38]].map(([x, y], k) => (
+          <mesh key={k} material={MAT.steel} position={[x, y, -0.06]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.04, 0.04, 0.12, 16]} /></mesh>
+        ))}
+        <mesh material={MAT.black} position={[0, -0.75, 0]}><boxGeometry args={[0.8, 0.5, 0.06]} /></mesh>
       </group>
       <mesh ref={sweep} position={[0, 0.2, 0.3]}>
         <planeGeometry args={[0.02, 2.2]} />
         <meshBasicMaterial color={PAL.magenta} transparent opacity={0} blending={THREE.AdditiveBlending} toneMapped={false} />
       </mesh>
-      <group position={[0, 2.1, 0]}><GalvoHead scale={0.8} /></group>
+      <group position={[0, 2.1, 0]}><GalvoHead scale={0.8} reach={1.4} drop={4.5} i={i} /></group>
       <Beam get={() => ({ a, b, on: on.current })} color={PAL.magenta} />
       <Sparks get={() => ({ p: b, on: on.current })} color={PAL.orange} count={200} />
     </group>
@@ -476,13 +493,13 @@ export function PipelineScene({ s, i }: P) {
 
   return (
     <group ref={root}>
-      <Holo {...COP} position={[0, 1.65, 0]} fillOpacity={0.12}><boxGeometry args={[1.9, 0.45, 0.4]} /></Holo>
-      <Label text="Cadcom Design" width={1.5} position={[0, 1.65, 0.21]} />
-      <Holo {...COP} position={[0, 0.3, 0]} fillOpacity={0.12}><boxGeometry args={[2.2, 0.38, 0.4]} /></Holo>
-      <Label text="Motion Engine" width={1.6} position={[0, 0.3, 0.21]} />
+      <mesh material={MAT.panel} position={[0, 1.65, 0]}><boxGeometry args={[1.9, 0.45, 0.4]} /></mesh>
+      <Label text="Cadcom Design" color="#ffffff" width={1.5} position={[0, 1.65, 0.21]} />
+      <mesh material={MAT.panel} position={[0, 0.3, 0]}><boxGeometry args={[2.2, 0.38, 0.4]} /></mesh>
+      <Label text="Motion Engine" color="#ffffff" width={1.6} position={[0, 0.3, 0.21]} />
       {TARGETS.map((n, k) => (
         <group key={n} position={[(k - 2) * 1.05, -1.05, 0]}>
-          <Holo {...COP} fillOpacity={0.1}><boxGeometry args={[0.9, 0.32, 0.32]} /></Holo>
+          <mesh material={MAT.panel}><boxGeometry args={[0.9, 0.32, 0.32]} /></mesh>
           <Label text={n} width={n.length > 3 ? 0.62 : 0.4} color="#ffffff" weight={500} position={[0, 0, 0.17]} />
         </group>
       ))}
@@ -490,14 +507,14 @@ export function PipelineScene({ s, i }: P) {
         const geo = new THREE.BufferGeometry().setFromPoints([a, b]);
         return (
           <lineSegments key={k} geometry={geo}>
-            <lineBasicMaterial color={PAL.copper} transparent opacity={0.5} toneMapped={false} />
+            <lineBasicMaterial color={PAL.violet} transparent opacity={0.6} toneMapped={false} />
           </lineSegments>
         );
       })}
       {tex &&
         Array.from({ length: 18 }, (_, k) => (
           <sprite key={k} ref={(p) => { pulses.current[k] = p; }}>
-            <spriteMaterial map={tex} color={k % 2 ? PAL.magenta : PAL.orange} transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+            <spriteMaterial map={tex} color={k % 2 ? PAL.magenta : PAL.violet} transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
           </sprite>
         ))}
     </group>
