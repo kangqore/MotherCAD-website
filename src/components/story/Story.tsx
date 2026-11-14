@@ -7,6 +7,7 @@ import { ArrowRight, CornerDownLeft } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { createStore, type Lib } from "./store";
 import { sound } from "@/lib/sound";
+import { hasWebGL } from "@/lib/webgl";
 
 type Kind = "machine" | "product" | "jewel" | "feature" | "source" | "ui" | "industry";
 const SCROLL_KINDS: Kind[] = ["machine", "product", "jewel", "feature", "source", "ui", "industry"];
@@ -118,7 +119,7 @@ export default function Story() {
     <section ref={section} id="story" className="story relative bg-[#030203] text-[#f2ede8]" style={{ height: `${total * 100 + 40}vh` }}>
       {/* sticky WebGL stage */}
       <div className="sticky top-0 h-screen w-full overflow-hidden">
-        {mounted && <StoryStage s={store} active={active} running={inView} />}
+        {mounted && hasWebGL() && <StoryStage s={store} active={active} running={inView} />}
         <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#030203] to-transparent" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#030203] to-transparent" />
         {/* progress rail */}
