@@ -16,12 +16,12 @@ import { LasersScene } from "./Lasers";
 import { InterfaceScene } from "./Interface";
 import { IndustriesScene } from "./Industries";
 import { FlatWorkScene } from "./FlatWork";
-import { PipelineScene, RotaryScene, SerialScene } from "./Scenes";
+import { RotaryScene, SerialScene } from "./Scenes";
 import { sound } from "@/lib/sound";
 
 // text sits left on even chapters → object sits right (and vice versa)
 const side = (i: number) => (i % 2 === 0 ? 1.75 : -1.75);
-const SCENES = [IndustrialScene, LasersScene, FeaturesScene, InterfaceScene, RotaryScene, DrinkwareScene, JewelleryScene, FlatWorkScene, SerialScene, AutomationScene, IndustriesScene, PipelineScene];
+const SCENES = [IndustrialScene, LasersScene, FeaturesScene, InterfaceScene, RotaryScene, DrinkwareScene, JewelleryScene, FlatWorkScene, SerialScene, AutomationScene, IndustriesScene];
 
 // Dark photo studio for reflections: black room with a few softboxes and a violet
 // kicker, prefiltered locally (no HDR download). Gives deep blacks + crisp highlights.

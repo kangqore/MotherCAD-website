@@ -20,7 +20,7 @@ export type StoryState = {
 };
 
 export type Lib = "machine" | "product" | "jewel" | "feature" | "source" | "ui" | "industry" | "flat";
-export const CHAPTERS = 12;
+export const CHAPTERS = 11;
 export const STATION_GAP = 14; // world units between scene stations
 
 export function createStore(): StoryState {

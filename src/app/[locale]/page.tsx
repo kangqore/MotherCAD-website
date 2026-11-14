@@ -3,7 +3,7 @@ import Hero from "@/components/Hero";
 import HeroArt from "@/components/HeroArt";
 import HeroMachineLazy from "@/components/HeroMachineLazy";
 import WhyCadcom from "@/components/WhyCadcom";
-import { CtaBand, Effect } from "@/components/Sections";
+import { Business, CtaBand, Effect, Pipeline } from "@/components/Sections";
 import Story from "@/components/story/Story";
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
@@ -21,6 +21,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       </div>
       <Effect />
       <Story />
+      <div className="h-24 bg-black" />
+      <Business />
+      <Pipeline />
       <CtaBand />
     </>
   );
