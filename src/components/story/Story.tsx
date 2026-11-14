@@ -142,7 +142,7 @@ export default function Story() {
           <div className={`container-k sticky top-0 flex h-screen items-center ${i % 2 ? "md:justify-end" : ""}`}>
             <div className={`story-copy max-w-[520px] py-24 transition-all duration-700 ${chapter === i ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"}`}>
               <p className="text-[12px] font-medium uppercase tracking-[0.42em] text-white/55">{c.eyebrow}</p>
-              <h2 className={`story-title mt-6 whitespace-pre-line leading-[1.02] ${c.details ? "text-[clamp(2.2rem,4vw,3.6rem)]" : "text-[clamp(2.6rem,5.4vw,5rem)]"}`}>{c.title}</h2>
+              <h2 className="story-title mt-5 whitespace-pre-line text-[clamp(2rem,3.2vw,2.75rem)] leading-[1.1]">{c.title}</h2>
               <p className={`leading-relaxed text-white/70 ${c.details ? "mt-5 text-[17px]" : "mt-7 text-[19px]"}`}>{c.body}</p>
 
               {c.note && <p className="mt-6 flex items-center gap-3 text-[15px] text-white/55"><span className="h-1.5 w-1.5 rounded-full bg-[#9b7bff]" />{c.note}</p>}
