@@ -21,7 +21,7 @@ export default function HeroMachineLazy() {
             <span className="absolute inset-0 animate-ping rounded-full bg-[#ff2bd6] opacity-70" />
             <span className="relative h-2 w-2 rounded-full bg-[#ff2bd6]" />
           </span>
-          Live · Watch Cadcom mark
+          Live · Watch MotherCAD mark
         </div>
       </div>
     </div>

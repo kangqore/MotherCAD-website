@@ -1,5 +1,5 @@
 "use client";
-// Part 2 — the cinematic, PiStudio-style scroll story after "The Cadcom Effect".
+// Part 2 — the cinematic, PiStudio-style scroll story after "The MotherCAD Effect".
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
@@ -91,7 +91,7 @@ export default function Story() {
   }, [store, weights, total, libs]);
 
   const engrave = () => {
-    store.name = name.trim() || "Cadcom";
+    store.name = name.trim() || "MotherCAD";
     store.nameStamp = performance.now();
     sound?.click();
   };

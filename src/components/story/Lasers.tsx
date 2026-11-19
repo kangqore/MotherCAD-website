@@ -86,7 +86,7 @@ const LASERS: Laser[] = [
     ops: [
       { kind: "path", pts: [[0.03, 0.06], [0.97, 0.06], [0.97, 0.94], [0.03, 0.94], [0.03, 0.06]], width: 0.012 },
       ...squash(qrHatch(0.07, 0.16, 0.68, 21, 13), 0.07, 1.6667),
-      T("CADCOM", 0.5, 0.3, 0.2),
+      T("MOTHERCAD", 0.5, 0.3, 0.2),
       T("SS304 · 1064 nm", 0.5, 0.52, 0.1),
       T("SN 26-11-0417", 0.5, 0.7, 0.1),
     ],
@@ -106,7 +106,7 @@ const LASERS: Laser[] = [
       { kind: "path", pts: circlePath(0.5, 0.5, 0.45, 160), width: 0.014 },
       { kind: "path", pts: circlePath(0.5, 0.5, 0.42, 160), width: 0.006 },
       ...Array.from({ length: 8 }, (_, k) => ({ kind: "path" as const, pts: petal(0.5, 0.5, (k / 8) * Math.PI * 2, 0.24, 0.39, 0.045), width: 0.008 })),
-      T("CADCOM", 0.5, 0.48, 0.12, { align: "center" }),
+      T("MOTHERCAD", 0.5, 0.48, 0.12, { align: "center" }),
       T("CO₂ · 10.6 µm", 0.5, 0.6, 0.055, { align: "center" }),
     ],
   },
@@ -114,7 +114,7 @@ const LASERS: Laser[] = [
     aspect: 1.5, mark: "#565a63", beam: "#8a5cff", spark: "#cbb8ff",
     ops: [
       { kind: "path", pts: [[0.05, 0.08], [0.95, 0.08], [0.95, 0.92], [0.05, 0.92], [0.05, 0.08]], width: 0.006 },
-      T("CADCOM POWER UNIT", 0.09, 0.2, 0.08),
+      T("MOTHERCAD POWER UNIT", 0.09, 0.2, 0.08),
       T("INPUT 100–240V~ 50/60Hz 0.5A", 0.09, 0.34, 0.045),
       T("OUTPUT 5V ⎓ 2A · IP67", 0.09, 0.44, 0.045),
       T("UV 355 nm · MICRO-TEXT 0.15 mm · COLD MARK", 0.09, 0.56, 0.03),

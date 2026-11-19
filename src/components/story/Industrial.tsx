@@ -53,7 +53,7 @@ export const PARTS: Part[] = [
   { name: "wheel", aspect: 1, ops: [{ kind: "path", pts: circle(0.5, 0.5, 0.45), width: 0.03 }, T("18×7.5J", 0.5, 0.36, 0.17, 700, "center"), T("ET45", 0.5, 0.58, 0.15, 700, "center"), T("CDC-26", 0.5, 0.77, 0.1, 600, "center")] },
   { name: "piston", aspect: 1, ops: [{ kind: "path", pts: [[0.5, 0.14], [0.5, 0.36]], width: 0.04 }, { kind: "path", pts: [[0.42, 0.24], [0.5, 0.13], [0.58, 0.24]], width: 0.04 }, T("FRONT", 0.5, 0.44, 0.09, 700, "center"), T("PST-2604", 0.5, 0.58, 0.12, 700, "center"), ...dataMatrix(0.41, 0.67, 0.18, 1, 10, 7)] },
   { name: "chassis", aspect: 5.3, ops: [T("VIN  CDC4X2026M0417", 0.04, 0.38, 0.36), T("FRAME 26-CH-1180 · LH", 0.04, 0.78, 0.2, 600), ...dataMatrix(0.86, 0.12, 0.76, 5.3, 14, 8)] },
-  { name: "reactor", aspect: 4, ops: [T("CORE-01", 0.04, 0.36, 0.42), T("CADCOM · 3 GJ/s", 0.04, 0.78, 0.22, 600), ...dataMatrix(0.82, 0.1, 0.8, 4, 14, 9)] },
+  { name: "reactor", aspect: 4, ops: [T("CORE-01", 0.04, 0.36, 0.42), T("MOTHERCAD · 3 GJ/s", 0.04, 0.78, 0.22, 600), ...dataMatrix(0.82, 0.1, 0.8, 4, 14, 9)] },
 ];
 function circle(cx: number, cy: number, r: number, n = 120): V2[] {
   return Array.from({ length: n + 1 }, (_, k) => [cx + Math.cos((k / n) * Math.PI * 2) * r, cy + Math.sin((k / n) * Math.PI * 2) * r]);

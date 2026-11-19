@@ -53,7 +53,7 @@ export function MarkScene({ s, i }: P) {
     [
       { kind: "path", pts: circlePath(0.5, 0.5, 0.45, 160), width: 0.008 },
       ...qrHatch(0.16, 0.26, 0.32, 21, 5),
-      { kind: "text", text: "CADCOM", x: 0.53, y: 0.36, size: 0.09 },
+      { kind: "text", text: "MOTHERCAD", x: 0.53, y: 0.36, size: 0.09 },
       { kind: "text", text: "LOT 26-11", x: 0.53, y: 0.49, size: 0.05 },
       { kind: "text", text: "FIBER 1064", x: 0.53, y: 0.58, size: 0.05 },
       { kind: "path", pts: [[0.53, 0.66], [0.84, 0.66]], width: 0.004 },
@@ -123,7 +123,7 @@ export function RotaryScene({ s, i }: P) {
   });
   const eng = useEngraver(
     [
-      { kind: "text", text: "CADCOM · ROTARY · 360° · SEAMLESS · FIBER · UV · CO₂ · CADCOM · ROTARY · 360° ·", x: 0.01, y: 0.27, size: 0.075 },
+      { kind: "text", text: "MOTHERCAD · ROTARY · 360° · SEAMLESS · FIBER · UV · CO₂ · MOTHERCAD · ROTARY · 360° ·", x: 0.01, y: 0.27, size: 0.075 },
       { kind: "path", pts: wave, width: 0.012 },
       { kind: "path", pts: [[0.01, 0.75], [0.99, 0.75]], width: 0.006 },
       { kind: "text", text: "PRECISION THAT COMES FULL CIRCLE  ·  PRECISION THAT COMES FULL CIRCLE", x: 0.01, y: 0.85, size: 0.06 },
@@ -214,7 +214,7 @@ export function RingScene({ s, i }: P) {
 
   useFrame((st) => {
     if (!eng) return;
-    const name = (s.name || "Cadcom").slice(0, 18);
+    const name = (s.name || "MotherCAD").slice(0, 18);
     if (name !== lastName.current) {
       lastName.current = name;
       eng.setOps([
@@ -494,7 +494,7 @@ export function PipelineScene({ s, i }: P) {
   return (
     <group ref={root}>
       <mesh material={MAT.panel} position={[0, 1.65, 0]}><boxGeometry args={[1.9, 0.45, 0.4]} /></mesh>
-      <Label text="Cadcom Design" color="#ffffff" width={1.5} position={[0, 1.65, 0.21]} />
+      <Label text="MotherCAD Design" color="#ffffff" width={1.5} position={[0, 1.65, 0.21]} />
       <mesh material={MAT.panel} position={[0, 0.3, 0]}><boxGeometry args={[2.2, 0.38, 0.4]} /></mesh>
       <Label text="Motion Engine" color="#ffffff" width={1.6} position={[0, 0.3, 0.21]} />
       {TARGETS.map((n, k) => (

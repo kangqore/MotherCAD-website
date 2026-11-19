@@ -1,6 +1,6 @@
-# Cadcom
+# MotherCAD
 
-Laser engraving software. This repository contains the **Cadcom marketing website** (the software itself is developed separately).
+Laser engraving software. This repository contains the **MotherCAD marketing website** (the software itself is developed separately).
 
 ## Stack
 
@@ -37,4 +37,4 @@ Open http://localhost:3000.
 - Prices on the pricing page
 - Installer download links (Windows / macOS)
 - Customer and partner names
-- Interface mock-up in the "Cadcom interface" chapter (should match the real UI)
+- Interface mock-up in the "MotherCAD interface" chapter (should match the real UI)

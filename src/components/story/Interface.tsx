@@ -1,5 +1,5 @@
 "use client";
-// "The Cadcom interface": a live mock of the Cadcom UI rendered to a canvas and shown on
+// "The MotherCAD interface": a live mock of the MotherCAD UI rendered to a canvas and shown on
 // a 3D monitor. Scrolling tours seven areas; pressing Mark (F2) on screen makes the
 // laser machine beside the monitor engrave the same artwork.
 import { useEffect, useMemo, useRef } from "react";
@@ -220,7 +220,7 @@ function drawChrome(c: Ctx, fr: Frame) {
   // title + menu + toolbar
   c.fillStyle = C.title; c.fillRect(0, 0, CW, 44);
   ["#ff5f57", "#febc2e", "#28c840"].forEach((col, k) => { c.beginPath(); c.arc(28 + k * 30, 22, 9, 0, Math.PI * 2); c.fillStyle = col; c.fill(); });
-  tx(c, "Cadcom 1.0 — nameplate.cdc", CW / 2, 23, 24, C.dim, 600, "center");
+  tx(c, "MotherCAD 1.0 — nameplate.cdc", CW / 2, 23, 24, C.dim, 600, "center");
   c.fillStyle = C.panel; c.fillRect(0, 44, CW, 40);
   MENUS.forEach((m, k) => tx(c, m, menuX(k), 64, 26, C.text, 600));
   c.fillStyle = C.panel2; c.fillRect(0, 84, CW, 60);
@@ -337,14 +337,14 @@ function bbox(c: Ctx, x: number, y: number, w: number, h: number) {
 function logo(c: Ctx, ox: number, oy: number, col = C.text, lw = 5) {
   starPath(c, F.cx - 150 + ox, F.cy - 70 + oy, 130);
   c.strokeStyle = col; c.lineWidth = lw; c.stroke();
-  tx(c, "CADCOM", F.cx + 90 + ox, F.cy - 70 + oy, 96, col, 800, "center");
+  tx(c, "MOTHERCAD", F.cx + 90 + ox, F.cy - 70 + oy, 96, col, 800, "center");
   c.beginPath(); c.moveTo(F.cx - 290 + ox, F.cy + 110 + oy); c.lineTo(F.cx + 290 + ox, F.cy + 110 + oy); c.stroke();
   tx(c, "SN 26-11-0417", F.cx + ox, F.cy + 180 + oy, 54, col, 700, "center");
 }
 
 const DEF_PARAMS: [string, string][] = [["Loop count", "1"], ["Speed mm/s", "1200"], ["Power %", "80"], ["Freq kHz", "30"], ["Pulse ns", "200"]];
 const DEF_PROPS: [string, string][] = [["X", "0.00"], ["Y", "0.00"], ["W", "80.0"], ["H", "52.0"]];
-const DEF_ROWS: Row[] = [{ icon: "T", name: "Text  CADCOM" }, { icon: "✦", name: "Curve  Star" }, { icon: "T", name: "Text  Serial" }, { icon: "—", name: "Line" }];
+const DEF_ROWS: Row[] = [{ icon: "T", name: "Text  MOTHERCAD" }, { icon: "✦", name: "Curve  Star" }, { icon: "T", name: "Text  Serial" }, { icon: "—", name: "Line" }];
 
 /** draws step k at phase p; returns 3D machine state */
 function drawUI(c: Ctx, k: number, p: number, photos: HTMLCanvasElement[]) {
@@ -381,7 +381,7 @@ function drawUI(c: Ctx, k: number, p: number, photos: HTMLCanvasElement[]) {
       if (p < 0.3) {
         cur = cursorPath(p, [[0, F.cx, F.cy], [0.06, menuX(0) + 20, 64], [0.14, menuX(0) + 60, 160], [0.2, 300, 420]]);
         if (p > 0.06 && p < 0.2) dropdown(c, menuX(0) - 10, 84, [["New", "Ctrl+N"], ["Open…", "Ctrl+O"], ["Save", "Ctrl+S"], ["Save As…", ""]], 1);
-        if (p >= 0.2) { dialog(c, 560, 260, 960, 560, "Open project"); ["nameplate.cdc", "bracket-v2.cdc", "tumbler-wrap.cdc"].forEach((n, j) => { rr(c, 600, 360 + j * 80, 880, 64, 8, j === 0 ? C.acc : "#2a2a37"); tx(c, n, 630, 392 + j * 80, 30, "#ffffff", 600); }); chips(c, 600, 640, [".cdc  Cadcom project"], 1); }
+        if (p >= 0.2) { dialog(c, 560, 260, 960, 560, "Open project"); ["nameplate.cdc", "bracket-v2.cdc", "tumbler-wrap.cdc"].forEach((n, j) => { rr(c, 600, 360 + j * 80, 880, 64, 8, j === 0 ? C.acc : "#2a2a37"); tx(c, n, 630, 392 + j * 80, 30, "#ffffff", 600); }); chips(c, 600, 640, [".cdc  MotherCAD project"], 1); }
         down = p > 0.12 && p < 0.16;
       } else if (p < 0.62) {
         cur = cursorPath(p, [[0.3, 300, 420], [0.38, menuX(2) + 20, 64], [0.46, menuX(2) + 60, 210]]);
@@ -397,8 +397,8 @@ function drawUI(c: Ctx, k: number, p: number, photos: HTMLCanvasElement[]) {
     }
     case 2: {
       const ungroup = p > 0.15, del = seg(p, 0.3, 0.42), regroup = p > 0.45, mv = smooth(seg(p, 0.6, 0.74)), comb = p > 0.75, zoom = 1 + 0.38 * smooth(seg(p, 0.88, 1));
-      fr.rows = !ungroup ? [{ icon: "⧉", name: "Group (2 items)", sel: true }, { icon: "T", name: "Text  CADCOM" }]
-        : !regroup ? [{ icon: "✦", name: "Curve  Star" }, ...(del < 1 ? [{ icon: "✦", name: "Curve  Star", sel: p > 0.3 }] : []), { icon: "T", name: "Text  CADCOM" }]
+      fr.rows = !ungroup ? [{ icon: "⧉", name: "Group (2 items)", sel: true }, { icon: "T", name: "Text  MOTHERCAD" }]
+        : !regroup ? [{ icon: "✦", name: "Curve  Star" }, ...(del < 1 ? [{ icon: "✦", name: "Curve  Star", sel: p > 0.3 }] : []), { icon: "T", name: "Text  MOTHERCAD" }]
         : [{ icon: comb ? "∿" : "⧉", name: comb ? "Combined curve" : "Group (2 items)", sel: true }];
       drawChrome(c, fr); drawWorkspace(c, fr, zoom);
       const ox = 150 * mv, oy = 0;
@@ -407,7 +407,7 @@ function drawUI(c: Ctx, k: number, p: number, photos: HTMLCanvasElement[]) {
         const col = comb ? "#c9b6ff" : C.text;
         starPath(c, F.cx - 200 + ox, F.cy - 60 + oy, 120); c.strokeStyle = col; c.lineWidth = 5; c.stroke();
         if (del < 1) { c.globalAlpha = 1 - del; starPath(c, F.cx + 140, F.cy - 60, 120); c.strokeStyle = C.text; c.stroke(); c.globalAlpha = 1; }
-        tx(c, "CADCOM", F.cx - 30 + ox, F.cy + 170 + oy, 96, col, 800, "center");
+        tx(c, "MOTHERCAD", F.cx - 30 + ox, F.cy + 170 + oy, 96, col, 800, "center");
         if (!ungroup) bbox(c, F.cx - 330, F.cy - 190, 600, 260);
         else if (!regroup) { bbox(c, F.cx - 325, F.cy - 185, 250, 250); if (p > 0.3 && del < 1) bbox(c, F.cx + 15, F.cy - 185, 250, 250); }
         else bbox(c, F.cx - 330 + ox, F.cy - 190, 600, 430);
@@ -572,7 +572,7 @@ export function InterfaceScene({ s, i }: { s: StoryState; i: number }) {
     const star: V2[] = Array.from({ length: 11 }, (_, k) => { const a = (k / 10) * Math.PI * 2 - Math.PI / 2; const r = k % 2 ? 0.09 : 0.2; return [0.24 + (Math.cos(a) * r) / 1.5, 0.36 + Math.sin(a) * r]; });
     e.setOps([
       { kind: "path", pts: star, width: 0.012 },
-      { kind: "text", text: "CADCOM", x: 0.62, y: 0.36, size: 0.15, align: "center" },
+      { kind: "text", text: "MOTHERCAD", x: 0.62, y: 0.36, size: 0.15, align: "center" },
       { kind: "path", pts: [[0.1, 0.62], [0.9, 0.62]], width: 0.01 },
       { kind: "text", text: "SN 26-11-0417", x: 0.5, y: 0.78, size: 0.1, align: "center" },
     ]);

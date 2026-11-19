@@ -1,7 +1,7 @@
 "use client";
 // Realistic drinkware library: lathe-turned products with PBR materials (powder coat,
 // stainless, glass, enamel), a mirrored studio floor and a wrap-around laser engraving.
-// The engraving artwork is an original Cadcom design.
+// The engraving artwork is an original MotherCAD design.
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
@@ -72,7 +72,7 @@ function designOps(): Op[] {
 
   line([[0, 0.045], [1, 0.045]], 0.006);
   line([[0, 0.19], [1, 0.19]], 0.004);
-  ops.push({ kind: "text", text: "CADCOM · FIBER · CO₂ · UV · MOPA · GALVO · ROTARY · ".repeat(2), x: 0.006, y: 0.118, size: 0.058 });
+  ops.push({ kind: "text", text: "MOTHERCAD · FIBER · CO₂ · UV · MOPA · GALVO · ROTARY · ".repeat(2), x: 0.006, y: 0.118, size: 0.058 });
 
   let r = 11;
   const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;

@@ -4,7 +4,7 @@ import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { LAND_DOTS } from "./landDots";
-import { CADCOM_DOTS, KANGQORE_DOTS } from "./logoDots";
+import { MOTHERCAD_DOTS, KANGQORE_DOTS } from "./logoDots";
 
 const R = 1;
 const toVec = (lat: number, lng: number, r = R) => {
@@ -46,7 +46,7 @@ function Atmosphere() {
   return <mesh material={mat} scale={1.1}><sphereGeometry args={[R, 64, 64]} /></mesh>;
 }
 
-// Each dot has three homes on the globe's surface: its spot on a continent, in the Cadcom "C" and in the
+// Each dot has three homes on the globe's surface: its spot on a continent, in the MotherCAD "C" and in the
 // Kangqore head. The logos are drawn on the side of the globe facing the viewer, like continents.
 const PHASE = 7; // seconds per shape: hold, then morph into the next
 const MORPH = 5; // slow glide into the next form
@@ -59,7 +59,7 @@ const SHLOKA = `यदा यदा हि धर्मस्य ग्लान
 परित्राणाय साधूनाम् विनाशाय च दुष्कृताम् ।
 धर्मसंस्थापनार्थाय सम्भवामि युगे युगे ॥ ८ ॥`;
 // Java that streams through the dots and beams alongside the binary and the verse.
-const JAVA = `public class Cadcom{public static void main(String[] args){Laser laser=new Laser();laser.power(80);laser.speed(1200);laser.mark("KANGQORE");System.out.println("done");}}`;
+const JAVA = `public class MotherCAD{public static void main(String[] args){Laser laser=new Laser();laser.power(80);laser.speed(1200);laser.mark("KANGQORE");System.out.println("done");}}`;
 const ATLAS_GRID = 14; // 14×14 glyph cells
 const MAX_SEQ = 160;
 
@@ -110,10 +110,10 @@ function MorphDots({ globe, shape }: { globe: React.RefObject<THREE.Group | null
     };
     for (let i = 0; i < n; i++) {
       toVec(LAND_DOTS[i * 2], LAND_DOTS[i * 2 + 1], R * 1.003).toArray(land, i * 3);
-      onFace(CADCOM_DOTS[i * 2], CADCOM_DOTS[i * 2 + 1], a, i);
+      onFace(MOTHERCAD_DOTS[i * 2], MOTHERCAD_DOTS[i * 2 + 1], a, i);
       onFace(KANGQORE_DOTS[i * 2], KANGQORE_DOTS[i * 2 + 1], b, i);
       seed[i] = Math.random();
-      showA[i] = first(seenA, CADCOM_DOTS[i * 2], CADCOM_DOTS[i * 2 + 1]);
+      showA[i] = first(seenA, MOTHERCAD_DOTS[i * 2], MOTHERCAD_DOTS[i * 2 + 1]);
       showB[i] = first(seenB, KANGQORE_DOTS[i * 2], KANGQORE_DOTS[i * 2 + 1]);
     }
     const geo = new THREE.BufferGeometry();
@@ -200,7 +200,7 @@ function MorphDots({ globe, shape }: { globe: React.RefObject<THREE.Group | null
     u.uTime.value = t;
     u.uPx.value = state.gl.getPixelRatio();
     if (globe.current) u.uGlobe.value.copy(globe.current.matrixWorld);
-    // land → Cadcom → Kangqore → land, one shape every PHASE seconds
+    // land → MotherCAD → Kangqore → land, one shape every PHASE seconds
     const k = Math.floor(t / PHASE) % 3, f = t % PHASE;
     const m = ease(Math.max(0, (f - (PHASE - MORPH)) / MORPH));
     const w = [0, 0, 0];
@@ -415,7 +415,7 @@ function World({ shape }: { shape?: 0 | 1 | 2 }) {
   );
 }
 
-/** `shape` freezes the dots on one form (0 continents, 1 Cadcom, 2 Kangqore); omit it to loop. */
+/** `shape` freezes the dots on one form (0 continents, 1 MotherCAD, 2 Kangqore); omit it to loop. */
 export default function Globe({ shape }: { shape?: 0 | 1 | 2 }) {
   return (
     <Canvas dpr={[1, 2]} camera={{ position: [0, 0, 3.1], fov: 45 }} gl={{ alpha: true, antialias: true }}>

@@ -29,8 +29,8 @@ const BAND_ASPECT = (2 * Math.PI * BAND.r) / (BAND.y1 - BAND.y0);
 type Item = { aspect: number; mark: string; light: boolean; beam?: string; ops: Op[] };
 const ITEMS: Item[] = [
   { aspect: BAND_ASPECT, mark: "#1d2030", light: false, ops: [
-    T("CADCOM", 0.04, 0.3, 0.2), T("CDC26 · 0.8 mm", 0.04, 0.58, 0.13), T("IRIDIUM · 2604", 0.04, 0.8, 0.11),
-    T("CADCOM", 0.54, 0.3, 0.2), T("CDC26 · 0.8 mm", 0.54, 0.58, 0.13), T("IRIDIUM · 2604", 0.54, 0.8, 0.11),
+    T("MOTHERCAD", 0.04, 0.3, 0.2), T("CDC26 · 0.8 mm", 0.04, 0.58, 0.13), T("IRIDIUM · 2604", 0.04, 0.8, 0.11),
+    T("MOTHERCAD", 0.54, 0.3, 0.2), T("CDC26 · 0.8 mm", 0.54, 0.58, 0.13), T("IRIDIUM · 2604", 0.54, 0.8, 0.11),
   ] },
   { aspect: 5.4, mark: "#16171b", light: false, ops: [
     ...squash(qrHatch(0.02, 0.1, 0.8, 21, 21), 0.02, 5.4),
@@ -38,16 +38,16 @@ const ITEMS: Item[] = [
   ] },
   { aspect: 1, mark: "#e9e9ee", light: true, ops: [
     { kind: "path", pts: circlePath(0.16, 0.16, 0.05, 40), width: 0.03 },
-    T("CADCOM", 0.5, 0.32, 0.16, { align: "center" }), T("CDC-MCU", 0.5, 0.52, 0.12, { align: "center" }), T("2604 · A7", 0.5, 0.7, 0.11, { align: "center" }),
+    T("MOTHERCAD", 0.5, 0.32, 0.16, { align: "center" }), T("CDC-MCU", 0.5, 0.52, 0.12, { align: "center" }), T("2604 · A7", 0.5, 0.7, 0.11, { align: "center" }),
   ] },
   { aspect: 1, mark: "#26282e", light: false, ops: [
     { kind: "path", pts: circlePath(0.5, 0.5, 0.45, 160), width: 0.014 },
     { kind: "path", pts: circlePath(0.5, 0.5, 0.41, 160), width: 0.005 },
-    T("CADCOM", 0.5, 0.3, 0.12, { align: "center" }), T("AUTOMATIC · 21 JEWELS", 0.5, 0.45, 0.05, { align: "center" }),
+    T("MOTHERCAD", 0.5, 0.3, 0.12, { align: "center" }), T("AUTOMATIC · 21 JEWELS", 0.5, 0.45, 0.05, { align: "center" }),
     T("SAPPHIRE · 10 ATM", 0.5, 0.56, 0.05, { align: "center" }), T("No. 0417", 0.5, 0.7, 0.08, { align: "center" }),
   ] },
   { aspect: 1.8, mark: "#ffffff", light: true, beam: PAL.magenta, ops: [
-    T("CADCOM", 0.5, 0.36, 0.3, { align: "center" }), { kind: "path", pts: [[0.2, 0.58], [0.8, 0.58]], width: 0.012 }, T("SUITE 1104 · LEVEL 11", 0.5, 0.74, 0.1, { align: "center" }),
+    T("MOTHERCAD", 0.5, 0.36, 0.3, { align: "center" }), { kind: "path", pts: [[0.2, 0.58], [0.8, 0.58]], width: 0.012 }, T("SUITE 1104 · LEVEL 11", 0.5, 0.74, 0.1, { align: "center" }),
   ] },
 ];
 
