@@ -73,7 +73,7 @@ export function AutomationScene({ s, i }: { s: StoryState; i: number }) {
     x.fillRect(0, 0, 800, 400);
     x.fillStyle = "#111";
     x.font = "700 46px Arial";
-    x.fillText("CADCOM · PART LABEL", 36, 70);
+    x.fillText("MOTHERCAD · PART LABEL", 36, 70);
     x.font = "600 30px Arial";
     x.fillText("PN 4471-B   ·   LOT 26A   ·   QTY 1", 36, 120);
     code128(x, 36, 150, 560, 140);

@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { Code, Play } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 
-// Illustrative Cadcom script snippets shown in the feature panel.
+// Illustrative MotherCAD script snippets shown in the feature panel.
 const code: Record<string, string[]> = {
   design: [
     'job "Nameplate" {',
@@ -68,7 +68,7 @@ function Line({ src, comment }: { src: string; comment?: string }) {
   );
 }
 
-export default function WhyCadcom() {
+export default function WhyMotherCAD() {
   const t = useTranslations("why");
   const nav = useTranslations("nav");
   const tabs = ["design", "mark", "serial", "automation", "hardware"] as const;

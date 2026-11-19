@@ -18,7 +18,7 @@ function labelTexture() {
   x.fillStyle = "#ffffff";
   x.font = "700 64px Arial";
   x.textBaseline = "middle";
-  x.fillText("CADCOM", 24, 62);
+  x.fillText("MOTHERCAD", 24, 62);
   x.fillStyle = "#9b7bff";
   x.font = "600 30px Arial";
   x.fillText("FIBER · GALVO · 50W", 26, 122);

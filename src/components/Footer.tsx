@@ -1,10 +1,10 @@
-import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import Logo from "./Logo";
 
 type Col = { title: string; links: [string, string][] };
 
-// Simple social marks (outline style, links to Cadcom's own channels)
+// Simple social marks (outline style, links to MotherCAD's own channels)
 const SOCIAL = [
   { label: "YouTube", d: "M3 8.5a3 3 0 0 1 2.6-3C7.4 5.2 9.7 5 12 5s4.6.2 6.4.5a3 3 0 0 1 2.6 3v7a3 3 0 0 1-2.6 3c-1.8.3-4.1.5-6.4.5s-4.6-.2-6.4-.5a3 3 0 0 1-2.6-3zM10 9.2v5.6l4.8-2.8z" },
   { label: "Facebook", d: "M14 8h2.5V4.5H14c-2.2 0-3.5 1.5-3.5 3.7V10H8v3.5h2.5V20H14v-6.5h2.4L17 10h-3V8.6c0-.4.3-.6.6-.6z" },
@@ -21,7 +21,7 @@ export default function Footer() {
       <div className="container-k relative z-10 pt-20">
         <div className="grid gap-14 lg:grid-cols-[1.1fr_1.9fr]">
           <div>
-            <Image src="/brand/cadcom-wordmark.png" alt="Cadcom" width={464} height={96} className="h-10 w-auto" />
+            <Logo version={false} />
             <p className="mt-8 text-[26px] font-medium leading-tight">{t("tagline")}</p>
             <p className="mt-5 max-w-md text-[17px] leading-relaxed text-white/60">{t("about")}</p>
             <div className="mt-8 flex gap-3">
@@ -55,7 +55,7 @@ export default function Footer() {
       </div>
       {/* giant outlined wordmark */}
       <div className="pointer-events-none relative -mt-2 select-none overflow-hidden" aria-hidden>
-        <p className="footer-giant translate-y-[18%] text-center font-semibold leading-none">CADCOM</p>
+        <p className="footer-giant translate-y-[18%] text-center font-semibold leading-none">MOTHERCAD</p>
       </div>
     </footer>
   );

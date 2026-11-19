@@ -31,7 +31,7 @@ export default function Machine({
       { kind: "path", pts: circlePath(0.5, 0.5, 0.44, 160), width: 0.006 },
       { kind: "path", pts: circlePath(0.5, 0.5, 0.405, 160), width: 0.003 },
       ...qrHatch(0.17, 0.27, 0.3, 21, 11),
-      { kind: "text", text: "CADCOM", x: 0.52, y: 0.38, size: 0.085 },
+      { kind: "text", text: "MOTHERCAD", x: 0.52, y: 0.38, size: 0.085 },
       { kind: "text", text: "SN-2026-0001", x: 0.52, y: 0.5, size: 0.045 },
       { kind: "text", text: "FIBER · 1064nm", x: 0.52, y: 0.58, size: 0.04 },
     ]);

@@ -233,7 +233,7 @@ export function JewelleryScene({ s, i }: { s: StoryState; i: number }) {
     const f = sm.current;
     const k = Math.max(0, Math.min(PIECES.length - 1, Math.floor(f)));
     const piece = PIECES[k];
-    const name = (s.name || "Cadcom").slice(0, 16);
+    const name = (s.name || "MotherCAD").slice(0, 16);
     if (inView && k !== st8.lastK) {
       if (st8.lastK >= 0) sound?.whoosh();
       st8.lastK = k;

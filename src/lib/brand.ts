@@ -1,5 +1,5 @@
-// Placeholder brand config — replace when the official Cadcom brand is ready.
+// Placeholder brand config — replace when the official MotherCAD brand is ready.
 export const brand = {
-  name: "Cadcom",
+  name: "MotherCAD",
   version: "v1.0.0",
 };

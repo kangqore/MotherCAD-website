@@ -18,7 +18,7 @@ export default function Navbar() {
     { label: t("cases"), href: "/#cases" },
     { label: t("docs"), href: "/#docs", drop: true },
     { label: t("hardware"), href: "/#hardware" },
-    { label: t("community"), href: "/#community" },
+    { label: t("community"), href: "/#community", wide: true },
     { label: t("pricing"), href: "/pricing" },
     { label: t("download"), href: "/download" },
   ];
@@ -26,11 +26,11 @@ export default function Navbar() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 h-[62px] bg-[#19191c]">
       <div className="flex h-full items-center justify-between px-4 md:px-7">
-        <Link href="/" aria-label="Cadcom home"><Logo /></Link>
+        <Link href="/" aria-label="MotherCAD home"><Logo /></Link>
 
-        <nav className="hidden items-center gap-6 lg:flex">
+        <nav className="hidden items-center gap-5 xl:ml-6 xl:flex 2xl:gap-6">
           {items.map((i) => (
-            <Link key={i.label} href={i.href} className="flex items-center gap-1.5 text-[17px] text-white/85 transition hover:text-white">
+            <Link key={i.label} href={i.href} className={`${i.wide ? "hidden 2xl:flex" : "flex"} items-center gap-1.5 whitespace-nowrap text-[17px] text-white/85 transition hover:text-white`}>
               {i.label}{i.drop && <ChevronDown size={20} strokeWidth={1.75} />}
             </Link>
           ))}
@@ -38,18 +38,18 @@ export default function Navbar() {
             <Globe size={18} /> {other === "hi" ? "हिन्दी" : "English"}
           </Link>
           <SoundToggle />
-          <button aria-label="Search" className="text-white/80 hover:text-white"><Search size={24} strokeWidth={1.75} /></button>
-          <Link href="/download" className="btn btn-brand !px-8 !py-[9px] !text-[17px]">{t("getStarted")}</Link>
+          <button aria-label="Search" className="hidden 2xl:block text-white/80 hover:text-white"><Search size={24} strokeWidth={1.75} /></button>
+          <Link href="/download" className="btn btn-brand whitespace-nowrap !px-5 xl:!px-8 !py-[9px] !text-[16px] xl:!text-[17px]">{t("getStarted")}</Link>
         </nav>
 
-        <div className="flex items-center gap-3 lg:hidden"><SoundToggle className="!px-3" />
+        <div className="flex items-center gap-3 xl:hidden"><SoundToggle className="!px-3" />
         <button className="text-white" onClick={() => setOpen(!open)} aria-label="Menu">
           {open ? <X /> : <Menu />}
         </button></div>
       </div>
 
       {open && (
-        <div className="border-t border-white/10 bg-[#19191c] px-4 pb-6 lg:hidden">
+        <div className="border-t border-white/10 bg-[#19191c] px-4 pb-6 xl:hidden">
           {items.map((i) => (
             <Link key={i.label} href={i.href} onClick={() => setOpen(false)} className="block py-3 text-white/85">{i.label}</Link>
           ))}

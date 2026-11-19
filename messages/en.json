@@ -17,13 +17,13 @@
       "engraving": "3D & Deep Engraving",
       "fiber": "Fiber · CO₂ · UV",
       "automation": "Automation & Vision",
-      "tour": "Cadcom tour"
+      "tour": "MotherCAD tour"
     },
     "byPre": "Developed by",
     "byPost": ""
   },
   "why": {
-    "title": "Why Cadcom?",
+    "title": "Why MotherCAD?",
     "open": "View in docs",
     "run": "Preview",
     "tabs": {
@@ -50,7 +50,7 @@
         "Pull data from Excel or CSV"
       ],
       "automation": [
-        "Drive Cadcom from your MES",
+        "Drive MotherCAD from your MES",
         "Wait for the part sensor",
         "Start marking over TCP/IP"
       ],
@@ -62,23 +62,23 @@
     }
   },
   "effect": {
-    "title": "The Cadcom Effect",
+    "title": "The MotherCAD Effect",
     "subtitle": "Design less. Mark more. Enjoy the process.",
     "cta": "Explore"
   },
   "ai": {
-    "title": "Cadcom, Built for Smart Factories",
-    "body": "Vision alignment, MES integration and a scriptable API make Cadcom the brain of your marking line. Connect, automate and scale without changing your hardware.",
+    "title": "MotherCAD, Built for Smart Factories",
+    "body": "Vision alignment, MES integration and a scriptable API make MotherCAD the brain of your marking line. Connect, automate and scale without changing your hardware.",
     "cta1": "See automation features",
     "cta2": "Read the API docs"
   },
   "news": {
     "title": "Latest news",
-    "blog": "Cadcom blog",
+    "blog": "MotherCAD blog",
     "back": "Back to home"
   },
   "action": {
-    "title": "Cadcom in action",
+    "title": "MotherCAD in action",
     "all": "See all case studies",
     "playbook": "Industry playbook",
     "items": [
@@ -115,15 +115,15 @@
     ]
   },
   "business": {
-    "brand": "Cadcom for Business",
+    "brand": "MotherCAD for Business",
     "title": "Mark more without expanding your team.",
     "cta": "Explore"
   },
   "pipeline": {
     "title": "One software.\nEvery laser.",
-    "body": "Design once in Cadcom and send the job to fiber, CO₂, UV or MOPA lasers through galvo controllers, or to gantry machines. Cadcom runs on Windows and macOS with the same workflow on every machine.",
+    "body": "Design once in MotherCAD and send the job to fiber, CO₂, UV or MOPA lasers through galvo controllers, or to gantry machines. MotherCAD runs on Windows and macOS with the same workflow on every machine.",
     "cta": "See supported hardware",
-    "core": "Cadcom Design",
+    "core": "MotherCAD Design",
     "engine": "Galvo Motion Engine",
     "targets": [
       "Gantry",
@@ -135,23 +135,23 @@
   },
   "community": {
     "title": "Big, friendly and helpful community",
-    "body": "Thousands of operators, integrators and makers share presets, tips and projects. Help is never far away — browse tutorials, join the forum or ask the Cadcom team directly.",
+    "body": "Thousands of operators, integrators and makers share presets, tips and projects. Help is never far away — browse tutorials, join the forum or ask the MotherCAD team directly.",
     "cta": "Join the community"
   },
   "partners": {
     "title": "Hardware partners",
-    "body": "Cadcom works with leading controller boards, laser sources and machine builders.",
+    "body": "MotherCAD works with leading controller boards, laser sources and machine builders.",
     "cta": "Learn more"
   },
   "cta": {
-    "title": "Start using Cadcom today.",
+    "title": "Start using MotherCAD today.",
     "button": "Get started",
     "eyebrow": "Ready when you are",
     "sub": "Download the free 30-day trial for Windows or macOS and mark your first part in minutes."
   },
   "footer": {
     "tagline": "Mark anything. Precisely.",
-    "about": "Cadcom is laser marking and engraving software for fiber, MOPA, CO₂ and UV lasers — built by Kangqore for makers, workshops and factories worldwide.",
+    "about": "MotherCAD is laser marking and engraving software for fiber, MOPA, CO₂ and UV lasers — built by Kangqore for makers, workshops and factories worldwide.",
     "cols": [
       {
         "title": "Product",
@@ -173,7 +173,7 @@
             "/#docs"
           ],
           [
-            "Cadcom tour",
+            "MotherCAD tour",
             "/#story"
           ]
         ]
@@ -219,7 +219,7 @@
             "/#community"
           ],
           [
-            "Cadcom community",
+            "MotherCAD community",
             "/#community"
           ]
         ]
@@ -235,7 +235,7 @@
     ]
   },
   "download": {
-    "title": "Download Cadcom",
+    "title": "Download MotherCAD",
     "subtitle": "Available for Windows and macOS. Start with a free 30-day trial — no credit card required.",
     "latest": "Latest version",
     "windows": "Windows 10 / 11 (64-bit)",
@@ -352,7 +352,7 @@
       {
         "eyebrow": "Heavy industry",
         "title": "Built for the\nfactory floor.",
-        "body": "Steel coils and billets, engine blocks, crankshafts, gears and brake discs. Cadcom marks heat numbers, VINs and DataMatrix codes that survive paint, heat and decades of service — straight from your MES, on steel plants and automotive lines.",
+        "body": "Steel coils and billets, engine blocks, crankshafts, gears and brake discs. MotherCAD marks heat numbers, VINs and DataMatrix codes that survive paint, heat and decades of service — straight from your MES, on steel plants and automotive lines.",
         "items": [
           "Steel Coil",
           "Steel Billets",
@@ -370,7 +370,7 @@
       {
         "eyebrow": "Fiber · CO₂ · UV · MOPA",
         "title": "Every source.\nEvery material.",
-        "body": "Cadcom drives fiber, MOPA, CO₂ and UV lasers from one workflow. Scroll to see what each source marks best.",
+        "body": "MotherCAD drives fiber, MOPA, CO₂ and UV lasers from one workflow. Scroll to see what each source marks best.",
         "pick": "source",
         "items": [
           "Fiber laser",
@@ -460,9 +460,9 @@
         ]
       },
       {
-        "eyebrow": "Inside Cadcom",
+        "eyebrow": "Inside MotherCAD",
         "title": "Everything a\nmarking line needs.",
-        "body": "A controller board inside the machine drives two fast mirrors — the galvo scanner — that steer the beam and switch the laser on and off. Cadcom puts every part of that in your hands.",
+        "body": "A controller board inside the machine drives two fast mirrors — the galvo scanner — that steer the beam and switch the laser on and off. MotherCAD puts every part of that in your hands.",
         "pick": "feature",
         "items": [
           "Controller & galvo",
@@ -480,7 +480,7 @@
         ],
         "details": [
           "A JCZ-compatible controller board drives two fast galvo mirrors that steer the beam across the field and switch the laser on and off in microseconds.",
-          "Text, shapes, imported vectors (DXF, AI, PLT) and bitmaps (BMP, JPG, PNG), saved in Cadcom's own project format.",
+          "Text, shapes, imported vectors (DXF, AI, PLT) and bitmaps (BMP, JPG, PNG), saved in MotherCAD's own project format.",
           "Each colour or layer gets its own power, speed, pulse frequency, pulse width (on MOPA lasers), number of passes and fill pattern.",
           "Fills shapes with line patterns at set angles and spacing — this decides how deep the engraving goes, how dark or bright it looks, and even its colour.",
           "A visible red pointer traces the outline so you can line the part up before firing the laser.",
@@ -489,12 +489,12 @@
           "Rotates cylinders — tumblers, pens, rings — while marking, so the design wraps all the way around.",
           "Marks parts while they move along a conveyor, using a speed sensor (encoder) to keep up.",
           "Takes a start signal from a foot pedal or PLC and reports back when the job is done.",
-          "The Cadcom SDK lets your own software or a factory MES send jobs to the laser — linking every mark to your database.",
+          "The MotherCAD SDK lets your own software or a factory MES send jobs to the laser — linking every mark to your database.",
           "Corrects distortion across the marking field, so a 100 mm square really comes out as 100 mm."
         ]
       },
       {
-        "eyebrow": "The Cadcom interface",
+        "eyebrow": "The MotherCAD interface",
         "title": "Learn it in\nan afternoon.",
         "body": "Every area of the screen has one job. Scroll to tour the workspace an operator uses every day.",
         "pick": "ui",
@@ -509,11 +509,11 @@
         ],
         "details": [
           "Menus and toolbars on top, the marking field in the centre, the Object List and Properties on the left, coloured pens on the right, and Light · Mark · Param along the bottom.",
-          "New starts a blank job, Open loads a saved Cadcom project, Save and Save As keep your work. Import logos and CAD drawings as vectors the laser can follow, or photographs as bitmaps with image processing.",
+          "New starts a blank job, Open loads a saved MotherCAD project, Save and Save As keep your work. Import logos and CAD drawings as vectors the laser can follow, or photographs as bitmaps with image processing.",
           "Group objects so they move together, ungroup to edit one piece, combine paths into a single curve. Every edit has a familiar shortcut.",
           "Prepare a photo with Invert, Gray, Dither and Lighten. Fill a vector with Hatch: scan lines between its edges, at the spacing and angle you choose.",
           "Draw points, lines, curves and shapes, add text, barcodes and QR codes. The Object List order decides what marks first — drag to reorder. Time, Input and Output objects add delays and talk to other equipment.",
-          "Choose units, paste offsets and grid spacing, colour the editing environment, set the marking field size and origin, and how often Cadcom auto-saves.",
+          "Choose units, paste offsets and grid spacing, colour the editing environment, set the marking field size and origin, and how often MotherCAD auto-saves.",
           "A pen is a numbered, colour-coded set of laser settings. Give a logo one pen and text another. Then preview with Light (F1), mark with Mark (F2) and configure the machine with Param (F3)."
         ],
         "kv": [
@@ -660,14 +660,14 @@
       {
         "eyebrow": "Rotary · 360°",
         "title": "Wrap it.\nSeamlessly.",
-        "body": "Cylinders, tumblers, pens and tools. Cadcom splits the design into segments, rotates the part and stitches every pass together so the seam disappears.",
+        "body": "Cylinders, tumblers, pens and tools. MotherCAD splits the design into segments, rotates the part and stitches every pass together so the seam disappears.",
         "stat": "0.01°",
         "statLabel": "Rotary resolution"
       },
       {
         "eyebrow": "Drinkware library",
         "title": "Every shape.\nOne workflow.",
-        "body": "Tumblers, wine glasses, mugs and bottles. Pick a shape and watch Cadcom wrap the design all the way around it — powder coat, stainless or glass.",
+        "body": "Tumblers, wine glasses, mugs and bottles. Pick a shape and watch MotherCAD wrap the design all the way around it — powder coat, stainless or glass.",
         "items": [
           "20 oz Tumbler",
           "40 oz Tumbler",
@@ -706,7 +706,7 @@
         ],
         "details": [
           "Hat patches, wallet panels, keychains and labels. A CO₂ or diode laser darkens the leather without burning through, then cuts the shape in the same job.",
-          "Plywood, MDF and hardwood signs, coasters and ornaments. Cadcom engraves fills and line art first and cuts inner shapes before outer edges, so pieces stay in place.",
+          "Plywood, MDF and hardwood signs, coasters and ornaments. MotherCAD engraves fills and line art first and cuts inner shapes before outer edges, so pieces stay in place.",
           "Anodized aluminium cards marked in one run: a fiber laser removes the coating to bright bare metal. Lay out a full sheet with variable names."
         ],
         "kv": [
@@ -764,7 +764,7 @@
       {
         "eyebrow": "Mark → Label → Log",
         "title": "One press.\nMarked, labelled,\nlogged.",
-        "body": "Parts are laser-marked in about 5 seconds — then someone had to print a matching sticker by hand, causing bottlenecks, missed prints and no audit trail. Cadcom's Mark & Label add-on closes the gap: press F12 or a USB footswitch, Cadcom marks the part, detects completion, prints a matching 100 × 50 mm barcode label and writes a tamper-evident record to a CSV audit log.",
+        "body": "Parts are laser-marked in about 5 seconds — then someone had to print a matching sticker by hand, causing bottlenecks, missed prints and no audit trail. MotherCAD's Mark & Label add-on closes the gap: press F12 or a USB footswitch, MotherCAD marks the part, detects completion, prints a matching 100 × 50 mm barcode label and writes a tamper-evident record to a CSV audit log.",
         "weight": 2.4,
         "steps": [
           "Trigger",
@@ -791,7 +791,7 @@
       {
         "eyebrow": "Built for industry",
         "title": "From jewellery\nto jet engines.",
-        "body": "Every industry marks something different. Scroll to see what Cadcom marks there every day.",
+        "body": "Every industry marks something different. Scroll to see what MotherCAD marks there every day.",
         "pick": "industry",
         "items": [
           "Automotive",

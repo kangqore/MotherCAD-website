@@ -2,7 +2,7 @@ import { setRequestLocale } from "next-intl/server";
 import Hero from "@/components/Hero";
 import HeroArt from "@/components/HeroArt";
 import HeroMachineLazy from "@/components/HeroMachineLazy";
-import WhyCadcom from "@/components/WhyCadcom";
+import WhyMotherCAD from "@/components/WhyMotherCAD";
 import { Business, CtaBand, Effect, Pipeline } from "@/components/Sections";
 import Story from "@/components/story/Story";
 
@@ -16,7 +16,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <HeroMachineLazy />
         <div className="relative">
           <Hero />
-          <WhyCadcom />
+          <WhyMotherCAD />
         </div>
       </div>
       <Effect />

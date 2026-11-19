@@ -16,8 +16,8 @@ const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono-jb" });
 const deva = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--font-deva" });
 
 export const metadata: Metadata = {
-  title: { default: "Cadcom — Laser Marking & Galvo Control Software", template: "%s | Cadcom" },
-  description: "Cadcom is laser marking, engraving and galvo control software for fiber, CO₂ and UV lasers.",
+  title: { default: "MotherCAD — Laser Marking & Galvo Control Software", template: "%s | MotherCAD" },
+  description: "MotherCAD is laser marking, engraving and galvo control software for fiber, CO₂ and UV lasers.",
 };
 
 export function generateStaticParams() {

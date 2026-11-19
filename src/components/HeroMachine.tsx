@@ -1,6 +1,6 @@
 "use client";
-// Hero hologram: the Cadcom galvo marker assembles itself, marks a plate on a loop,
-// and opens into an exploded view as you scroll ("Watch Cadcom mark").
+// Hero hologram: the MotherCAD galvo marker assembles itself, marks a plate on a loop,
+// and opens into an exploded view as you scroll ("Watch MotherCAD mark").
 import { useEffect, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";

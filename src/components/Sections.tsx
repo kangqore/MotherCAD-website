@@ -5,7 +5,7 @@ import { LogoMark } from "./Logo";
 import type { NewsMeta } from "@/lib/news";
 import GlobeStage from "@/components/GlobeStage";
 
-/* ---------- The Cadcom Effect (black card + illustration) ---------- */
+/* ---------- The MotherCAD Effect (black card + illustration) ---------- */
 export function Effect() {
   const t = useTranslations("effect");
   return (
@@ -55,7 +55,7 @@ export function Effect() {
             <circle cx="160" cy="230" r="10" fill="#2a2c31" />
             {/* polished steel block */}
             <rect x="290" y="150" width="80" height="110" rx="16" fill="url(#fx-steel)" />
-            {/* laser beam (Cadcom violet) */}
+            {/* laser beam (MotherCAD violet) */}
             <path d="M250 0 L250 190" stroke="#c9b6ff" strokeWidth="9" opacity=".35" filter="url(#fx-glow)" />
             <path d="M250 0 L250 190" stroke="#ffffff" strokeWidth="3.5" strokeLinecap="round" />
             <circle cx="250" cy="200" r="22" fill="#9b7bff" opacity=".6" filter="url(#fx-glow)" />
@@ -126,7 +126,7 @@ export function News({ items, locale }: { items: NewsMeta[]; locale: string }) {
   );
 }
 
-/* ---------- Cadcom in action (light section) ---------- */
+/* ---------- MotherCAD in action (light section) ---------- */
 export function InAction() {
   const t = useTranslations("action");
   const items = t.raw("items") as { name: string; tag: string; text: string }[];

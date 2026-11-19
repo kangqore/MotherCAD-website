@@ -1,5 +1,5 @@
 "use client";
-// "Inside Cadcom": twelve scroll-driven feature demos on one marking station.
+// "Inside MotherCAD": twelve scroll-driven feature demos on one marking station.
 // Most features are drawn live onto the steel plate (a canvas texture); others add
 // 3D props (controller board, file tiles, rotary, conveyor, pedal + PLC, MES server).
 import { useEffect, useMemo, useRef } from "react";
@@ -167,7 +167,7 @@ function drawStep(c: CanvasRenderingContext2D, k: number, p: number, a: number, 
       return { head: h };
     }
     case 10: {
-      caption("CADCOM SDK · MES → LASER");
+      caption("MOTHERCAD SDK · MES → LASER");
       let head: V2 | null = null;
       for (let j = 0; j < 6; j++) { const h = revealText(c, `ORDER 4471 · SN ${String(j + 1).padStart(4, "0")} · OK`, 0.12, 0.2 + j * 0.1, 46, P * 6 - j, W, "left", 600); if (h) head = h; }
       return { head };
@@ -203,7 +203,7 @@ export function FeaturesScene({ s, i }: { s: StoryState; i: number }) {
   const rotEng = useMemo(() => {
     if (typeof document === "undefined") return null;
     const e = new Engraver(256, { bg: "#141417", mark: "#e9e9ee", glow: "rgba(190,140,255,.95)", aspect: 4 });
-    e.setOps([{ kind: "text", text: "CADCOM · ROTARY · 360° · CADCOM · ROTARY · 360° ·", x: 0.01, y: 0.32, size: 0.2 }, { kind: "path", pts: Array.from({ length: 120 }, (_, k) => [k / 119, 0.68 + Math.sin((k / 119) * Math.PI * 12) * 0.08] as V2), width: 0.03 }]);
+    e.setOps([{ kind: "text", text: "MOTHERCAD · ROTARY · 360° · MOTHERCAD · ROTARY · 360° ·", x: 0.01, y: 0.32, size: 0.2 }, { kind: "path", pts: Array.from({ length: 120 }, (_, k) => [k / 119, 0.68 + Math.sin((k / 119) * Math.PI * 12) * 0.08] as V2), width: 0.03 }]);
     return e;
   }, []);
   const tags = useMemo(() => {

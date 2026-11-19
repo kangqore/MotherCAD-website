@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Placeholder Cadcom brand tokens — swap these when the official brand arrives */
+/* Placeholder MotherCAD brand tokens — swap these when the official brand arrives */
 @theme {
   --color-brand: #7f52ff;
   --color-brand-light: #9b7bff;
@@ -101,7 +101,7 @@ h1, h2, .font-display {
 @media (prefers-reduced-motion: reduce) { .cta-grid, .cta-scan { animation: none; } }
 
 /* Footer: giant outlined wordmark */
-.footer-giant { font-family: var(--font-display), Arial, sans-serif; font-size: clamp(4rem, 19.5vw, 24rem); letter-spacing: -0.03em; color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,.14); }
+.footer-giant { font-family: var(--font-display), Arial, sans-serif; font-size: clamp(3rem, 14vw, 17rem); letter-spacing: -0.03em; color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,.14); }
 
 /* eQORE hologram assistant: wireframe projection, same language as the hero machine */
 .holo { position: relative; display: flex; align-items: flex-end; justify-content: center; }
