@@ -159,7 +159,7 @@ export function IndustrialScene({ s, i }: { s: StoryState; i: number }) {
   const engravers = useMemo(() => {
     if (typeof document === "undefined") return [];
     return PARTS.map((p) => {
-      const e = new Engraver(256, { bg: null, mark: "#f6f6f4", glow: "rgba(190,140,255,.95)", aspect: p.aspect });
+      const e = new Engraver(256, { bg: null, mark: "#f6f6f4", glow: "rgba(140,189,255,.95)", aspect: p.aspect });
       e.setOps(p.ops);
       return e;
     });

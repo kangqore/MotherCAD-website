@@ -28,7 +28,7 @@ function Sphere() {
     fragmentShader: `uniform vec3 light; varying vec3 vN; varying vec3 vV;
       void main(){
         float d = clamp(dot(vN, light) * .5 + .5, 0., 1.);
-        vec3 c = mix(vec3(.01,.01,.05), vec3(.22,.21,.66), pow(d, 2.2));
+        vec3 c = mix(vec3(.01,.02,.05), vec3(.12,.27,.68), pow(d, 2.2));
         float rim = pow(1. - max(dot(vN, vV), 0.), 3.);
         c += vec3(.5,.58,1.) * rim * d * 1.1;
         gl_FragColor = vec4(c, 1.);
@@ -353,7 +353,7 @@ function Arc({ from, to, delay }: { from: [number, number]; to: [number, number]
           float d = uHead - vU;
           float tail = d >= 0. ? pow(max(0., 1. - d / .45), 2.2) : 0.;
           float route = step(.5, fract(vU * 46.)) * .07;
-          vec3 c = mix(vec3(.3,.85,1.), mix(vec3(.62,.38,1.), vec3(1.,.42,.85), smoothstep(.25,.75,tail)), smoothstep(0.,.35,tail));
+          vec3 c = mix(vec3(.3,.85,1.), mix(vec3(0.38,0.63,1), vec3(0.42,0.84,1), smoothstep(.25,.75,tail)), smoothstep(0.,.35,tail));
           c = mix(c, vec3(1.), smoothstep(.9, 1., tail));
           gl_FragColor = vec4(c, max(route, tail));
         }`,

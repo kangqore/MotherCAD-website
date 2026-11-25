@@ -176,7 +176,7 @@ function SourceBox({ body, face, labelTex, w = 1.15 }: { body: THREE.Material; f
         <mesh key={x} material={face} position={[x, 0, 0.44]} rotation={[0, 0, 0]}><boxGeometry args={[0.03, 0.24, 0.06]} /></mesh>
       ))}
       <mesh position={[w / 2 - 0.16, 0.08, 0.405]}><circleGeometry args={[0.018, 16]} /><meshBasicMaterial color="#3dff8a" toneMapped={false} /></mesh>
-      <mesh position={[w / 2 - 0.22, 0.08, 0.405]}><circleGeometry args={[0.018, 16]} /><meshBasicMaterial color="#9b7bff" toneMapped={false} /></mesh>
+      <mesh position={[w / 2 - 0.22, 0.08, 0.405]}><circleGeometry args={[0.018, 16]} /><meshBasicMaterial color="#7baaff" toneMapped={false} /></mesh>
       {Array.from({ length: 7 }, (_, k) => (
         <mesh key={k} material={face} position={[w / 2 - 0.36 + k * 0.03, -0.07, 0.405]}><planeGeometry args={[0.012, 0.11]} /></mesh>
       ))}
@@ -188,7 +188,7 @@ export function LasersScene({ s, i }: { s: StoryState; i: number }) {
   const engs = useMemo(() => {
     if (typeof document === "undefined") return [];
     return LASERS.map((l) => {
-      const e = new Engraver(512, { bg: null, mark: l.mark, glow: "rgba(190,140,255,.95)", aspect: l.aspect });
+      const e = new Engraver(512, { bg: null, mark: l.mark, glow: "rgba(140,189,255,.95)", aspect: l.aspect });
       e.setOps(l.ops);
       return e;
     });
@@ -197,9 +197,9 @@ export function LasersScene({ s, i }: { s: StoryState; i: number }) {
   const R = useMemo(() => {
     if (!engs.length) return null;
     const textures = { brushed: brushed(), wood: wood(),
-      fiber: label([["FIBER LASER", 34, "#ffffff"], ["1064 nm · 50 W", 26, "#b49bff"]], "#141519"),
-      mopa: label([["MOPA LASER", 34, "#16171b"], ["1064 nm · 2–500 ns", 26, "#5b2bff"]], "#d9dce1"),
-      uv: label([["UV LASER", 34, "#ffffff"], ["355 nm · 5 W", 26, "#c9b6ff"]], "#2a2b33"),
+      fiber: label([["FIBER LASER", 34, "#ffffff"], ["1064 nm · 50 W", 26, "#9bbfff"]], "#141519"),
+      mopa: label([["MOPA LASER", 34, "#16171b"], ["1064 nm · 2–500 ns", 26, "#2b76ff"]], "#d9dce1"),
+      uv: label([["UV LASER", 34, "#ffffff"], ["355 nm · 5 W", 26, "#b6d1ff"]], "#2a2b33"),
       co2: label([["CO₂ · 10.6 µm · 80 W", 30, "#ffffff"]], "#141519", 512, 80) };
     const M = {
       bed: new THREE.MeshPhysicalMaterial({ color: "#16171b", metalness: 0.6, roughness: 0.45, clearcoat: 0.3 }),

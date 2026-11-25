@@ -156,7 +156,7 @@ export function JewelleryScene({ s, i }: { s: StoryState; i: number }) {
       const e = new Engraver(wrap ? 256 : 512, {
         bg: wrap ? "#ffffff" : null,
         mark: wrap ? (p.metal === "silver" ? "#15171a" : "#2a1405") : p.metal === "silver" ? "#ffffff" : "#fff1d6",
-        glow: "rgba(190,140,255,.95)",
+        glow: "rgba(140,189,255,.95)",
         aspect: p.aspect,
       });
       if (p.mode === "wrapRing") {

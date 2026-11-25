@@ -126,12 +126,12 @@ export default function Story() {
         <div className="absolute right-6 top-1/2 hidden -translate-y-1/2 flex-col items-end gap-5 lg:flex">
           {rail.map((r, k) => (
             <div key={r} className="flex items-center gap-3">
-              <span className={`text-[10px] uppercase tracking-[0.3em] transition ${k === chapter ? "text-[#b49bff]" : "text-white/0"}`}>{r}</span>
-              <span className={`h-px transition-all ${k === chapter ? "w-6 bg-[#9b7bff]" : "w-3 bg-white/30"}`} />
+              <span className={`text-[10px] uppercase tracking-[0.3em] transition ${k === chapter ? "text-[#9bbfff]" : "text-white/0"}`}>{r}</span>
+              <span className={`h-px transition-all ${k === chapter ? "w-6 bg-[#7baaff]" : "w-3 bg-white/30"}`} />
             </div>
           ))}
           <div className="absolute -right-[3px] top-0 h-full w-px bg-white/10">
-            <span className="absolute -left-[2px] h-[5px] w-[5px] rounded-full bg-[#c711e1] shadow-[0_0_10px_#c711e1]" style={{ top: `${progress * 100}%` }} />
+            <span className="absolute -left-[2px] h-[5px] w-[5px] rounded-full bg-[#118be1] shadow-[0_0_10px_#118be1]" style={{ top: `${progress * 100}%` }} />
           </div>
         </div>
       </div>
@@ -141,12 +141,12 @@ export default function Story() {
         {chapters.map((c, i) => (
           <div key={i} style={{ height: `${weights[i] * 100}vh` }}>
           <div className={`container-k sticky top-0 flex h-screen items-center ${i % 2 ? "md:justify-end" : ""}`}>
-            <div className={`story-copy max-w-[520px] py-24 transition-all duration-700 ${chapter === i ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"}`}>
+            <div className={`story-copy max-w-[520px] py-24 transition-all duration-700 max-md:mt-auto max-md:mb-6 max-md:rounded-2xl max-md:bg-black/60 max-md:px-5 max-md:py-6 max-md:backdrop-blur-sm ${chapter === i ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"}`}>
               <p className="text-[12px] font-medium uppercase tracking-[0.42em] text-white/55">{c.eyebrow}</p>
               <h2 className="story-title mt-5 whitespace-pre-line text-[clamp(2rem,3.2vw,2.75rem)] leading-[1.1]">{c.title}</h2>
               <p className={`leading-relaxed text-white/70 ${c.details ? "mt-5 text-[17px]" : "mt-7 text-[19px]"}`}>{c.body}</p>
 
-              {c.note && <p className="mt-6 flex items-center gap-3 text-[15px] text-white/55"><span className="h-1.5 w-1.5 rounded-full bg-[#9b7bff]" />{c.note}</p>}
+              {c.note && <p className="mt-6 flex items-center gap-3 text-[15px] text-white/55"><span className="h-1.5 w-1.5 rounded-full bg-[#7baaff]" />{c.note}</p>}
 
               {c.stat && (
                 <p className="mt-9 flex items-baseline gap-4">
@@ -156,11 +156,11 @@ export default function Story() {
               )}
 
               {c.placeholder && (
-                <div className="mt-9 rounded-2xl border border-dashed border-[#7f52ff]/60 p-3">
+                <div className="mt-9 rounded-2xl border border-dashed border-[#5291ff]/60 p-3">
                   <form onSubmit={(e) => { e.preventDefault(); engrave(); }} className="flex items-center gap-2 rounded-full border border-white/15 bg-white/[.04] py-1.5 pl-6 pr-1.5">
                     <input value={name} onChange={(e) => setName(e.target.value)} maxLength={18} placeholder={c.placeholder} aria-label={c.placeholder}
                       className="w-full bg-transparent text-lg text-white placeholder:text-white/40 focus:outline-none" />
-                    <button type="submit" aria-label="Engrave" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/20 text-white/80 transition hover:border-[#9b7bff] hover:text-[#9b7bff]"><CornerDownLeft size={18} /></button>
+                    <button type="submit" aria-label="Engrave" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/20 text-white/80 transition hover:border-[#7baaff] hover:text-[#7baaff]"><CornerDownLeft size={18} /></button>
                   </form>
                   <p className="mt-2 px-3 text-[13px] text-white/45">{c.hint}</p>
                 </div>
@@ -181,7 +181,7 @@ export default function Story() {
                 <ol className="mt-8 flex flex-wrap items-center gap-2 text-[11px] font-medium uppercase tracking-[0.25em]">
                   {c.steps.map((st, k) => (
                     <li key={st} className="flex items-center gap-2 text-white/60">
-                      {k > 0 && <span className="text-[#9b7bff]">→</span>}
+                      {k > 0 && <span className="text-[#7baaff]">→</span>}
                       <span className="rounded-full border border-white/15 px-3 py-1.5">{st}</span>
                     </li>
                   ))}
@@ -194,10 +194,10 @@ export default function Story() {
                   <div className="mt-8">
                     <div className="flex gap-1" aria-hidden>
                       {c.items.map((_, k) => (
-                        <span key={k} className={`h-[3px] flex-1 rounded-full transition-colors duration-500 ${k <= idx ? "bg-gradient-to-r from-[#7f52ff] to-[#c711e1]" : "bg-white/15"}`} />
+                        <span key={k} className={`h-[3px] flex-1 rounded-full transition-colors duration-500 ${k <= idx ? "bg-[linear-gradient(to_right,#2e67f0,#489ff1,#62d4f5)]" : "bg-white/15"}`} />
                       ))}
                     </div>
-                    <p className="mt-5 text-[12px] uppercase tracking-[0.35em] text-[#b49bff]">
+                    <p className="mt-5 text-[12px] uppercase tracking-[0.35em] text-[#9bbfff]">
                       {String(idx + 1).padStart(2, "0")} / {String(c.items.length).padStart(2, "0")}
                     </p>
                     <div key={idx} className="feature-swap">
@@ -222,7 +222,7 @@ export default function Story() {
                 <div className="mt-6 flex flex-wrap gap-x-4 gap-y-2.5">
                   {c.items.map((it, k) => (
                     <button key={it} onClick={() => pick(c.pick ?? "industry", k)}
-                      className={`border-b pb-1 text-[8px] font-medium uppercase tracking-[0.25em] transition ${picks[c.pick ?? "industry"] === k ? "border-[#9b7bff] text-white" : "border-transparent text-white/50 hover:text-white/80"}`}>
+                      className={`border-b pb-1 text-[8px] font-medium uppercase tracking-[0.25em] transition ${picks[c.pick ?? "industry"] === k ? "border-[#7baaff] text-white" : "border-transparent text-white/50 hover:text-white/80"}`}>
                       {it}
                     </button>
                   ))}

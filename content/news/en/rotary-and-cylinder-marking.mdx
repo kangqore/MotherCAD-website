@@ -1,0 +1,21 @@
+---
+title: "Rotary and Cylinder Marking in MotherCAD"
+date: "2026-11-12"
+tag: "Tutorial"
+excerpt: "How to wrap a design around tumblers, pens and tools with a rotary, and how cylinder correction helps when you don't have one."
+---
+
+Round parts need one of two approaches: turn the part while marking, or correct the design so it still looks right on a curved surface. MotherCAD Pro does both.
+
+## With a rotary
+
+1. Open **Laser → Laser device…** and choose **chuck** or **roller**.
+2. Enter the part's diameter and the height of the band you want to mark.
+3. Turn on **Rotary** in the Modes toolbar and lay the design out flat, as if the surface were unrolled.
+4. **Frame** (F11) to check the position, then **Mark** (F12).
+
+Rotary works today with Ruida controllers (rotary on the Y axis) and GRBL machines (rotary as the A axis). Rotary on JCZ galvo boards is coming.
+
+## Without a rotary
+
+For cups and tubes that only need a mark on the front, use **cylinder correction** in the Modes toolbar. It adjusts the design for the curve so text doesn't stretch towards the edges. **Taper warp** handles cups that are wider at the top.

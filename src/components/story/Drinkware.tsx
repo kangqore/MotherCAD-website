@@ -225,7 +225,7 @@ export function DrinkwareScene({ s, i }: { s: StoryState; i: number }) {
     if (typeof document === "undefined") return [];
     const ops = designOps();
     return PRODUCTS.map(() => {
-      const e = new Engraver(512, { bg: null, mark: "#dedfe4", glow: "rgba(190,140,255,.95)", aspect: 4 });
+      const e = new Engraver(512, { bg: null, mark: "#dedfe4", glow: "rgba(140,189,255,.95)", aspect: 4 });
       e.setOps(ops);
       return e;
     });

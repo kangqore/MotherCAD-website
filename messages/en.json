@@ -1,13 +1,14 @@
 {
   "nav": {
-    "solutions": "Solutions",
-    "cases": "Case studies",
-    "docs": "Docs",
+    "features": "Features",
     "hardware": "Hardware",
-    "community": "Community",
     "pricing": "Pricing",
     "download": "Download",
-    "getStarted": "Get started"
+    "news": "News",
+    "contact": "Contact",
+    "getStarted": "Get started",
+    "menu": "Menu",
+    "language": "Change language"
   },
   "hero": {
     "tagline": "Easy. Powerful. Effortless.",
@@ -20,44 +21,44 @@
       "tour": "MotherCAD tour"
     },
     "byPre": "Developed by",
-    "byPost": ""
+    "byPost": "",
+    "ctaEarly": "Get early access"
   },
   "why": {
     "title": "Why MotherCAD?",
-    "open": "View in docs",
-    "run": "Preview",
+    "open": "Take the tour",
     "tabs": {
-      "design": "Design",
-      "mark": "Marking",
-      "serial": "Serial & Batch",
-      "automation": "Automation API",
-      "hardware": "Hardware"
+      "design": "Job file",
+      "mark": "Laser settings",
+      "serial": "Serial & batch",
+      "automation": "REST API",
+      "hardware": "Command line"
     },
     "comments": {
       "design": [
-        "Import any vector or bitmap",
-        "Fit text to an arc",
-        "Auto-hatch for fill marking"
+        "Open, versioned JSON: diff it, generate it",
+        "The lens's marking field, in millimetres",
+        "Production fields, filled in at mark time"
       ],
       "mark": [
-        "Pick a material preset",
-        "Tune power, speed & frequency",
-        "Mark with red-light preview first"
+        "Power and speed, set per layer",
+        "Pulse frequency and number of passes",
+        "Fill with hatch lines at your spacing"
       ],
       "serial": [
-        "Auto-increment serial numbers",
-        "QR / DataMatrix codes",
-        "Pull data from Excel or CSV"
+        "Counts itself; a serial is never reused",
+        "Date and time at the moment of marking",
+        "Pulled row by row from a CSV file"
       ],
       "automation": [
-        "Drive MotherCAD from your MES",
-        "Wait for the part sensor",
-        "Start marking over TCP/IP"
+        "Your MES opens a job (Enterprise)",
+        "Sets the lot number on one object",
+        "Marks it; poll /status until done"
       ],
       "hardware": [
-        "Auto-detect the controller",
-        "Calibrate lens & field",
-        "Rotary axis for cylinders"
+        "Finds JCZ boards, reads serial and firmware",
+        "Mark, label and log ten parts",
+        "Checks the tamper-evident audit chain"
       ]
     }
   },
@@ -66,53 +67,11 @@
     "subtitle": "Design less. Mark more. Enjoy the process.",
     "cta": "Explore"
   },
-  "ai": {
-    "title": "MotherCAD, Built for Smart Factories",
-    "body": "Vision alignment, MES integration and a scriptable API make MotherCAD the brain of your marking line. Connect, automate and scale without changing your hardware.",
-    "cta1": "See automation features",
-    "cta2": "Read the API docs"
-  },
   "news": {
     "title": "Latest news",
-    "blog": "MotherCAD blog",
-    "back": "Back to home"
-  },
-  "action": {
-    "title": "MotherCAD in action",
-    "all": "See all case studies",
-    "playbook": "Industry playbook",
-    "items": [
-      {
-        "name": "Jewelry Studio",
-        "tag": "Fiber Marking",
-        "text": "A jewelry workshop engraves names, logos and photos on rings and pendants in seconds, with 3D surface compensation for curved pieces."
-      },
-      {
-        "name": "Auto Parts Maker",
-        "tag": "Industrial",
-        "text": "VIN and DataMatrix codes are marked on every component, with serial data pulled live from the factory MES and verified by camera."
-      },
-      {
-        "name": "PCB Manufacturer",
-        "tag": "UV Laser",
-        "text": "UV marking of tiny QR codes on boards, batch processed from CSV with zero manual re-entry between shifts."
-      },
-      {
-        "name": "Medical Devices",
-        "tag": "Compliance",
-        "text": "UDI marking on surgical tools with full audit logs, password-protected profiles and repeatable parameter sets."
-      },
-      {
-        "name": "Signage Shop",
-        "tag": "CO₂ Laser",
-        "text": "Cutting and engraving acrylic, wood and leather on a CO₂ machine, with one workflow from design to job queue."
-      },
-      {
-        "name": "Tool Manufacturer",
-        "tag": "Rotary",
-        "text": "Rotary-axis marking around drills and cylinders with automatic segmenting and seamless stitching."
-      }
-    ]
+    "all": "All news",
+    "back": "All news",
+    "intro": "Product updates and guides from the MotherCAD team."
   },
   "business": {
     "brand": "MotherCAD for Business",
@@ -121,8 +80,8 @@
   },
   "pipeline": {
     "title": "One software.\nEvery laser.",
-    "body": "Design once in MotherCAD and send the job to fiber, CO₂, UV or MOPA lasers through galvo controllers, or to gantry machines. MotherCAD runs on Windows and macOS with the same workflow on every machine.",
-    "cta": "See supported hardware",
+    "body": "Design once, then send the job to a JCZ / EZCAD2 LMC galvo board over USB (fiber, MOPA, UV or CO₂) or to a Ruida, Epilog or GRBL machine. The same workflow on Windows and macOS.",
+    "cta": "See system requirements",
     "core": "MotherCAD Design",
     "engine": "Galvo Motion Engine",
     "targets": [
@@ -133,21 +92,12 @@
       "MOPA"
     ]
   },
-  "community": {
-    "title": "Big, friendly and helpful community",
-    "body": "Thousands of operators, integrators and makers share presets, tips and projects. Help is never far away — browse tutorials, join the forum or ask the MotherCAD team directly.",
-    "cta": "Join the community"
-  },
-  "partners": {
-    "title": "Hardware partners",
-    "body": "MotherCAD works with leading controller boards, laser sources and machine builders.",
-    "cta": "Learn more"
-  },
   "cta": {
-    "title": "Start using MotherCAD today.",
+    "title": "Mark your first part with MotherCAD.",
     "button": "Get started",
     "eyebrow": "Ready when you are",
-    "sub": "Download the free 30-day trial for Windows or macOS and mark your first part in minutes."
+    "sub": "Try everything in Pro free for 30 days, on Windows or macOS.",
+    "platforms": "Windows · macOS · 30-day trial"
   },
   "footer": {
     "tagline": "Mark anything. Precisely.",
@@ -165,12 +115,8 @@
             "/pricing"
           ],
           [
-            "Supported lasers",
+            "Supported hardware",
             "/#hardware"
-          ],
-          [
-            "Release notes",
-            "/#docs"
           ],
           [
             "MotherCAD tour",
@@ -179,65 +125,50 @@
         ]
       },
       {
-        "title": "Software and learning",
+        "title": "Learn",
         "links": [
           [
-            "Documentation",
-            "/#docs"
-          ],
-          [
-            "Guides and tutorials",
-            "/#docs"
-          ],
-          [
-            "Help me choose",
-            "/pricing"
-          ],
-          [
-            "Automation SDK",
-            "/#story"
-          ],
-          [
             "News",
-            "/#docs"
+            "/news"
+          ],
+          [
+            "REST API",
+            "/news/automation-rest-api"
+          ],
+          [
+            "Material library",
+            "/news/material-library"
+          ],
+          [
+            "FAQ",
+            "/pricing#faq"
           ]
         ]
       },
       {
-        "title": "Support",
+        "title": "Company",
         "links": [
           [
             "Contact us",
-            "/#community"
+            "mailto"
           ],
           [
-            "FAQ",
-            "/pricing"
+            "Talk to sales",
+            "mailto:sales"
           ],
           [
-            "About Kangqore",
-            "/#community"
-          ],
-          [
-            "MotherCAD community",
-            "/#community"
+            "Early access",
+            "mailto:early"
           ]
         ]
       }
     ],
-    "copy": "© 2026 Kangqore. All rights reserved.",
-    "legal": [
-      "About Us",
-      "FAQ",
-      "Privacy Policy",
-      "Refund Policy",
-      "Terms and Conditions"
-    ]
+    "copy": "© 2026 Kangqore. All rights reserved."
   },
   "download": {
     "title": "Download MotherCAD",
-    "subtitle": "Available for Windows and macOS. Start with a free 30-day trial — no credit card required.",
-    "latest": "Latest version",
+    "subtitle": "MotherCAD is in early access. Ask for an installer and start a 30-day trial with everything in Pro. No credit card.",
+    "latest": "Status",
     "windows": "Windows 10 / 11 (64-bit)",
     "button": "Download for Windows",
     "requirements": "System requirements",
@@ -247,10 +178,10 @@
       "USB 2.0+ port for the controller",
       "OpenGL 3.3 / Metal compatible graphics"
     ],
-    "drivers": "Drivers & older versions",
-    "driversBody": "Controller drivers, previous releases and release notes are available in the downloads archive.",
-    "archive": "Open archive",
-    "mac": "macOS 12 Monterey or later (Apple Silicon & Intel)",
+    "drivers": "Controller drivers",
+    "driversBody": "macOS needs no driver. On Windows, switch your JCZ / EZCAD2 LMC board to the WinUSB driver with Zadig (switch back to use EZCAD). Ruida, Epilog and GRBL machines connect over the network.",
+    "archive": "Ask a question",
+    "mac": "macOS 13 Ventura or later (Apple Silicon & Intel)",
     "buttonMac": "Download for macOS",
     "winTitle": "Windows",
     "macTitle": "macOS",
@@ -258,9 +189,11 @@
       "Windows 10 or 11, 64-bit"
     ],
     "reqMac": [
-      "macOS 12 or later",
+      "macOS 13 or later",
       "Apple Silicon (M1+) or Intel"
-    ]
+    ],
+    "status": "Early access",
+    "request": "Request early access"
   },
   "pricing": {
     "title": "Simple, perpetual licensing",
@@ -276,9 +209,9 @@
         "price": "Free",
         "note": "30 days",
         "features": [
-          "All Pro features",
-          "Watermark-free marking",
-          "Community support"
+          "Everything in Pro",
+          "All controllers",
+          "Email support"
         ]
       },
       {
@@ -299,8 +232,8 @@
         "note": "one-time",
         "features": [
           "Everything in Core",
-          "Rotary & 3D engraving",
-          "Excel/CSV data import",
+          "Rotary marking",
+          "CSV data import",
           "Camera alignment",
           "Priority support"
         ]
@@ -311,7 +244,7 @@
         "note": "volume",
         "features": [
           "Everything in Pro",
-          "Automation API & MES",
+          "REST API for your MES",
           "Multi-machine licences",
           "OEM / white-label",
           "Dedicated engineer"
@@ -321,16 +254,24 @@
     "faqTitle": "Frequently asked questions",
     "faq": [
       {
-        "q": "Is the license perpetual?",
-        "a": "Yes. You own the version you buy forever. Updates are free for one year, then optional."
+        "q": "Is there a free trial?",
+        "a": "Yes. 30 days with everything in Pro, and no credit card."
       },
       {
-        "q": "Can I move my license to another PC?",
-        "a": "Yes — deactivate on the old PC and activate on the new one from your account."
+        "q": "Is the licence perpetual?",
+        "a": "Yes. You own the version you buy for good. Updates are free for the first year, then optional."
+      },
+      {
+        "q": "Do I still need EZCAD?",
+        "a": "No. MotherCAD talks to JCZ / EZCAD2 LMC boards directly over USB. On Windows you switch the board to the WinUSB driver with Zadig; on macOS no driver is needed."
       },
       {
         "q": "Which controllers are supported?",
-        "a": "Most common galvo controller boards and gantry controllers. See the hardware page for the full list."
+        "a": "JCZ / EZCAD2 LMC galvo boards (fiber, MOPA, UV and CO₂), Ruida DSP, Epilog and GRBL machines."
+      },
+      {
+        "q": "Can I move my licence to another PC?",
+        "a": "Yes. A licence is tied to one machine; email us and we will move it."
       }
     ]
   },
@@ -467,29 +408,29 @@
         "items": [
           "Controller & galvo",
           "Design & layout",
-          "Laser parameters (pens)",
+          "Laser settings (layers)",
           "Hatching",
-          "Red-light preview",
+          "Frame preview",
           "Variable data",
           "Barcodes",
           "Rotary axis",
-          "Fly marking",
+          "Feeder & conveyor",
           "Automation I/O",
-          "SDK & MES",
+          "REST API & MES",
           "Lens calibration"
         ],
         "details": [
-          "A JCZ-compatible controller board drives two fast galvo mirrors that steer the beam across the field and switch the laser on and off in microseconds.",
-          "Text, shapes, imported vectors (DXF, AI, PLT) and bitmaps (BMP, JPG, PNG), saved in MotherCAD's own project format.",
-          "Each colour or layer gets its own power, speed, pulse frequency, pulse width (on MOPA lasers), number of passes and fill pattern.",
+          "MotherCAD drives JCZ / EZCAD2 LMC galvo boards over USB. The board steers two fast galvo mirrors across the field and switches the laser on and off in microseconds.",
+          "Text, shapes, QR and barcodes, imported vectors (SVG, DXF, PLT, AI) and images (PNG, JPG, BMP), saved as an open .mcad job file.",
+          "Each colour is a layer with its own power, speed, frequency, pulse width (on MOPA lasers), passes and fill. Save settings that work to your material library.",
           "Fills shapes with line patterns at set angles and spacing — this decides how deep the engraving goes, how dark or bright it looks, and even its colour.",
-          "A visible red pointer traces the outline so you can line the part up before firing the laser.",
-          "Serial numbers that count up automatically, date/time/shift codes and names pulled from Excel or TXT. One file can mark 1,000 parts, each with a different code.",
-          "QR, DataMatrix, Code128 and more — for traceability and medical device ID codes (UDI).",
-          "Rotates cylinders — tumblers, pens, rings — while marking, so the design wraps all the way around.",
-          "Marks parts while they move along a conveyor, using a speed sensor (encoder) to keep up.",
+          "Frame (F11) traces the outline with the red guide light, so you can line the part up before firing the laser.",
+          "Serial numbers that count themselves and are never reused, date and time codes, and fields pulled from a CSV file or asked of the operator at mark time. One job can mark a thousand parts, each different.",
+          "QR, DataMatrix, Code 128, Code 39, EAN-13, UPC-A, PDF417, Aztec and more, for traceability and medical device IDs (UDI).",
+          "Rotates cylinders such as tumblers, pens and tools while marking, so the design wraps all the way around (Pro).",
+          "Laser → Feeder signal waits for your feeder or conveyor to bring each part into place, then marks it. Marking on the move with an encoder is not supported yet.",
           "Takes a start signal from a foot pedal or PLC and reports back when the job is done.",
-          "The MotherCAD SDK lets your own software or a factory MES send jobs to the laser — linking every mark to your database.",
+          "A local REST API (Enterprise), a command-line tool and a C library let your own software or factory MES open jobs, set serials and start marking.",
           "Corrects distortion across the marking field, so a 100 mm square really comes out as 100 mm."
         ]
       },
@@ -500,71 +441,71 @@
         "pick": "ui",
         "items": [
           "Screen layout",
-          "Projects & imports",
-          "Editing vectors",
+          "Jobs & imports",
+          "Editing shapes",
           "Photos & hatch fill",
           "Drawing & marking order",
-          "System settings",
-          "Pens & running the job"
+          "Settings",
+          "Layers & running the job"
         ],
         "details": [
-          "Menus and toolbars on top, the marking field in the centre, the Object List and Properties on the left, coloured pens on the right, and Light · Mark · Param along the bottom.",
-          "New starts a blank job, Open loads a saved MotherCAD project, Save and Save As keep your work. Import logos and CAD drawings as vectors the laser can follow, or photographs as bitmaps with image processing.",
-          "Group objects so they move together, ungroup to edit one piece, combine paths into a single curve. Every edit has a familiar shortcut.",
-          "Prepare a photo with Invert, Gray, Dither and Lighten. Fill a vector with Hatch: scan lines between its edges, at the spacing and angle you choose.",
-          "Draw points, lines, curves and shapes, add text, barcodes and QR codes. The Object List order decides what marks first — drag to reorder. Time, Input and Output objects add delays and talk to other equipment.",
-          "Choose units, paste offsets and grid spacing, colour the editing environment, set the marking field size and origin, and how often MotherCAD auto-saves.",
-          "A pen is a numbered, colour-coded set of laser settings. Give a logo one pen and text another. Then preview with Light (F1), mark with Mark (F2) and configure the machine with Param (F3)."
+          "Menus and the toolbar on top, tools on the left, the canvas with the marking field in the centre, Objects and Properties beside it, Layers on the right, and Frame · Mark · Stop always in reach.",
+          "New starts a blank job, Open loads a .mcad job, Save keeps your work. Import (Ctrl+I) brings in logos and CAD drawings as vectors the laser can follow, or photos as images.",
+          "Group objects so they move together, ungroup to edit one piece, align them, or weld shapes into one with Union. Every edit has a familiar shortcut and undo.",
+          "Prepare a photo with invert, dither and brightness, contrast and gamma. Fill a shape with hatch lines at the spacing, angle and pattern you choose.",
+          "Draw rectangles, ellipses, polygons, curves, text, barcodes and QR codes. The Objects list decides what marks first: drag to reorder. Delays, input waits and output pulses talk to other equipment.",
+          "Edit → Settings sets the snap step, mouse wheel, default font and text height, and how often MotherCAD autosaves a separate copy.",
+          "A layer is a colour with its own laser settings. Give a logo one layer and text another. Then Frame (F11) to preview, Mark (F12) to fire, and Stop (F10) at any moment."
         ],
         "kv": [
           [
             [
               "Top",
-              "File · Edit · Draw · Modify · View · Special · Laser · Help"
+              "File · Edit · Tools · Arrange · Laser · View · Help"
             ],
             [
               "Centre",
-              "Workspace, rulers, guides, marking field"
+              "Canvas, mm rulers, marking field"
             ],
             [
               "Left",
-              "Object List + Object Properties"
+              "Tools, Objects and Properties"
             ],
             [
               "Right",
-              "Mark Parameter — coloured pens"
+              "Layers · Laser · Problems"
             ],
             [
               "Bottom",
-              "Light · Mark · Param"
+              "Colour palette 00–29"
             ]
           ],
           [
             [
               "Open job",
-              "File → Open · .cdc"
+              "File → Open · .mcad"
             ],
             [
               "Vectors",
-              "PLT · DXF · AI · SVG · DST · GBR · NC · JPC · BOT"
+              "SVG · DXF · PLT · AI"
             ],
             [
-              "Bitmaps",
-              "BMP · JPG · PNG · GIF · TGA · TIF"
+              "Images",
+              "PNG · JPG · BMP"
             ],
             [
               "Source art",
-              "CorelDRAW, SOLIDWORKS and other CAD tools"
+              "Illustrator, Inkscape, CorelDRAW, CAD"
             ]
           ],
           [
             [
               "Group / Ungroup",
-              "Ctrl+G / Ctrl+U"
+              "Ctrl+G / Ctrl+Shift+G"
             ],
             [
-              "Combine / Uncombine",
-              "Ctrl+L / Ctrl+K"
+              "Duplicate",
+              "Ctrl+D"
             ],
             [
               "Cut · Copy · Paste",
@@ -572,7 +513,7 @@
             ],
             [
               "Undo / Redo",
-              "Ctrl+Z / Ctrl+Y"
+              "Ctrl+Z / Ctrl+Shift+Z"
             ]
           ],
           [
@@ -581,26 +522,26 @@
               "Swap light and dark"
             ],
             [
-              "Gray",
-              "Colour → grayscale"
-            ],
-            [
               "Dither",
               "Shades as dot density"
             ],
             [
-              "Lighten",
-              "Brightness & contrast"
+              "Adjust image",
+              "Brightness, contrast, gamma"
+            ],
+            [
+              "Trace",
+              "Image to vector outlines"
             ],
             [
               "Hatch",
-              "Ctrl+H · spacing, angle, pattern, contour"
+              "Spacing, angle, zigzag · one way · rings"
             ]
           ],
           [
             [
               "Draw",
-              "Point, line, curve, rectangle, circle, ellipse, polygon, Node Edit"
+              "Rectangle, ellipse, line, pen, polygon, star"
             ],
             [
               "Codes",
@@ -608,35 +549,35 @@
             ],
             [
               "Order",
-              "Top of the Object List marks first"
+              "Top of the Objects list marks first"
             ],
             [
-              "Sequence",
-              "Time delay · Input wait · Output signal"
+              "Signals",
+              "Delay · wait for input · pulse output"
             ]
           ],
           [
             [
-              "General",
-              "Units, paste offset, grid"
+              "Editing",
+              "Snap step, mouse wheel"
             ],
             [
-              "Colours",
-              "Background, workspace, grid, guides"
+              "Text",
+              "Default font and height"
             ],
             [
-              "Workspace",
-              "Field width, height, lower-left origin"
+              "Field",
+              "Size, origin at the centre"
             ],
             [
-              "Auto Save",
+              "Autosave",
               "Interval in minutes"
             ]
           ],
           [
             [
-              "Loop count",
-              "Passes per object"
+              "Passes",
+              "Per layer"
             ],
             [
               "Speed",
@@ -651,8 +592,8 @@
               "kHz pulse rate"
             ],
             [
-              "F1 · F2 · F3",
-              "Light · Mark · Param"
+              "F11 · F12 · F10",
+              "Frame · Mark · Stop"
             ]
           ]
         ]
@@ -660,9 +601,9 @@
       {
         "eyebrow": "Rotary · 360°",
         "title": "Wrap it.\nSeamlessly.",
-        "body": "Cylinders, tumblers, pens and tools. MotherCAD splits the design into segments, rotates the part and stitches every pass together so the seam disappears.",
-        "stat": "0.01°",
-        "statLabel": "Rotary resolution"
+        "body": "Cylinders, tumblers, pens and tools. Set chuck or roller and the part's diameter, and MotherCAD wraps the design all the way round. No rotary? Cylinder correction keeps marks crisp on cups and tubes.",
+        "stat": "360°",
+        "statLabel": "All the way round"
       },
       {
         "eyebrow": "Drinkware library",
@@ -681,7 +622,7 @@
       {
         "eyebrow": "3D & jewellery",
         "title": "Precision you\ncan wear.",
-        "body": "Rings, pendants, lockets, bangles and bar necklaces in gold, rose gold and silver — with surface compensation for curved metal. Type a name and watch it engrave.",
+        "body": "Rings, pendants, lockets, bangles and bar necklaces in gold, rose gold and silver, with the focus height set per object for curved metal. Type a name and watch it engrave.",
         "placeholder": "Type a name",
         "hint": "Press enter to engrave it on the piece",
         "items": [
@@ -757,14 +698,14 @@
       {
         "eyebrow": "Serial & batch",
         "title": "One design.\nTen thousand parts.",
-        "body": "Auto-incrementing serials, dates and DataMatrix codes, pulled live from Excel, CSV or your MES. Every part gets its own mark — no re-typing, no mistakes.",
+        "body": "Serials that count themselves, dates and DataMatrix codes, pulled from a CSV file or your MES. Every part gets its own mark, with no re-typing and no mistakes.",
         "stat": "SN-1001 →",
         "statLabel": "Counts itself"
       },
       {
         "eyebrow": "Mark → Label → Log",
         "title": "One press.\nMarked, labelled,\nlogged.",
-        "body": "Parts are laser-marked in about 5 seconds — then someone had to print a matching sticker by hand, causing bottlenecks, missed prints and no audit trail. MotherCAD's Mark & Label add-on closes the gap: press F12 or a USB footswitch, MotherCAD marks the part, detects completion, prints a matching 100 × 50 mm barcode label and writes a tamper-evident record to a CSV audit log.",
+        "body": "A part is laser-marked in about 5 seconds; then someone has to print a matching sticker by hand, causing bottlenecks, missed prints and no audit trail. MotherCAD closes the gap in one transaction: press F12 or a USB footswitch, and MotherCAD marks the part, confirms the controller has finished, prints a matching 100 × 50 mm barcode label and writes a tamper-evident audit record you can export to CSV.",
         "weight": 2.4,
         "steps": [
           "Trigger",
@@ -784,7 +725,7 @@
           },
           {
             "v": "0",
-            "l": "Missed prints"
+            "l": "Reused serials"
           }
         ]
       },
@@ -904,7 +845,7 @@
   },
   "eqore": {
     "status": "Hologram online",
-    "role": "Kangqore AI assistant",
+    "role": "MotherCAD assistant",
     "greeting": "Namaste! I'm eQORE, your Kangqore assistant. Ask me about pricing, downloads or supported hardware.",
     "open": "Open eQORE assistant",
     "close": "Close",
@@ -914,10 +855,11 @@
     "q_pricing": "What does it cost?",
     "q_download": "How do I download?",
     "q_hardware": "Which machines are supported?",
-    "a_pricing": "Our plans are on the Pricing page — there's a free trial so you can try everything first.",
-    "a_download": "Head to the Download page. Kangqore runs on Windows and macOS.",
-    "a_hardware": "Kangqore works with a wide range of laser and CNC machines — see the Hardware section on the home page for the full list.",
+    "a_pricing": "Core is ₹14,999 and Pro ₹29,999, both one-time; Enterprise is quoted. Every plan starts with a free 30-day trial with everything in Pro. Details are on the Pricing page.",
+    "a_download": "MotherCAD for Windows and macOS is in early access. Use the Download page to ask for an installer.",
+    "a_hardware": "MotherCAD drives JCZ / EZCAD2 LMC galvo boards over USB (fiber, MOPA, UV and CO₂), plus Ruida, Epilog and GRBL machines.",
     "a_news": "The latest releases and updates are on the News page.",
-    "a_fallback": "I'm still learning! For now I can help with pricing, downloads, hardware and news. Try asking about one of those."
+    "a_fallback": "I can help with pricing, downloads, supported hardware and news. For anything else, email hello@mothercad.com.",
+    "a_contact": "Write to us at hello@mothercad.com and a person from the MotherCAD team will reply."
   }
 }

@@ -37,8 +37,8 @@ function studioScene() {
   box(6, 1.2, "#ffffff", 5, [0, 6, 2]); // top strip
   box(1.4, 5, "#ffffff", 3.2, [-6, 1, 3]); // left strip
   box(1.4, 5, "#ffffff", 2.2, [6, 1, 1]); // right strip
-  box(3, 3, "#7f52ff", 1.4, [-3, 0.5, -6]); // violet rim light
-  box(2.5, 2.5, "#ff2bd6", 0.8, [4, -1, -5]); // magenta accent
+  box(3, 3, "#5291ff", 1.4, [-3, 0.5, -6]); // violet rim light
+  box(2.5, 2.5, "#2bc0ff", 0.8, [4, -1, -5]); // magenta accent
   return sc;
 }
 

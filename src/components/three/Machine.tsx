@@ -14,8 +14,8 @@ const LENS_TIP = new THREE.Vector3(0, 1.3, PLATE.z);
 export default function Machine({
   get,
   edge = PAL.holo,
-  fill = PAL.holoFill,
-  beam = PAL.magenta,
+  fill = "#6f4bff", // hero machine keeps its own hologram colours
+  beam = "#ff2bd6",
   sparks = PAL.orange,
 }: {
   get: () => MachineState;

@@ -66,7 +66,7 @@ export function IndustriesScene({ s, i }: { s: StoryState; i: number }) {
   const engs = useMemo(() => {
     if (typeof document === "undefined") return [];
     return ITEMS.map((it, k) => {
-      const e = new Engraver(512, { bg: k === 0 ? "#f1efe9" : null, mark: it.mark, glow: "rgba(190,140,255,.95)", aspect: it.aspect });
+      const e = new Engraver(512, { bg: k === 0 ? "#f1efe9" : null, mark: it.mark, glow: "rgba(140,189,255,.95)", aspect: it.aspect });
       if (k === 0) e.texture.wrapS = THREE.RepeatWrapping;
       e.setOps(it.ops);
       return e;

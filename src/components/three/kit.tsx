@@ -8,12 +8,12 @@ import { Edges } from "@react-three/drei";
 
 export const PAL = {
   holo: "#b9c8ff", // hologram edge (hero)
-  holoFill: "#6f4bff",
+  holoFill: "#4b89ff",
   copper: "#e0955f",
-  violet: "#7f52ff",
-  violetLight: "#9b7bff",
+  violet: "#5291ff",
+  violetLight: "#7baaff",
   copperDeep: "#b8693c",
-  magenta: "#ff2bd6",
+  magenta: "#2bc0ff",
   orange: "#ff7a1a",
   yellow: "#ffd23f",
   white: "#fff4ea",

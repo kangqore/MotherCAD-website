@@ -101,7 +101,7 @@ const CARD_POS: [number, number, number][] = [[-0.62, 0, -0.38], [0.62, 0, -0.44
 export function FlatWorkScene({ s, i }: { s: StoryState; i: number }) {
   const engs = useMemo(() => {
     if (typeof document === "undefined") return [];
-    return ITEMS.map((it) => { const e = new Engraver(512, { bg: null, mark: it.mark, glow: "rgba(190,140,255,.95)", aspect: it.aspect }); e.setOps(it.ops); return e; });
+    return ITEMS.map((it) => { const e = new Engraver(512, { bg: null, mark: it.mark, glow: "rgba(140,189,255,.95)", aspect: it.aspect }); e.setOps(it.ops); return e; });
   }, []);
   const R = useMemo(() => {
     if (!engs.length) return null;

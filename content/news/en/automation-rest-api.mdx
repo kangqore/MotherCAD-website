@@ -1,0 +1,30 @@
+---
+title: "Drive MotherCAD from Your MES with the REST API"
+date: "2026-11-20"
+tag: "Industry"
+excerpt: "MotherCAD Enterprise runs a small REST API on the marking PC, so your MES or PLC gateway can open jobs, change text and start marking."
+---
+
+MotherCAD Enterprise can listen for commands on the marking PC itself (`http://127.0.0.1:8811`). Your MES, a PLC gateway or a script running on the same machine uses it to run the laser without anyone touching the screen.
+
+## The endpoints
+
+- `GET /status`: is the laser idle, framing or marking?
+- `POST /open?path=…`: open a `.mcad` job
+- `POST /text?id=…&value=…`: change the text of one object, such as a lot number
+- `POST /frame`: trace the outline with the red guide light
+- `POST /mark`: start marking
+- `POST /stop`: stop marking
+
+## A typical cycle
+
+```
+curl -X POST "http://127.0.0.1:8811/open?path=tag.mcad"
+curl -X POST "http://127.0.0.1:8811/text?id=O2&value=LOT-4471"
+curl -X POST http://127.0.0.1:8811/mark
+curl http://127.0.0.1:8811/status
+```
+
+The API only listens on the local machine, so nothing on your network can reach the laser unless you put it there on purpose. Turn it on from **Tools → REST API**.
+
+For command-line work there is also `mothercad-cli`, which runs production batches and exports the audit log, and a C library for building MotherCAD into your own software.

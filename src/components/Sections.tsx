@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { ArrowUpRight, Play } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { LogoMark } from "./Logo";
 import type { NewsMeta } from "@/lib/news";
@@ -55,10 +55,10 @@ export function Effect() {
             <circle cx="160" cy="230" r="10" fill="#2a2c31" />
             {/* polished steel block */}
             <rect x="290" y="150" width="80" height="110" rx="16" fill="url(#fx-steel)" />
-            {/* laser beam (MotherCAD violet) */}
-            <path d="M250 0 L250 190" stroke="#c9b6ff" strokeWidth="9" opacity=".35" filter="url(#fx-glow)" />
+            {/* laser beam (MotherCAD blue) */}
+            <path d="M250 0 L250 190" stroke="#b6d1ff" strokeWidth="9" opacity=".35" filter="url(#fx-glow)" />
             <path d="M250 0 L250 190" stroke="#ffffff" strokeWidth="3.5" strokeLinecap="round" />
-            <circle cx="250" cy="200" r="22" fill="#9b7bff" opacity=".6" filter="url(#fx-glow)" />
+            <circle cx="250" cy="200" r="22" fill="#7baaff" opacity=".6" filter="url(#fx-glow)" />
             <circle cx="250" cy="200" r="13" fill="#ffffff" />
             <circle cx="250" cy="200" r="28" fill="none" stroke="#ffffff" strokeOpacity=".55" strokeWidth="3" />
             {/* knurled steel bar */}
@@ -71,39 +71,19 @@ export function Effect() {
   );
 }
 
-/* ---------- Smart factory banner ---------- */
-export function SmartFactory() {
-  const t = useTranslations("ai");
-  return (
-    <section className="container-k py-12">
-      <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#5a12e6] via-[#3d17d6] to-[#1c0a6b] p-8 md:p-11">
-        <div className="grain absolute inset-0" />
-        <div className="relative max-w-3xl">
-          <h2 className="text-[clamp(1.8rem,3vw,2.6rem)] font-semibold">{t("title")}</h2>
-          <p className="mt-5 text-xl leading-relaxed">{t("body")}</p>
-          <div className="mt-16 flex flex-wrap gap-4">
-            <Link href="/#solutions" className="btn btn-white">{t("cta1")} <ArrowUpRight /></Link>
-            <Link href="/#docs" className="btn btn-outline-light">{t("cta2")} <ArrowUpRight /></Link>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 /* ---------- Latest news (from MDX) ---------- */
 const newsGradients = [
-  "from-[#ece6ff] to-[#b9a6ff] text-ink",
-  "from-[#2a0f5a] to-[#a32bff]",
-  "from-[#111] to-[#3d17d6]",
-  "from-[#fff] to-[#e9e3ff] text-ink",
+  "from-[#e6efff] to-[#a6c5ff] text-ink",
+  "from-[#0f2d5a] to-[#2b90ff]",
+  "from-[#111] to-[#1758d6]",
+  "from-[#fff] to-[#e3edff] text-ink",
 ];
 
 export function News({ items, locale }: { items: NewsMeta[]; locale: string }) {
   const t = useTranslations("news");
   const fmt = new Intl.DateTimeFormat(locale === "hi" ? "hi-IN" : "en-US", { dateStyle: "long" });
   return (
-    <section id="docs" className="container-k py-20">
+    <section id="news" className="container-k py-20">
       <h2 className="mb-8 text-[clamp(2rem,4vw,3rem)] font-semibold">{t("title")}</h2>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {items.slice(0, 4).map((n, i) => (
@@ -121,34 +101,7 @@ export function News({ items, locale }: { items: NewsMeta[]; locale: string }) {
           </Link>
         ))}
       </div>
-      <Link href={`/news/${items[0]?.slug ?? ""}`} className="btn btn-outline-light mt-8 !text-xl">{t("blog")} <ArrowUpRight /></Link>
-    </section>
-  );
-}
-
-/* ---------- MotherCAD in action (light section) ---------- */
-export function InAction() {
-  const t = useTranslations("action");
-  const items = t.raw("items") as { name: string; tag: string; text: string }[];
-  return (
-    <section id="cases" className="bg-white py-24 text-ink">
-      <div className="container-k">
-        <h2 className="mb-10 text-[clamp(2rem,4vw,3rem)] font-semibold">{t("title")}</h2>
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-          {items.map((c) => (
-            <article key={c.name} className="flex flex-col rounded-lg border border-black/15 p-6">
-              {/* Placeholder customer mark — replace with real customer logos (with permission) */}
-              <div className="flex h-16 items-center text-2xl font-bold tracking-tight text-brand-deep">{c.name}</div>
-              <p className="mt-6 flex-1 text-lg leading-relaxed">{c.text}</p>
-              <span className="mt-8 w-fit rounded bg-black/5 px-3 py-1 text-sm">{c.tag}</span>
-            </article>
-          ))}
-        </div>
-        <div className="mt-10 flex flex-wrap gap-4">
-          <Link href="/#cases" className="btn btn-dark">{t("all")}</Link>
-          <Link href="/#cases" className="btn btn-outline-dark">{t("playbook")}</Link>
-        </div>
-      </div>
+      <Link href="/news" className="btn btn-outline-light mt-8 !text-xl">{t("all")} <ArrowUpRight /></Link>
     </section>
   );
 }
@@ -156,7 +109,7 @@ export function InAction() {
 /* ---------- Business banner ---------- */
 export function Business() {
   const t = useTranslations("business");
-  const steps = ["#2a0fa0", "#3d17d6", "#5b2bff", "#7a2bff", "#a32bff", "#c711e1", "#e44857", "#f26b3a"];
+  const steps = ["#0f2d6b", "#123f9a", "#1758d6", "#2e67f0", "#3a83f0", "#489ff1", "#55b9f3", "#62d4f5"];
   return (
     <section className="bg-black pb-24">
       <div className="container-k">
@@ -181,7 +134,7 @@ export function Business() {
   );
 }
 
-/* ---------- Pipeline diagram (Kotlin-style connector chart) ---------- */
+/* ---------- Pipeline diagram: one job, every controller ---------- */
 export function Pipeline() {
   const t = useTranslations("pipeline");
   const targets = t.raw("targets") as string[];
@@ -203,9 +156,16 @@ export function Pipeline() {
             {[56, 380].map((x, k) => <g key={x}>{arrow(x, k ? 123 : 246)}</g>)}
             {tx.slice(1).map((x) => <g key={x}>{arrow(x, 246)}</g>)}
           </g>
-          <rect x="165" y="0" width="250" height="60" rx="6" fill="#7f52ff" />
+          <defs>
+            <linearGradient id="mc-blue" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0" stopColor="#2e67f0" />
+              <stop offset=".5" stopColor="#489ff1" />
+              <stop offset="1" stopColor="#62d4f5" />
+            </linearGradient>
+          </defs>
+          <rect x="165" y="0" width="250" height="60" rx="6" fill="url(#mc-blue)" />
           <text x="290" y="36" textAnchor="middle" fill="#fff" fontSize="20" fontFamily="Arial">{t("core")}</text>
-          <rect x="245" y="125" width="270" height="60" rx="6" fill="#7f52ff" />
+          <rect x="245" y="125" width="270" height="60" rx="6" fill="url(#mc-blue)" />
           <text x="380" y="161" textAnchor="middle" fill="#fff" fontSize="20" fontFamily="Arial">{t("engine")}</text>
           {targets.map((n, k) => (
             <g key={n}>
@@ -214,50 +174,6 @@ export function Pipeline() {
             </g>
           ))}
         </svg>
-      </div>
-    </section>
-  );
-}
-
-/* ---------- Community ---------- */
-export function Community() {
-  const t = useTranslations("community");
-  return (
-    <section id="community" className="bg-white pb-20 text-ink">
-      <div className="container-k grid items-center gap-14 border-b border-black/15 pb-24 lg:grid-cols-2">
-        <div>
-          <h2 className="text-[clamp(2rem,3.5vw,2.8rem)] font-semibold leading-tight">{t("title")}</h2>
-          <p className="mt-8 text-lg leading-relaxed">{t("body")}</p>
-          <Link href="/#community" className="btn btn-dark mt-10">{t("cta")}</Link>
-        </div>
-        <div className="flex aspect-[16/9] items-center justify-center rounded-lg bg-brand">
-          <div className="relative flex h-40 w-64 items-center justify-center rounded-2xl bg-white">
-            <LogoMark className="h-24 w-24" />
-            <span className="absolute flex h-14 w-14 items-center justify-center rounded-full bg-ink text-white"><Play size={22} fill="currentColor" /></span>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ---------- Partners ---------- */
-export function Partners() {
-  const t = useTranslations("partners");
-  // Placeholder partner names — replace with real partner logos once agreements exist.
-  const names = ["Controller Co.", "LaserSource", "GalvoTech", "OptiLens", "MotionWorks", "VisionPro", "MakerLab", "IndusAuto"];
-  return (
-    <section className="bg-white pb-24 text-ink">
-      <div className="container-k">
-        <div className="relative overflow-hidden rounded-xl bg-[#e8e8e8] p-8 md:p-11">
-          <div className="pointer-events-none absolute -right-24 -top-24 hidden h-[130%] w-[40%] rounded-full border-[60px] border-brand-deep/80 md:block" aria-hidden />
-          <h2 className="relative text-[clamp(1.8rem,3vw,2.6rem)] font-semibold">{t("title")}</h2>
-          <p className="relative mt-3 text-lg">{t("body")}</p>
-          <div className="relative mt-14 flex max-w-3xl flex-wrap gap-x-10 gap-y-6 text-2xl font-bold text-ink/80">
-            {names.map((n) => <span key={n}>{n}</span>)}
-          </div>
-          <Link href="/#hardware" className="btn btn-dark relative mt-10 md:absolute md:bottom-11 md:right-11 md:mt-0">{t("cta")} <ArrowUpRight /></Link>
-        </div>
       </div>
     </section>
   );
@@ -279,8 +195,9 @@ export function CtaBand() {
         <GlobeStage className="absolute inset-0" />
       </div>
       <div className="container-k relative">
-        <p className="flex items-center gap-3 text-[12px] font-medium uppercase tracking-[0.42em] text-[#b49bff]">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#c711e1] shadow-[0_0_12px_#c711e1]" /> {t("eyebrow")}
+        <p className="flex items-center gap-3 text-[12px] font-medium uppercase tracking-[0.42em]">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#489ff1] shadow-[0_0_12px_#489ff1]" />
+          <span className="bg-[linear-gradient(to_right,#2e67f0,#489ff1,#62d4f5)] bg-clip-text text-transparent">{t("eyebrow")}</span>
         </p>
         <h2 className="cta-title mt-6 max-w-3xl text-[clamp(2.4rem,5.5vw,4.6rem)] leading-[1.02]">{t("title")}</h2>
         <p className="mt-5 max-w-xl text-lg text-white/60">{t("sub")}</p>
@@ -289,7 +206,7 @@ export function CtaBand() {
             {t("button")} <ArrowUpRight className="transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </Link>
           <span className="rounded-full border border-white/15 bg-white/[.03] px-5 py-3 font-mono text-[13px] tracking-wider text-white/55 backdrop-blur">
-            WINDOWS · MACOS · v1.0.0
+            {t("platforms")}
           </span>
         </div>
       </div>

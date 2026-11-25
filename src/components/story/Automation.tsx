@@ -40,7 +40,7 @@ function code128(x: CanvasRenderingContext2D, x0: number, y0: number, w: number,
 export function AutomationScene({ s, i }: { s: StoryState; i: number }) {
   const eng = useMemo(() => {
     if (typeof document === "undefined") return null;
-    const e = new Engraver(256, { bg: null, mark: "#f2f3f6", glow: "rgba(190,140,255,.95)", aspect: 2.4 });
+    const e = new Engraver(256, { bg: null, mark: "#f2f3f6", glow: "rgba(140,189,255,.95)", aspect: 2.4 });
     const dm: V2[][] = [];
     let r = 17;
     const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
@@ -153,8 +153,8 @@ export function AutomationScene({ s, i }: { s: StoryState; i: number }) {
       STEPS.forEach((name, j) => {
         const cx = 100 + j * 206;
         const done = j < stage || (j === 4 && lg >= 1);
-        x.fillStyle = done ? "rgba(61,255,138,.18)" : j === stage ? "rgba(127,82,255,.35)" : "rgba(255,255,255,.06)";
-        x.strokeStyle = done ? "#3dff8a" : j === stage ? "#9b7bff" : "rgba(255,255,255,.25)";
+        x.fillStyle = done ? "rgba(61,255,138,.18)" : j === stage ? "rgba(82,145,255,.35)" : "rgba(255,255,255,.06)";
+        x.strokeStyle = done ? "#3dff8a" : j === stage ? "#7baaff" : "rgba(255,255,255,.25)";
         x.lineWidth = 3;
         x.beginPath();
         x.roundRect(cx - 88, 30, 176, 70, 35);
@@ -164,7 +164,7 @@ export function AutomationScene({ s, i }: { s: StoryState; i: number }) {
         x.font = "700 26px Arial";
         x.textAlign = "center";
         x.fillText(done ? `${name} ✓` : name, cx, 74);
-        if (j < 4) { x.fillStyle = "rgba(155,123,255,.8)"; x.fillText("→", cx + 103, 74); }
+        if (j < 4) { x.fillStyle = "rgba(123,170,255,.8)"; x.fillText("→", cx + 103, 74); }
       });
       x.font = "600 28px Arial";
       x.fillStyle = "rgba(255,255,255,.75)";
@@ -180,10 +180,10 @@ export function AutomationScene({ s, i }: { s: StoryState; i: number }) {
       x.beginPath();
       x.roundRect(0, 0, 1024, 520, 28);
       x.fill();
-      x.strokeStyle = "rgba(155,123,255,.5)";
+      x.strokeStyle = "rgba(123,170,255,.5)";
       x.lineWidth = 3;
       x.stroke();
-      x.fillStyle = "#b49bff";
+      x.fillStyle = "#9bbfff";
       x.font = "700 30px Arial";
       x.textAlign = "left";
       x.fillText("audit_log.csv", 36, 56);
@@ -201,7 +201,7 @@ export function AutomationScene({ s, i }: { s: StoryState; i: number }) {
       });
       if (lg > 0) {
         const y = 150 + 3 * 48;
-        x.fillStyle = `rgba(127,82,255,${0.35 * lg})`;
+        x.fillStyle = `rgba(82,145,255,${0.35 * lg})`;
         x.fillRect(24, y - 32, 976, 44);
         const full = `2026-11-14 14:32:07  ${SERIAL}  OK    OK     7e10…f4`;
         x.fillStyle = "#ffffff";
