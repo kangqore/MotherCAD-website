@@ -28,7 +28,7 @@ export default async function DownloadPage({ params }: { params: Promise<{ local
               { title: t("winTitle"), sub: t("windows"), btn: t("button"), Icon: MonitorDown },
               { title: t("macTitle"), sub: t("mac"), btn: t("buttonMac"), Icon: Laptop },
             ].map(({ title, sub, btn, Icon }) => (
-              <div key={title} className="rounded-xl bg-[#1d1660]/80 p-8 backdrop-blur">
+              <div key={title} className="rounded-xl bg-black/40 p-8 ring-1 ring-white/10 backdrop-blur-md">
                 <div className="flex items-center gap-4">
                   <Icon size={44} strokeWidth={1.2} />
                   <div>
@@ -38,7 +38,7 @@ export default async function DownloadPage({ params }: { params: Promise<{ local
                 </div>
                 <p className="mt-4 text-white/85">{sub}</p>
                 {/* TODO: real installer URLs from the software team (.exe / .dmg) */}
-                <a href="#" className="btn btn-brand mt-8 w-full justify-center"><Download /> {btn}</a>
+                <a href="#" className="btn btn-logo mt-8 w-full justify-center"><Download /> {btn}</a>
               </div>
             ))}
           </div>
