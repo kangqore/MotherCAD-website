@@ -23,6 +23,9 @@ body { background: #000; color: #fff; -webkit-font-smoothing: antialiased; }
 .btn { display: inline-flex; align-items: center; gap: .6rem; border-radius: 9999px; padding: .85rem 1.75rem; font-size: 1.125rem; transition: all .2s; white-space: nowrap; }
 .btn-brand { background: var(--color-brand); color: #fff; }
 .btn-brand:hover { background: var(--color-brand-light); }
+/* Logo gradient: pink → violet → blue, as on the MotherCAD logo plates */
+.btn-logo { background: linear-gradient(90deg, #fa037a, #7838fb 55%, #0083fc); background-size: 140% 100%; background-position: 0 0; color: #fff; box-shadow: 0 8px 30px -8px rgba(120, 56, 251, .6); }
+.btn-logo:hover { background-position: 100% 0; box-shadow: 0 10px 36px -6px rgba(0, 131, 252, .6); }
 .btn-dark { background: var(--color-ink); color: #fff; }
 .btn-dark:hover { background: #303033; }
 .btn-white { background: #fff; color: var(--color-ink); }

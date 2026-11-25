@@ -29,7 +29,7 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
               const featured = i === 2;
               const cta = i === 0 ? { label: t("trial"), href: "/download" } : i === 3 ? { label: t("contact"), href: "/pricing#contact" } : { label: t("buy"), href: "/pricing#buy" };
               return (
-                <div key={p.name} className={`flex flex-col rounded-xl p-7 backdrop-blur ${featured ? "bg-[#6d3df5]/85 ring-2 ring-brand-light" : "bg-[#1d1660]/75"}`}>
+                <div key={p.name} className={`flex flex-col rounded-xl p-7 backdrop-blur ${featured ? "bg-white/[.12] ring-2 ring-[#00dcfd]/70" : "bg-black/40 ring-1 ring-white/10"}`}>
                   <div className="flex items-center justify-between">
                     <h2 className="text-xl font-semibold">{p.name}</h2>
                     {featured && <span className="rounded-full bg-white px-3 py-1 text-xs text-ink">{t("popular")}</span>}
