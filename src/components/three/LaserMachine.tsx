@@ -2,7 +2,7 @@
 // Realistic fiber galvo laser marker, built from code: black anodized scan head with
 // silver galvo motors, F-theta lens with coated glass, beam expander, armoured fiber,
 // cantilever arm on a Z-column with linear rail and handwheel.
-// The lens tip sits at local (0, -0.42, 0) so beam origins line up with every scene.
+// The lens glass sits at local (0, LENS_Y, 0): scenes start their laser shot there (position.y + LENS_Y × scale).
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { RoundedBox } from "@react-three/drei";
@@ -53,13 +53,19 @@ function build() {
   };
 }
 
+/** Height of the F-theta lens glass below the head's origin (model units). The beam leaves from here. */
+export const LENS_Y = -0.372;
+
 export default function LaserMachine({
   scale = 1,
   reach = 1.6,
   drop = 3,
   armAngle = 0,
+  carriageRef,
   ...props
 }: {
+  /** the head and its arm slide on the Z column: move this group's y to refocus (model units) */
+  carriageRef?: React.Ref<THREE.Group>;
   scale?: number;
   /** arm length from the head back to the column */
   reach?: number;
@@ -91,6 +97,7 @@ export default function LaserMachine({
 
   return (
     <group scale={scale} {...props}>
+      <group ref={carriageRef}>
       {/* scan head body */}
       <RoundedBox args={[0.5, 0.36, 0.5]} radius={0.04} smoothness={4} material={M.anodized} position={[0, 0.02, 0]} />
       {/* silver side plate with cooling fins */}
@@ -123,7 +130,10 @@ export default function LaserMachine({
       <mesh material={M.anodized} position={[0, colTop - 0.12, -0.1]}><boxGeometry args={[0.22, 0.2, 0.3]} /></mesh>
       <mesh material={M.anodized} position={[0, colTop, -reach / 2]}><boxGeometry args={[0.2, 0.16, reach]} /></mesh>
       <mesh material={M.alu} position={[0, colTop + 0.081, -reach / 2]}><boxGeometry args={[0.12, 0.004, reach - 0.1]} /></mesh>
-      {/* Z column with linear rail, lift screw, handwheel and base */}
+      </group>
+      </group>
+      {/* Z column with linear rail, lift screw, handwheel and base: stays put while the carriage moves */}
+      <group rotation={[0, armAngle, 0]}>
       <group position={[0, 0, -reach]}>
         <mesh material={M.anodized} position={[0, colTop + 0.3 - (drop + 0.3) / 2, -0.12]}><boxGeometry args={[0.3, drop + 0.6, 0.24]} /></mesh>
         <mesh material={M.chrome} position={[0, colTop + 0.3 - (drop + 0.3) / 2, 0.005]}><boxGeometry args={[0.08, drop + 0.5, 0.02]} /></mesh>

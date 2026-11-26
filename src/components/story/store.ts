@@ -41,7 +41,25 @@ export const itemProgress = (f: number, k: number) => smooth((f - k - 0.18) / 0.
 /** fade-out factor for an item at signed offset `off` from centre */
 export const itemPresence = (off: number) => 1 - smooth((Math.abs(off) - 0.48) / 0.42);
 
-/** laser is "on" only while the engraving is actually advancing (i.e. while scrolling) */
+/**
+ * A mark's progress. Story marks are synced to scroll: the value follows its target exactly, so the laser
+ * moves only while you scroll (each chapter is twice as long as before, so marks run at half speed).
+ * With `seconds` > 0 the value may rise at most one full mark per `seconds` (used for a typed-name replay).
+ */
+export class MarkPace {
+  value = 0;
+  constructor(public seconds = 0) {}
+  update(target: number, dt: number) {
+    const t = Math.max(0, Math.min(1, target));
+    this.value = this.seconds <= 0 || t <= this.value ? t : Math.min(t, this.value + dt / this.seconds);
+    return this.value;
+  }
+}
+
+/** Library item k's mark at library position f, synced to scroll. */
+export const markTarget = (f: number, k: number) => itemProgress(f, k);
+
+/** laser is "on" only while the engraving is actually advancing */
 export class FireMeter {
   private last = -1;
   level = 0;

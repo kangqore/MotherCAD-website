@@ -7,8 +7,8 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import { Beam, Engraver, PAL, Sparks, type Op } from "../three/kit";
-import LaserMachine from "../three/LaserMachine";
-import { damp, FireMeter, itemPresence, itemProgress, local, type StoryState } from "./store";
+import LaserMachine, { LENS_Y } from "../three/LaserMachine";
+import { damp, FireMeter, itemPresence, local, MarkPace, markTarget, type StoryState } from "./store";
 import { sound } from "@/lib/sound";
 
 const TOP = -0.69; // fixture top surface
@@ -53,7 +53,7 @@ export const PARTS: Part[] = [
   { name: "wheel", aspect: 1, ops: [{ kind: "path", pts: circle(0.5, 0.5, 0.45), width: 0.03 }, T("18×7.5J", 0.5, 0.36, 0.17, 700, "center"), T("ET45", 0.5, 0.58, 0.15, 700, "center"), T("CDC-26", 0.5, 0.77, 0.1, 600, "center")] },
   { name: "piston", aspect: 1, ops: [{ kind: "path", pts: [[0.5, 0.14], [0.5, 0.36]], width: 0.04 }, { kind: "path", pts: [[0.42, 0.24], [0.5, 0.13], [0.58, 0.24]], width: 0.04 }, T("FRONT", 0.5, 0.44, 0.09, 700, "center"), T("PST-2604", 0.5, 0.58, 0.12, 700, "center"), ...dataMatrix(0.41, 0.67, 0.18, 1, 10, 7)] },
   { name: "chassis", aspect: 5.3, ops: [T("VIN  CDC4X2026M0417", 0.04, 0.38, 0.36), T("FRAME 26-CH-1180 · LH", 0.04, 0.78, 0.2, 600), ...dataMatrix(0.86, 0.12, 0.76, 5.3, 14, 8)] },
-  { name: "reactor", aspect: 4, ops: [T("CORE-01", 0.04, 0.36, 0.42), T("MOTHERCAD · 3 GJ/s", 0.04, 0.78, 0.22, 600), ...dataMatrix(0.82, 0.1, 0.8, 4, 14, 9)] },
+  { name: "stator", aspect: 4, ops: [T("STATOR ST-2604", 0.04, 0.36, 0.34), T("22 kW · 400 V · IE3", 0.04, 0.78, 0.2, 600), ...dataMatrix(0.82, 0.1, 0.8, 4, 14, 9)] },
 ];
 function circle(cx: number, cy: number, r: number, n = 120): V2[] {
   return Array.from({ length: n + 1 }, (_, k) => [cx + Math.cos((k / n) * Math.PI * 2) * r, cy + Math.sin((k / n) * Math.PI * 2) * r]);
@@ -187,15 +187,14 @@ export function IndustrialScene({ s, i }: { s: StoryState; i: number }) {
       piston: new THREE.MeshStandardMaterial({ color: "#c7cad0", metalness: 0.95, roughness: 0.38 }),
       chassis: new THREE.MeshPhysicalMaterial({ color: "#141518", metalness: 0.5, roughness: 0.5, clearcoat: 0.4 }),
       coilWire: new THREE.MeshStandardMaterial({ color: "#c9cdd4", metalness: 1, roughness: 0.28 }),
-      glow: new THREE.MeshStandardMaterial({ color: "#dff6ff", emissive: "#7fd7ff", emissiveIntensity: 3, toneMapped: false }),
-      glowRing: new THREE.MeshStandardMaterial({ color: "#bfefff", emissive: "#5fc9ff", emissiveIntensity: 2.2, toneMapped: false }),
+      copper: new THREE.MeshStandardMaterial({ color: "#b8733d", metalness: 1, roughness: 0.32 }),
     };
     const decals = engravers.map(
-      (e, k) =>
+      (e) =>
         new THREE.MeshStandardMaterial({
           map: e.texture, transparent: true, alphaTest: 0.2, metalness: 0.2, roughness: 0.85,
           polygonOffset: true, polygonOffsetFactor: -2,
-          emissive: "#ffffff", emissiveMap: e.texture, emissiveIntensity: PARTS[k].light ? 0.3 : 0.22,
+          emissive: "#ffffff", emissiveMap: e.heat, emissiveIntensity: 2.6,
         }),
     );
     const geos = {
@@ -226,7 +225,7 @@ export function IndustrialScene({ s, i }: { s: StoryState; i: number }) {
 
   useEffect(
     () => () => {
-      engravers.forEach((e) => e.texture.dispose());
+      engravers.forEach((e) => e.dispose());
       if (!res) return;
       Object.values(res.mats).forEach((m) => m.dispose());
       res.decals.forEach((m) => m.dispose());
@@ -242,9 +241,10 @@ export function IndustrialScene({ s, i }: { s: StoryState; i: number }) {
   const S = useRef({ lastK: -1, angle: 0 });
   const sm = useRef(0.2);
   const fire = useMemo(() => new FireMeter(), []);
+  const paces = useMemo(() => PARTS.map(() => new MarkPace()), []);
   const on = useRef(0);
   const sceneRoot = useRef<THREE.Group>(null);
-  const a = useMemo(() => new THREE.Vector3(0, 1.98, 1.25), []);
+  const a = useMemo(() => new THREE.Vector3(0, 2.38 + LENS_Y * 0.75, 1.25), []); // lens exit
   const b = useMemo(() => new THREE.Vector3(), []);
 
   useFrame((st, dtRaw) => {
@@ -264,10 +264,10 @@ export function IndustrialScene({ s, i }: { s: StoryState; i: number }) {
     let head: [number, number] | null = null;
     PARTS.forEach((_, j) => {
       if (Math.abs(j + 0.5 - f) > 1.3) return;
-      const h = engravers[j].draw(itemProgress(f, j));
+      const h = engravers[j].draw(paces[j].update(markTarget(f, j), dt));
       if (j === k) head = h ?? null;
     });
-    const prog = itemProgress(f, k);
+    const prog = paces[k].value;
     on.current = fire.update(prog, dt);
     s.laser[i] = inView ? on.current : 0;
     const hd = head as [number, number] | null;
@@ -293,7 +293,6 @@ export function IndustrialScene({ s, i }: { s: StoryState; i: number }) {
       if (tr) tr.rotation.y = j === k ? S.current.angle : off * 0.6;
     });
 
-    if (res) (res.mats.glow as THREE.MeshStandardMaterial).emissiveIntensity = 2.6 + Math.sin(now * 3) * 0.6;
     const dm = decalMesh.current[k];
     if (dm && sceneRoot.current) b.copy(sceneRoot.current.worldToLocal(dm.localToWorld(new THREE.Vector3(u - 0.5, 0.5 - v, 0.002))));
   });
@@ -482,27 +481,26 @@ export function IndustrialScene({ s, i }: { s: StoryState; i: number }) {
         </group>
       </group>
 
-      {/* 10. Reactor Core (original concept piece) */}
+      {/* 10. Electric motor stator: laminated core, copper windings, nameplate */}
       <group ref={setR(roots, 9)}>
         <group position={[0, TOP + 1.05, 0]}>
           <mesh material={mats.fixture} position={[0, -0.98, 0]}><boxGeometry args={[0.9, 0.1, 0.6]} /></mesh>
           <mesh material={mats.joint} position={[0, -0.62, -0.1]}><boxGeometry args={[0.14, 0.6, 0.14]} /></mesh>
           <group ref={setR(turn, 9)}>
-            <mesh material={mats.hot} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.72, 0.72, 0.22, 96]} /></mesh>
+            <mesh material={mats.cast} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.72, 0.72, 0.22, 96]} /></mesh>
             <mesh material={mats.steel} position={[0, 0, 0.115]}><torusGeometry args={[0.66, 0.045, 16, 96]} /></mesh>
             {Array.from({ length: 10 }, (_, n) => {
               const ang = (n / 10) * Math.PI * 2;
               return (
                 <group key={n} position={[Math.cos(ang) * 0.46, Math.sin(ang) * 0.46, 0.17]} rotation={[0, 0, ang]}>
                   <mesh geometry={geos.coilBlock} material={mats.joint} />
-                  {[-0.05, 0, 0.05].map((o) => <mesh key={o} geometry={geos.winding} material={mats.coilWire} position={[o, 0, 0]} rotation={[0, Math.PI / 2, 0]} />)}
+                  {[-0.05, 0, 0.05].map((o) => <mesh key={o} geometry={geos.winding} material={mats.copper} position={[o, 0, 0]} rotation={[0, Math.PI / 2, 0]} />)}
                 </group>
               );
             })}
-            <mesh material={mats.glowRing} position={[0, 0, 0.2]}><torusGeometry args={[0.27, 0.03, 16, 64]} /></mesh>
-            <mesh material={mats.steel} position={[0, 0, 0.16]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.22, 0.22, 0.12, 64]} /></mesh>
-            <mesh material={mats.glow} position={[0, 0, 0.225]}><circleGeometry args={[0.17, 64]} /></mesh>
-            <pointLight position={[0, 0, 0.6]} intensity={4} color="#7fd7ff" distance={3} />
+            {/* rotor bore */}
+            <mesh material={mats.dark} position={[0, 0, 0.12]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.24, 0.24, 0.02, 64]} /></mesh>
+            <mesh material={mats.steel} position={[0, 0, 0.16]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.06, 0.06, 0.2, 32]} /></mesh>
             {/* steel ID plaque under the core */}
             <mesh material={mats.steel} position={[0, -0.86, 0.13]}><boxGeometry args={[0.92, 0.24, 0.02]} /></mesh>
             {decal(9, 0.88, 0.22, [0, -0.86, 0.1415])}

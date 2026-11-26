@@ -15,7 +15,7 @@ export default function Machine({
   get,
   edge = PAL.holo,
   fill = "#6f4bff", // hero machine keeps its own hologram colours
-  beam = "#ff2bd6",
+  beam = "#62d4f5", // sky blue: reads clearly against the purple hero
   sparks = PAL.orange,
 }: {
   get: () => MachineState;
@@ -26,7 +26,7 @@ export default function Machine({
 }) {
   const engraver = useMemo(() => {
     if (typeof document === "undefined") return null;
-    const e = new Engraver(1024, { bg: "#16171c", mark: "#d9dde6" });
+    const e = new Engraver(1024, { bg: "#16171c", mark: "#d9dde6", paintGlow: true });
     e.setOps([
       { kind: "path", pts: circlePath(0.5, 0.5, 0.44, 160), width: 0.006 },
       { kind: "path", pts: circlePath(0.5, 0.5, 0.405, 160), width: 0.003 },
@@ -37,7 +37,7 @@ export default function Machine({
     ]);
     return e;
   }, []);
-  useEffect(() => () => engraver?.texture.dispose(), [engraver]);
+  useEffect(() => () => engraver?.dispose(), [engraver]);
 
   const parts = useRef<Record<string, THREE.Object3D | null>>({});
   const set = (k: string) => (o: THREE.Object3D | null) => {
@@ -47,6 +47,7 @@ export default function Machine({
   const disc = useRef<THREE.Group>(null);
   const beamA = useMemo(() => new THREE.Vector3(), []);
   const beamB = useMemo(() => new THREE.Vector3(), []);
+  const lensGlow = useRef<THREE.MeshBasicMaterial>(null);
   const live = useRef<MachineState>({ explode: 0, mark: 0, on: 0 });
 
   // exploded-view offsets for each part [x, y, z]
@@ -79,9 +80,13 @@ export default function Machine({
       const head = engraver.draw(s.mark);
       const [u, v] = head ?? engraver.head;
       const plateOff = OFF.plate;
-      beamB.set((u - 0.5) * PLATE.s, PLATE.y + 0.004 + plateOff[1] * e, PLATE.z + (v - 0.5) * PLATE.s + plateOff[2] * e);
+      // the engraving plane is 98% of the plate: map the mark point onto it exactly
+      const w = PLATE.s * 0.98;
+      beamB.set((u - 0.5) * w, PLATE.y + 0.004 + plateOff[1] * e, PLATE.z + (v - 0.5) * w + plateOff[2] * e);
     }
     beamA.set(LENS_TIP.x, LENS_TIP.y + OFF.lens[1] * e, LENS_TIP.z + OFF.lens[2] * e);
+    // the lens exit glows only while the laser fires
+    if (lensGlow.current) lensGlow.current.opacity = 0.1 + 0.65 * s.on * (0.85 + Math.random() * 0.15);
     const t = state.clock.elapsedTime;
     if (scan.current) {
       scan.current.position.y = 1.3 + Math.sin(t * 0.9) * 1.45;
@@ -96,14 +101,14 @@ export default function Machine({
     <group>
       {/* Hologram projector disc on the floor */}
       <group ref={disc} position={[0, -1.08, 0]}>
-        {[1.9, 1.6, 1.25].map((r, i) => (
+        {[1.5, 1.28, 1.02].map((r, i) => (
           <mesh key={r} rotation={[-Math.PI / 2, 0, 0]}>
             <ringGeometry args={[r - 0.008 - i * 0.004, r, 128]} />
             <meshBasicMaterial color={edge} transparent opacity={0.45 - i * 0.1} toneMapped={false} />
           </mesh>
         ))}
         {Array.from({ length: 48 }, (_, i) => (
-          <mesh key={i} rotation={[-Math.PI / 2, 0, (i / 48) * Math.PI * 2]} position={[Math.cos((i / 48) * Math.PI * 2) * 1.75, 0, -Math.sin((i / 48) * Math.PI * 2) * 1.75]}>
+          <mesh key={i} rotation={[-Math.PI / 2, 0, (i / 48) * Math.PI * 2]} position={[Math.cos((i / 48) * Math.PI * 2) * 1.4, 0, -Math.sin((i / 48) * Math.PI * 2) * 1.4]}>
             <planeGeometry args={[i % 4 === 0 ? 0.12 : 0.05, 0.008]} />
             <meshBasicMaterial color={edge} transparent opacity={0.6} toneMapped={false} />
           </mesh>
@@ -172,12 +177,16 @@ export default function Machine({
         <Holo {...H} position={[0, 0.215, 0]} fillOpacity={0.05}><boxGeometry args={[0.4, 0.01, 0.4]} /></Holo>
       </group>
 
-      {/* F-theta lens */}
+      {/* F-theta lens: dark coated glass at the exit, glowing only while the laser fires */}
       <group ref={set("lens")} position={[0, 1.42, PLATE.z]}>
         <Holo {...H} fillOpacity={0.18}><cylinderGeometry args={[0.15, 0.13, 0.24, 32]} /></Holo>
-        <mesh position={[0, -0.122, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <mesh position={[0, -0.121, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <circleGeometry args={[0.11, 32]} />
-          <meshBasicMaterial color={beam} transparent opacity={0.5} toneMapped={false} />
+          <meshBasicMaterial color="#0b1530" transparent opacity={0.85} toneMapped={false} />
+        </mesh>
+        <mesh position={[0, -0.123, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[0.11, 32]} />
+          <meshBasicMaterial ref={lensGlow} color={beam} transparent opacity={0.1} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
         </mesh>
       </group>
 
@@ -201,25 +210,31 @@ export default function Machine({
         ))}
       </group>
 
-      <Beam get={() => ({ a: beamA, b: beamB, on: live.current.on })} color={beam} />
-      <Sparks get={() => ({ p: beamB, on: live.current.on })} color={sparks} />
+      {/* the laser shot: lens exit → mark point, thicker and with a bigger spot because the hero is seen from afar */}
+      <Beam get={() => ({ a: beamA, b: beamB, on: live.current.on })} color={beam} width={1.7} />
+      <Sparks get={() => ({ p: beamB, on: live.current.on })} color={sparks} size={3} count={180} />
     </group>
   );
 }
 
+// Armoured fiber from the laser source, up behind the column and over the arm into the back of the scan head.
+// Drawn as a soft solid tube: a striped wireframe tube read as a stray laser beam crossing the machine.
 function FiberCable({ edge }: { edge: string }) {
   const geo = useMemo(() => {
     const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-1.3, 0.1, -0.35),
-      new THREE.Vector3(-1.1, 1.4, -0.9),
-      new THREE.Vector3(-0.4, 2.45, -0.8),
-      new THREE.Vector3(0, 2.2, -0.2),
+      new THREE.Vector3(-1.45, 0.3, -0.6),
+      new THREE.Vector3(-1.05, 0.8, -0.95),
+      new THREE.Vector3(-0.35, 1.55, -1.0),
+      new THREE.Vector3(-0.05, 2.28, -0.72),
+      new THREE.Vector3(0, 2.18, -0.15),
+      new THREE.Vector3(0, 1.97, 0.14),
     ]);
-    return new THREE.TubeGeometry(curve, 64, 0.025, 8, false);
+    return new THREE.TubeGeometry(curve, 96, 0.022, 10, false);
   }, []);
+  useEffect(() => () => geo.dispose(), [geo]);
   return (
     <mesh geometry={geo}>
-      <meshBasicMaterial color={edge} wireframe transparent opacity={0.35} toneMapped={false} />
+      <meshBasicMaterial color={edge} transparent opacity={0.3} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
     </mesh>
   );
 }

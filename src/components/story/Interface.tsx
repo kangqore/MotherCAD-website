@@ -7,8 +7,8 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import { Beam, Engraver, PAL, Sparks } from "../three/kit";
-import LaserMachine from "../three/LaserMachine";
-import { damp, FireMeter, local, smooth, type StoryState } from "./store";
+import LaserMachine, { LENS_Y } from "../three/LaserMachine";
+import { damp, FireMeter, local, MarkPace, smooth, type StoryState } from "./store";
 import { sound } from "@/lib/sound";
 
 type Ctx = CanvasRenderingContext2D;
@@ -348,7 +348,8 @@ const DEF_PROPS: [string, string][] = [["X", "0.00"], ["Y", "0.00"], ["W", "80.0
 const DEF_ROWS: Row[] = [{ icon: "T", name: "Text  MOTHERCAD" }, { icon: "✦", name: "Curve  Star" }, { icon: "T", name: "Text  Serial" }, { icon: "—", name: "Line" }];
 
 /** draws step k at phase p; returns 3D machine state */
-function drawUI(c: Ctx, k: number, p: number, photos: HTMLCanvasElement[]) {
+/** markOverride: the job's real progress in step 6, so the screen shows exactly what the laser has marked */
+function drawUI(c: Ctx, k: number, p: number, photos: HTMLCanvasElement[], markOverride?: number) {
   const fr: Frame = { rows: DEF_ROWS, pen: 0, params: DEF_PARAMS, props: DEF_PROPS, pressed: null, tool: -1, progress: 0, status: "Ready · X 0.00  Y 0.00 mm", ws: C.ws, grid: true };
   let light = 0, mark = 0;
   let cur: V2 = [F.cx, F.cy], down = false;
@@ -521,8 +522,8 @@ function drawUI(c: Ctx, k: number, p: number, photos: HTMLCanvasElement[]) {
       fr.panelHl = p < 0.4 ? "right" : null;
       fr.params = [["Passes", setP > 0.25 ? "2" : "1"], ["Speed mm/s", `${Math.round(1200 * smooth(seg(setP, 0.3, 0.55)))}`], ["Power %", `${Math.round(80 * smooth(seg(setP, 0.5, 0.75)))}`], ["Freq kHz", `${Math.round(30 * smooth(seg(setP, 0.7, 0.95)))}`], ["Pulse ns", "200"]];
       light = p > 0.4 && p < 0.58 ? 1 : 0;
-      mark = seg(p, 0.58, 0.86);
-      fr.pressed = light ? "light" : p >= 0.58 && p < 0.86 ? "mark" : null;
+      mark = markOverride ?? seg(p, 0.58, 0.86);
+      fr.pressed = light ? "light" : mark > 0 && mark < 1 ? "mark" : null;
       fr.progress = mark;
       fr.status = light ? "Frame · red light traces the outline" : mark > 0 && mark < 1 ? `Marking · pass ${mark < 0.5 ? 1 : 2} of 2 · ${(mark * 6.4).toFixed(1)} s` : mark >= 1 ? "Mark complete · 6.4 s" : "Layer 00 · ready";
       fr.rows = DEF_ROWS.map((r) => ({ ...r, sel: true }));
@@ -534,8 +535,8 @@ function drawUI(c: Ctx, k: number, p: number, photos: HTMLCanvasElement[]) {
       });
       if (p < 0.4) toast(c, setP < 0.25 ? "Layer 00 · 2 passes" : "Speed · Power · Frequency");
       else if (light) toast(c, "F11 · Frame — red light shows where it will mark");
-      else if (p < 0.86) toast(c, "F12 · Mark — laser on");
-      if (p >= 0.86) {
+      else if (p < 0.86 || mark < 1) toast(c, "F12 · Mark — laser on");
+      if (p >= 0.86 && mark >= 1) {
         const ti = Math.min(4, Math.floor(seg(p, 0.86, 1) * 5));
         after.push(() => {
           dialog(c, 520, 230, 1040, 640, "Laser device…");
@@ -578,14 +579,14 @@ export function InterfaceScene({ s, i }: { s: StoryState; i: number }) {
     ]);
     return e;
   }, []);
-  useEffect(() => () => { ui?.t.dispose(); eng?.texture.dispose(); }, [ui, eng]);
+  useEffect(() => () => { ui?.t.dispose(); eng?.dispose(); }, [ui, eng]);
   const M = useMemo(() => ({
     screen: ui ? new THREE.MeshBasicMaterial({ map: ui.t, toneMapped: false }) : null,
     bezel: new THREE.MeshPhysicalMaterial({ color: "#0f1013", metalness: 0.5, roughness: 0.35, clearcoat: 0.6 }),
     stand: new THREE.MeshStandardMaterial({ color: "#a9adb4", metalness: 1, roughness: 0.3 }),
     desk: new THREE.MeshPhysicalMaterial({ color: "#16171b", metalness: 0.4, roughness: 0.5, clearcoat: 0.3 }),
     steel: new THREE.MeshStandardMaterial({ color: "#c3c7cd", metalness: 1, roughness: 0.3 }),
-    decal: eng ? new THREE.MeshStandardMaterial({ map: eng.texture, transparent: true, alphaTest: 0.2, roughness: 0.8, emissive: "#ffffff", emissiveMap: eng.texture, emissiveIntensity: 0.25, polygonOffset: true, polygonOffsetFactor: -2 }) : null,
+    decal: eng ? new THREE.MeshStandardMaterial({ map: eng.texture, transparent: true, alphaTest: 0.2, roughness: 0.8, emissive: "#ffffff", emissiveMap: eng.heat, emissiveIntensity: 2.6, polygonOffset: true, polygonOffsetFactor: -2 }) : null,
   }), [ui, eng]);
   useEffect(() => () => Object.values(M).forEach((m) => m?.dispose()), [M]);
 
@@ -593,6 +594,7 @@ export function InterfaceScene({ s, i }: { s: StoryState; i: number }) {
   const decal = useRef<THREE.Mesh>(null);
   const sm = useRef(0.2);
   const last = useRef({ f: -1, k: -1, light: 0, mark: 0 });
+  const markPace = useMemo(() => new MarkPace(), []);
   const fire = useMemo(() => new FireMeter(), []);
   const on = useRef(0), red = useRef(0);
   const lens = useRef<THREE.Object3D>(null);
@@ -610,13 +612,15 @@ export function InterfaceScene({ s, i }: { s: StoryState; i: number }) {
     const p = Math.max(0, Math.min(1, f - k));
     const L = last.current;
     if (inView && k !== L.k) { if (L.k >= 0) sound?.whoosh(); L.k = k; }
-    if (Math.abs(f - L.f) > 0.0005 || L.f < 0) {
+    // step 6: the job's progress follows scroll
+    const job = markPace.update(k === 6 ? (p - 0.58) / 0.28 : 0, dt);
+    if (Math.abs(f - L.f) > 0.0005 || L.f < 0 || (k === 6 && Math.abs(job - L.mark) > 0.0004)) {
       L.f = f;
-      const r = drawUI(ui.ctx, k, p, ui.photos);
+      const r = drawUI(ui.ctx, k, p, ui.photos, k === 6 ? job : undefined);
       L.light = r.light; L.mark = r.mark;
       ui.t.needsUpdate = true;
     }
-    const head = eng.draw(k === 6 ? smooth(L.mark) : 0);
+    const head = eng.draw(k === 6 ? L.mark : 0);
     if (lens.current) a.copy(sceneRoot.current.worldToLocal(lens.current.getWorldPosition(new THREE.Vector3())));
     let target: [number, number] | null = head ?? null;
     if (L.light) { const q = (st.clock.elapsedTime * 0.8) % 1 * 4, sd = Math.floor(q), u = q - sd; const pts: [number, number][] = [[0.08, 0.12], [0.92, 0.12], [0.92, 0.88], [0.08, 0.88], [0.08, 0.12]]; target = [pts[sd][0] + (pts[sd + 1][0] - pts[sd][0]) * u, pts[sd][1] + (pts[sd + 1][1] - pts[sd][1]) * u]; }
@@ -644,7 +648,7 @@ export function InterfaceScene({ s, i }: { s: StoryState; i: number }) {
         <mesh material={M.steel} position={[0, -0.03, 0]}><boxGeometry args={[0.9, 0.04, 0.6]} /></mesh>
         <mesh ref={decal} material={M.decal} position={[0, -0.0085, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[0.88, 0.586, 1]}><planeGeometry args={[1, 1]} /></mesh>
         <LaserMachine position={[0, 1.1, 0]} scale={0.8} reach={1.2} drop={1.5} armAngle={0.9} />
-        <object3D ref={lens} position={[0, 1.1 - 0.42 * 0.8, 0]} />
+        <object3D ref={lens} position={[0, 1.1 + LENS_Y * 0.8, 0]} /> {/* lens exit */}
       </group>
       </group>
       <pointLight position={[1.2, 2.4, 2.4]} intensity={6} color="#ffffff" distance={9} />

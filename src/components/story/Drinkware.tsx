@@ -6,9 +6,9 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { Beam, Engraver, PAL, Sparks, type Op } from "../three/kit";
-import LaserMachine from "../three/LaserMachine";
+import LaserMachine, { LENS_Y } from "../three/LaserMachine";
 import { sound } from "@/lib/sound";
-import { damp, FireMeter, itemPresence, itemProgress, local, smooth, type StoryState } from "./store";
+import { damp, FireMeter, itemPresence, local, MarkPace, markTarget, type StoryState } from "./store";
 
 type V2 = [number, number];
 type Spec = {
@@ -134,7 +134,6 @@ function radiusAt(outer: V2[], y: number) {
   }
   return outer[outer.length - 1][0];
 }
-const heightOf = (p: Spec) => p.outer[p.outer.length - 1][1] + (p.cap ? 0.3 : 0);
 
 function buildGeos(p: Spec) {
   const top = p.outer[p.outer.length - 1];
@@ -217,15 +216,48 @@ function Product({ spec, mats, geos, k }: { spec: Spec; mats: Mats; geos: Record
   );
 }
 
-const TARGET_H = 2.2;
+// Real sizes: each product at its true length, on one scale with the scan head (MM millimetres per unit).
+// They lie on a chuck rotary with the axis horizontal, the engraving band centred under the lens, and are
+// marked on top as they turn — the way tumblers, glasses and bottles are really marked.
+const MM = 180;
+const LENGTH_MM = [190, 280, 220, 90, 95, 260];
 const FLOOR = -0.62;
+const AXIS_Y = 0.12; // rotary axis height: clears the handles as they turn
+const HEAD = { x: 0, y: 2.0, scale: 1.33 }; // scan head (head width ≈ 120 mm)
+const WORK_MM = 190; // lens-to-surface distance of a 160 mm F-theta lens
+// product axis → world −x, product front (+z, where the column being marked faces) → world up
+const ORIENT: [number, number, number] = [-Math.PI / 2, 0, Math.PI / 2];
+
+const heightOf = (p: Spec) => p.outer[p.outer.length - 1][1] + (p.cap ? 0.3 : 0);
+const scaleOf = (k: number) => LENGTH_MM[k] / MM / heightOf(PRODUCTS[k]);
+const bandMid = (p: Spec) => (p.band[0] + p.band[1]) / 2;
+
+/** chuck jaws, body and motor pedestal holding product k at its base (base end at local y = 0) */
+function Rotary({ spec, sc, mats }: { spec: Spec; sc: number; mats: Mats }) {
+  const rb = spec.outer[1][0]; // base radius (lathe units)
+  const u = 1 / sc; // one world unit in lathe units
+  return (
+    <>
+      {/* chuck body and three jaws gripping the base: they turn with the product */}
+      <mesh material={mats.brushed} position={[0, -0.07 * u, 0]}><cylinderGeometry args={[rb + 0.05 * u, rb + 0.05 * u, 0.1 * u, 48]} /></mesh>
+      {[0, 1, 2].map((j) => {
+        const a = (j / 3) * Math.PI * 2;
+        return (
+          <mesh key={j} material={mats.steel} position={[Math.sin(a) * (rb + 0.012 * u), 0.01 * u, Math.cos(a) * (rb + 0.012 * u)]} rotation={[0, a, 0]}>
+            <boxGeometry args={[0.035 * u, 0.12 * u, 0.03 * u]} />
+          </mesh>
+        );
+      })}
+    </>
+  );
+}
 
 export function DrinkwareScene({ s, i }: { s: StoryState; i: number }) {
   const engs = useMemo(() => {
     if (typeof document === "undefined") return [];
     const ops = designOps();
     return PRODUCTS.map(() => {
-      const e = new Engraver(512, { bg: null, mark: "#dedfe4", glow: "rgba(140,189,255,.95)", aspect: 4 });
+      const e = new Engraver(512, { bg: null, mark: "#dedfe4", aspect: 4 });
       e.setOps(ops);
       return e;
     });
@@ -245,38 +277,40 @@ export function DrinkwareScene({ s, i }: { s: StoryState; i: number }) {
       glass: new THREE.MeshPhysicalMaterial({ color: "#0c1012", roughness: 0.0, metalness: 0.2, ior: 1.5, envMapIntensity: 1.6, specularIntensity: 1, clearcoat: 1, clearcoatRoughness: 0, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.FrontSide }),
       glassEdge: new THREE.MeshPhysicalMaterial({ color: "#dfeef0", roughness: 0.02, envMapIntensity: 3, clearcoat: 1, transparent: true, opacity: 0.55, depthWrite: false }),
       glassBase: new THREE.MeshPhysicalMaterial({ color: "#bcd9d6", roughness: 0.04, envMapIntensity: 2, clearcoat: 1, transparent: true, opacity: 0.16, depthWrite: false }),
-      etch: engs.map((e) => new THREE.MeshStandardMaterial({ map: e.texture, metalness: 0.55, roughness: 0.42, emissive: "#ffffff", emissiveMap: e.texture, emissiveIntensity: 0.22, transparent: true, alphaTest: 0.25, side: D, polygonOffset: true, polygonOffsetFactor: -2 })),
+      etch: engs.map((e) => new THREE.MeshStandardMaterial({ map: e.texture, metalness: 0.55, roughness: 0.42, emissive: "#ffffff", emissiveMap: e.heat, emissiveIntensity: 2.6, transparent: true, alphaTest: 0.25, side: D, polygonOffset: true, polygonOffsetFactor: -2 })),
       // frosted etch: matte white, no glow; crisp on the near side, faint on the far side
       frost: engs.map((e) => new THREE.MeshStandardMaterial({ map: e.texture, color: "#f4f6f7", roughness: 0.95, metalness: 0, transparent: true, opacity: 0.92, alphaTest: 0.15, side: THREE.FrontSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })),
       frostBack: engs.map((e) => new THREE.MeshStandardMaterial({ map: e.texture, color: "#c9d1d4", roughness: 0.95, metalness: 0, transparent: true, opacity: 0.18, alphaTest: 0.15, side: THREE.BackSide, depthWrite: false })),
     };
   }, [eng, engs]);
-
   const geos = useMemo(() => PRODUCTS.map(buildGeos), []);
   useEffect(
     () => () => {
-      engs.forEach((e) => e.texture.dispose());
+      engs.forEach((e) => e.dispose());
       if (mats) Object.values(mats).flat().forEach((m) => m.dispose());
       geos.forEach((g) => Object.values(g).forEach((x) => x.dispose()));
     },
     [engs, mats, geos],
   );
 
+  const root = useRef<THREE.Group>(null);
   const items = useRef<(THREE.Group | null)[]>([]);
   const spinners = useRef<(THREE.Group | null)[]>([]);
+  const carriage = useRef<THREE.Group>(null);
+  const lift = useRef(0);
   const angle = useRef(0);
   const sm = useRef(0.2);
   const lastK = useRef(-1);
   const fire = useMemo(() => new FireMeter(), []);
+  const paces = useMemo(() => PRODUCTS.map(() => new MarkPace()), []);
   const on = useRef(0);
-  const ring = useRef<THREE.Mesh>(null);
   const a = useMemo(() => new THREE.Vector3(), []);
   const b = useMemo(() => new THREE.Vector3(), []);
+  const tmp = useMemo(() => new THREE.Vector3(), []);
   const R = 3.1; // turntable radius
-  const timed = useRef(PRODUCTS.map(() => 0)); // time-driven progress so the mark always finishes
 
   useFrame((_, dtRaw) => {
-    if (!eng) return;
+    if (!eng || !root.current) return;
     const dt = Math.min(dtRaw, 0.05);
     const t = local(s, i);
     const inView = t > 0 && t < 1;
@@ -288,30 +322,24 @@ export function DrinkwareScene({ s, i }: { s: StoryState; i: number }) {
       lastK.current = kc;
     }
 
-    // engraving for every product near the centre, scrubbed by scroll
+    // engraving for every product near the centre, synced to scroll
     let head: [number, number] | null = null;
-    const progOf: number[] = [];
     PRODUCTS.forEach((_, k) => {
-      const off = Math.abs(k + 0.5 - f);
-      // once a product rests at the front, the laser finishes it even if scrolling stops
-      if (off < 0.3) timed.current[k] = Math.min(1, timed.current[k] + dt / 3.2);
-      else if (off > 0.95) timed.current[k] = 0;
-      progOf[k] = Math.max(itemProgress(f, k), smooth(timed.current[k]));
-      if (off > 1.3) return;
-      const h = engs[k].draw(progOf[k]);
+      if (Math.abs(k + 0.5 - f) > 1.3) return;
+      const h = engs[k].draw(paces[k].update(markTarget(f, k), dt));
       if (k === kc) head = h ?? null;
     });
-    const prog = progOf[kc];
+    const prog = paces[kc].value;
     on.current = fire.update(prog, dt);
     s.laser[i] = inView ? on.current : 0;
 
-    // spin: follow the engraving point while marking, idle turn otherwise
+    // the rotary turns the column being marked to the top, under the lens; idles slowly otherwise
     const hd = head as [number, number] | null;
     if (hd && prog > 0.001 && prog < 0.999) {
       let target = -hd[0] * Math.PI * 2;
       while (target - angle.current > Math.PI) target -= Math.PI * 2;
       while (target - angle.current < -Math.PI) target += Math.PI * 2;
-      angle.current = damp(angle.current, target, 10, dt);
+      angle.current = damp(angle.current, target, 28, dt);
     } else angle.current += dt * 0.3;
 
     // turntable: next product glides in from the left, previous one recedes to the right
@@ -323,74 +351,88 @@ export function DrinkwareScene({ s, i }: { s: StoryState; i: number }) {
       if (!g.visible) return;
       const th = off * 0.85;
       g.position.set(-Math.sin(th) * R, 0, (Math.cos(th) - 1) * R);
-      g.scale.setScalar(Math.max(0.0001, pres * (0.86 + 0.14 * (1 - Math.min(1, Math.abs(off))))));
+      g.scale.setScalar(Math.max(0.0001, pres));
       const sp = spinners.current[k];
       if (sp) sp.rotation.y = k === kc ? angle.current : angle.current + off * 2.2;
     });
 
-    // laser: from the lens to the front of the band at the engraving height
+    // focus: the head rides the Z column so the lens stays one working distance above this product
     const spec = PRODUCTS[kc];
-    const sc = TARGET_H / heightOf(spec);
-    const v = hd ? hd[1] : 0.5;
-    const y = spec.band[1] - v * (spec.band[1] - spec.band[0]);
-    const gk = items.current[kc];
-    const ox = gk?.position.x ?? 0, oz = gk?.position.z ?? 0, os = gk?.scale.x ?? 1;
-    b.set(ox, FLOOR + y * sc * os, oz + (radiusAt(spec.outer, y) + 0.006) * sc * os);
-    a.set(0, 2.05, 1.05);
+    const sc = scaleOf(kc);
+    const top = AXIS_Y + (radiusAt(spec.outer, bandMid(spec)) + 0.004) * sc;
+    const lensY = top + WORK_MM / MM;
+    lift.current = damp(lift.current, (lensY - HEAD.y) / HEAD.scale - LENS_Y, 6, dt);
+    if (carriage.current) carriage.current.position.y = lift.current;
+    a.set(HEAD.x, HEAD.y + (LENS_Y + lift.current) * HEAD.scale, 0);
 
-    // violet scan ring sweeps up each product as it arrives (scroll-driven)
-    const phase = f - kc;
-    const rt = (phase - 0.06) / 0.2;
-    if (ring.current) {
-      const m = ring.current.material as THREE.MeshBasicMaterial;
-      if (rt > 0 && rt < 1) {
-        const yy = rt * heightOf(spec);
-        const rr = (radiusAt(spec.outer, Math.min(yy, spec.outer[spec.outer.length - 1][1])) + 0.05) * sc * os;
-        ring.current.visible = true;
-        ring.current.position.set(ox, FLOOR + yy * sc * os, oz);
-        ring.current.scale.set(rr, rr, 1);
-        m.opacity = Math.sin(rt * Math.PI);
-      } else ring.current.visible = false;
+    // the spot: exactly where the engraving is being drawn, from the product's actual rotation
+    const sp = spinners.current[kc];
+    if (hd && sp) {
+      const yy = spec.band[1] - hd[1] * (spec.band[1] - spec.band[0]);
+      const rr = radiusAt(spec.outer, yy) + 0.006;
+      const phi = hd[0] * Math.PI * 2;
+      sp.updateWorldMatrix(true, false);
+      b.copy(root.current.worldToLocal(sp.localToWorld(tmp.set(Math.sin(phi) * rr, yy, Math.cos(phi) * rr))));
     }
   });
 
   if (!mats) return null;
-  return (
-    <group>
-      {PRODUCTS.map((p, k) => {
-        const sc = TARGET_H / heightOf(p);
-        return (
-          <group key={k} ref={(g) => { items.current[k] = g; }}>
-            {/* product */}
-            <group position={[0, FLOOR, 0]} scale={sc}>
+  const mount = (k: number, p: Spec, real: boolean) => {
+    const sc = scaleOf(k);
+    const xb = bandMid(p) * sc; // base end sits right of the lens so the band centre is under it
+    return (
+      <>
+        <group position={[xb, AXIS_Y, 0]} rotation={ORIENT}>
+          <group scale={sc}>
+            {real ? (
               <group ref={(g) => { spinners.current[k] = g; }}>
                 <Product spec={p} mats={mats} geos={geos[k]} k={k} />
+                <Rotary spec={p} sc={sc} mats={mats} />
               </group>
-            </group>
-            {/* mirrored reflection under the glossy floor */}
-            <group position={[0, FLOOR, 0]} scale={[sc, -sc, sc]}>
+            ) : (
               <MirrorSpin follow={spinners} k={k}>
                 <Product spec={p} mats={mats} geos={geos[k]} k={k} />
+                <Rotary spec={p} sc={sc} mats={mats} />
               </MirrorSpin>
-            </group>
+            )}
           </group>
-        );
-      })}
-      <mesh ref={ring} rotation={[Math.PI / 2, 0, 0]} visible={false}>
-        <torusGeometry args={[1, 0.012, 8, 128]} />
-        <meshBasicMaterial color={PAL.violetLight} transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
-      </mesh>
+        </group>
+        {/* rotary pedestal with the drive motor, beside the chuck */}
+        <mesh material={mats.powder} position={[xb + 0.24, (AXIS_Y + FLOOR) / 2, 0]}><boxGeometry args={[0.26, AXIS_Y - FLOOR + 0.18, 0.34]} /></mesh>
+        <mesh material={mats.brushed} position={[xb + 0.24, AXIS_Y, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.11, 0.11, 0.3, 32]} /></mesh>
+        <mesh material={mats.powder} position={[xb + 0.24, FLOOR + 0.02, 0]}><boxGeometry args={[0.5, 0.04, 0.5]} /></mesh>
+      </>
+    );
+  };
+  return (
+    // a little larger in frame; the floor stays below the camera line
+    <group ref={root} position={[0, -0.28, 0]} scale={1.2}>
+      {PRODUCTS.map((p, k) => (
+        <group key={k} ref={(g) => { items.current[k] = g; }}>
+          {mount(k, p, true)}
+          {/* mirrored reflection under the glossy floor */}
+          <group position={[0, 2 * FLOOR, 0]} scale={[1, -1, 1]}>{mount(k, p, false)}</group>
+        </group>
+      ))}
       {/* glossy black floor that dims the reflection */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, FLOOR + 0.001, 0]} renderOrder={3}>
         <circleGeometry args={[6, 64]} />
         <meshBasicMaterial color="#040305" transparent opacity={0.8} depthWrite={false} />
       </mesh>
-      <LaserMachine position={[0, 2.36, 1.05]} scale={0.75} reach={3} drop={4.4} armAngle={i % 2 ? 0.8 : -0.8} />
+      <LaserMachine
+        carriageRef={carriage}
+        position={[HEAD.x, HEAD.y, 0]}
+        scale={HEAD.scale}
+        reach={1.4}
+        drop={0.43 + (HEAD.y - FLOOR) / HEAD.scale}
+        armAngle={i % 2 ? 0.28 : -0.28} // column behind the head, as on a real machine
+      />
       <pointLight position={[2.2, 2.4, 2.6]} intensity={6} color="#ffffff" distance={9} />
+      <pointLight position={[0.4, 1.4, 3.2]} intensity={8} color="#ffffff" distance={9} /> {/* front fill so black products read */}
       <pointLight position={[-2.4, 1.2, -1.5]} intensity={10} color={PAL.violet} distance={8} />
       <pointLight position={[2.4, 0.4, -2]} intensity={6} color={PAL.magenta} distance={7} />
       <Beam get={() => ({ a, b, on: on.current })} color={PAL.magenta} />
-      <Sparks get={() => ({ p: b, on: on.current })} color={PAL.orange} normal={[0, 0.3, 1]} count={260} />
+      <Sparks get={() => ({ p: b, on: on.current })} color={PAL.orange} normal={[0, 1, 0]} count={200} />
     </group>
   );
 }

@@ -93,15 +93,14 @@
     ]
   },
   "cta": {
-    "title": "Mark your first part with MotherCAD.",
+    "title": "Mark your first part\nwith MotherCAD.",
     "button": "Get started",
     "eyebrow": "Ready when you are",
     "sub": "Try everything in Pro free for 30 days, on Windows or macOS.",
     "platforms": "Windows · macOS · 30-day trial"
   },
   "footer": {
-    "tagline": "Mark anything. Precisely.",
-    "about": "MotherCAD is laser marking and engraving software for fiber, MOPA, CO₂ and UV lasers — built by Kangqore for makers, workshops and factories worldwide.",
+    "tagline": "Easy. Powerful. Effortless.",
     "cols": [
       {
         "title": "Product",
@@ -304,7 +303,7 @@
           "Alloy Wheel",
           "Piston",
           "Chassis Rail",
-          "Reactor Core"
+          "Motor Stator"
         ],
         "pick": "machine"
       },
@@ -706,6 +705,7 @@
         "eyebrow": "Mark → Label → Log",
         "title": "One press.\nMarked, labelled,\nlogged.",
         "body": "A part is laser-marked in about 5 seconds; then someone has to print a matching sticker by hand, causing bottlenecks, missed prints and no audit trail. MotherCAD closes the gap in one transaction: press F12 or a USB footswitch, and MotherCAD marks the part, confirms the controller has finished, prints a matching 100 × 50 mm barcode label and writes a tamper-evident audit record you can export to CSV.",
+        "bodyShort": "Press F12 or a footswitch: MotherCAD marks the part, confirms it finished, prints the matching 100 × 50 mm label and logs a tamper-evident record.",
         "weight": 2.4,
         "steps": [
           "Trigger",

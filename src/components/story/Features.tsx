@@ -6,8 +6,8 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { Beam, Engraver, glowTexture, Label, PAL, Sparks } from "../three/kit";
-import LaserMachine from "../three/LaserMachine";
-import { damp, FireMeter, itemPresence, local, smooth, type StoryState } from "./store";
+import LaserMachine, { LENS_Y } from "../three/LaserMachine";
+import { damp, FireMeter, itemPresence, local, MarkPace, smooth, type StoryState } from "./store";
 import { sound } from "@/lib/sound";
 
 type V2 = [number, number];
@@ -214,7 +214,7 @@ export function FeaturesScene({ s, i }: { s: StoryState; i: number }) {
       return e;
     });
   }, []);
-  useEffect(() => () => { canvas?.tex.dispose(); rotEng?.texture.dispose(); tags.forEach((t) => t.texture.dispose()); }, [canvas, rotEng, tags]);
+  useEffect(() => () => { canvas?.tex.dispose(); rotEng?.dispose(); tags.forEach((t) => t.dispose()); }, [canvas, rotEng, tags]);
 
   const M = useMemo(() => ({
     steel: new THREE.MeshStandardMaterial({ color: "#c3c7cd", metalness: 1, roughness: 0.3 }),
@@ -227,9 +227,9 @@ export function FeaturesScene({ s, i }: { s: StoryState; i: number }) {
     belt: new THREE.MeshStandardMaterial({ color: "#111214", roughness: 0.85 }),
     mirror: new THREE.MeshStandardMaterial({ color: "#ffffff", metalness: 1, roughness: 0.04 }),
     tile: new THREE.MeshPhysicalMaterial({ color: "#171f30", metalness: 0.2, roughness: 0.3, clearcoat: 1 }),
-    plate: canvas ? new THREE.MeshStandardMaterial({ map: canvas.tex, metalness: 0.55, roughness: 0.42, emissive: "#ffffff", emissiveMap: canvas.tex, emissiveIntensity: 0.25 }) : null,
-    rot: rotEng ? new THREE.MeshStandardMaterial({ map: rotEng.texture, metalness: 0.45, roughness: 0.45, emissive: "#ffffff", emissiveMap: rotEng.texture, emissiveIntensity: 0.18 }) : null,
-    tags: tags.map((t) => new THREE.MeshStandardMaterial({ map: t.texture, metalness: 0.5, roughness: 0.45, emissive: "#ffffff", emissiveMap: t.texture, emissiveIntensity: 0.2 })),
+    plate: canvas ? new THREE.MeshStandardMaterial({ map: canvas.tex, metalness: 0.55, roughness: 0.42, emissive: "#ffffff", emissiveMap: canvas.tex, emissiveIntensity: 0.04 }) : null,
+    rot: rotEng ? new THREE.MeshStandardMaterial({ map: rotEng.texture, metalness: 0.45, roughness: 0.45, emissive: "#ffffff", emissiveMap: rotEng.heat, emissiveIntensity: 2.6 }) : null,
+    tags: tags.map((t) => new THREE.MeshStandardMaterial({ map: t.texture, metalness: 0.5, roughness: 0.45, emissive: "#ffffff", emissiveMap: t.heat, emissiveIntensity: 2.6 })),
   }), [canvas, rotEng, tags]);
   useEffect(() => () => Object.values(M).flat().forEach((m) => (m as THREE.Material | null)?.dispose()), [M]);
 
@@ -253,7 +253,8 @@ export function FeaturesScene({ s, i }: { s: StoryState; i: number }) {
   const pedalTop = useRef<THREE.Mesh>(null);
   const pulses = useRef<(THREE.Sprite | null)[]>([]);
   const sm = useRef(0.2);
-  const last = useRef<{ f: number; k: number; out: StepOut }>({ f: -1, k: -1, out: { head: null } });
+  const last = useRef<{ f: number; k: number; pk: number; out: StepOut }>({ f: -1, k: -1, pk: -1, out: { head: null } });
+  const paces = useMemo(() => Array.from({ length: N }, () => new MarkPace()), []);
   const fire = useMemo(() => new FireMeter(), []);
   const on = useRef(0), red = useRef(0);
   const a = useMemo(() => new THREE.Vector3(0, 1.18, 0), []);
@@ -269,13 +270,16 @@ export function FeaturesScene({ s, i }: { s: StoryState; i: number }) {
     sm.current = damp(sm.current, s.lib.feature, 10, Math.min(dtRaw, 0.25));
     const f = sm.current;
     const k = Math.max(0, Math.min(N - 1, Math.floor(f)));
-    const p = f - k;
     if (inView && k !== last.current.k) { if (last.current.k >= 0) sound?.whoosh(); last.current.k = k; }
+    // each step's demo follows scroll
+    for (let j = Math.max(0, k - 1); j <= Math.min(N - 1, k + 1); j++) paces[j].update(f - j, dt);
+    const p = paces[k].value;
 
-    // plate artwork: redraw only while scrolling
+    // plate artwork: redraw only while something changes
     let out: StepOut = { head: null };
-    if (Math.abs(f - last.current.f) > 0.0004) {
+    if (Math.abs(f - last.current.f) > 0.0004 || Math.abs(p - last.current.pk) > 0.0004) {
       last.current.f = f;
+      last.current.pk = p;
       const { ctx, c } = canvas;
       ctx.globalAlpha = 1;
       ctx.fillStyle = BG;
@@ -283,7 +287,7 @@ export function FeaturesScene({ s, i }: { s: StoryState; i: number }) {
       for (let j = Math.max(0, k - 1); j <= Math.min(N - 1, k + 1); j++) {
         const pres = itemPresence(j + 0.5 - f);
         if (pres < 0.01) continue;
-        const o = drawStep(ctx, j, f - j, pres, c.width);
+        const o = drawStep(ctx, j, paces[j].value, pres, c.width);
         if (j === k) out = o;
       }
       ctx.globalAlpha = 1;
@@ -459,7 +463,7 @@ export function FeaturesScene({ s, i }: { s: StoryState; i: number }) {
 
       <group rotation={[0, -0.35, 0]}>
         <LaserMachine position={[0, 1.6, 0]} reach={1.3} drop={1.85} armAngle={i % 2 ? 0.8 : -0.8} />
-        <object3D ref={lens} position={[0, 1.2, 0]} />
+        <object3D ref={lens} position={[0, 1.6 + LENS_Y, 0]} /> {/* lens exit */}
       </group>
       </group>
       <pointLight position={[1.6, 2.2, 2.4]} intensity={8} color="#ffffff" distance={9} />

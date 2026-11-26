@@ -191,7 +191,7 @@ export function CtaBand() {
       {/* fade out into the footer so the grid dissolves instead of ending on a hard line */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-56 bg-gradient-to-b from-transparent via-[#050507]/70 to-[#050507]" aria-hidden />
       {/* dotted data globe */}
-      <div className="pointer-events-none absolute right-[2%] top-1/2 hidden h-[600px] w-[600px] -translate-y-1/2 md:block" aria-hidden>
+      <div className="pointer-events-none absolute right-[2%] top-1/2 hidden h-[480px] w-[480px] -translate-y-1/2 md:block" aria-hidden>
         <GlobeStage className="absolute inset-0" />
       </div>
       <div className="container-k relative">
@@ -199,7 +199,7 @@ export function CtaBand() {
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#489ff1] shadow-[0_0_12px_#489ff1]" />
           <span className="bg-[linear-gradient(to_right,#2e67f0,#489ff1,#62d4f5)] bg-clip-text text-transparent">{t("eyebrow")}</span>
         </p>
-        <h2 className="cta-title mt-6 max-w-3xl text-[clamp(2.4rem,5.5vw,4.6rem)] leading-[1.02]">{t("title")}</h2>
+        <h2 className="cta-title mt-6 max-w-3xl whitespace-pre-line text-[clamp(2.4rem,5.5vw,4.6rem)] leading-[1.02]">{t("title")}</h2>
         <p className="mt-5 max-w-xl text-lg text-white/60">{t("sub")}</p>
         <div className="mt-10 flex flex-wrap items-center gap-4">
           <Link href="/download" className="cta-btn group relative inline-flex items-center gap-3 rounded-full px-9 py-4 text-lg font-semibold text-white">

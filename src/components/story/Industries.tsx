@@ -6,8 +6,8 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import { Beam, circlePath, Engraver, PAL, qrHatch, Sparks, type Op } from "../three/kit";
-import LaserMachine from "../three/LaserMachine";
-import { damp, FireMeter, itemPresence, itemProgress, local, type StoryState } from "./store";
+import LaserMachine, { LENS_Y } from "../three/LaserMachine";
+import { damp, FireMeter, itemPresence, local, MarkPace, markTarget, type StoryState } from "./store";
 import { sound } from "@/lib/sound";
 
 type V2 = [number, number];
@@ -92,7 +92,7 @@ export function IndustriesScene({ s, i }: { s: StoryState; i: number }) {
       acrylic: new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.04, ior: 1.49, transparent: true, opacity: 0.22 }),
       decals: engs.map((e, k) => (k === 0 ? null : new THREE.MeshStandardMaterial({
         map: e.texture, transparent: true, alphaTest: 0.15, roughness: 0.75, metalness: 0.2, polygonOffset: true, polygonOffsetFactor: -2,
-        emissive: ITEMS[k].light ? "#ffffff" : "#000000", emissiveMap: ITEMS[k].light ? e.texture : null, emissiveIntensity: ITEMS[k].light ? 0.45 : 0,
+        emissive: "#ffffff", emissiveMap: e.heat, emissiveIntensity: 2.6,
         depthWrite: !ITEMS[k].light,
       }))),
     };
@@ -105,7 +105,7 @@ export function IndustriesScene({ s, i }: { s: StoryState; i: number }) {
     return { M, G };
   }, [engs]);
   useEffect(() => () => {
-    engs.forEach((e) => e.texture.dispose());
+    engs.forEach((e) => e.dispose());
     if (!R) return;
     Object.values(R.M).flat().forEach((m) => (m as THREE.Material | null)?.dispose());
     Object.values(R.G).flat().forEach((g) => (g as THREE.BufferGeometry).dispose());
@@ -119,8 +119,9 @@ export function IndustriesScene({ s, i }: { s: StoryState; i: number }) {
   const lastK = useRef(-1);
   const spin = useRef(0);
   const fire = useMemo(() => new FireMeter(), []);
+  const paces = useMemo(() => ITEMS.map(() => new MarkPace()), []);
   const on = useRef(0);
-  const a = useMemo(() => new THREE.Vector3(0, 1.18, 0), []);
+  const a = useMemo(() => new THREE.Vector3(0, 1.6 + LENS_Y, 0), []); // lens exit
   const b = useMemo(() => new THREE.Vector3(), []);
 
   useFrame((_, dtRaw) => {
@@ -135,20 +136,21 @@ export function IndustriesScene({ s, i }: { s: StoryState; i: number }) {
     let head: [number, number] | null = null;
     ITEMS.forEach((_, j) => {
       if (Math.abs(j + 0.5 - f) > 1.3) return;
-      const h = engs[j].draw(itemProgress(f, j));
+      const h = engs[j].draw(paces[j].update(markTarget(f, j), dt));
       if (j === k) head = h ?? null;
     });
-    const prog = itemProgress(f, k);
+    const prog = paces[k].value;
     on.current = fire.update(prog, dt);
     s.laser[i] = inView ? on.current : 0;
     const hd = head as [number, number] | null;
 
-    // spark plug turns so the column being marked faces the laser
+    // spark plug turns so the column being marked faces straight up, into the laser.
+    // The band starts at phi = -π/2 (local -x); the plug lies with local +x pointing up, so turn by π - u·2π.
     if (k === 0 && hd && prog > 0.001 && prog < 0.999) {
-      let target = -hd[0] * Math.PI * 2;
+      let target = Math.PI - hd[0] * Math.PI * 2;
       while (target - spin.current > Math.PI) target -= Math.PI * 2;
       while (target - spin.current < -Math.PI) target += Math.PI * 2;
-      spin.current = damp(spin.current, target, 10, dt);
+      spin.current = damp(spin.current, target, 28, dt);
     } else spin.current += dt * 0.25;
     if (plugSpin.current) plugSpin.current.rotation.y = spin.current;
 
@@ -167,9 +169,11 @@ export function IndustriesScene({ s, i }: { s: StoryState; i: number }) {
 
     if (hd) {
       if (k === 0 && plugSpin.current?.parent) {
-        // top of the ceramic band, in the plug's (unspun) frame
+        // on the band column being drawn (lathe starts at phi = −π/2), at the plug's actual rotation
         const y = BAND.y1 - hd[1] * (BAND.y1 - BAND.y0);
-        b.copy(sceneRoot.current.worldToLocal(plugSpin.current.parent.localToWorld(new THREE.Vector3(0, y, BAND.r + 0.004))));
+        const phi = -Math.PI / 2 + hd[0] * Math.PI * 2;
+        plugSpin.current.updateWorldMatrix(true, false);
+        b.copy(sceneRoot.current.worldToLocal(plugSpin.current.localToWorld(new THREE.Vector3(Math.sin(phi) * (BAND.r + 0.004), y, Math.cos(phi) * (BAND.r + 0.004)))));
       } else if (decal.current[k]) {
         b.copy(sceneRoot.current.worldToLocal(decal.current[k]!.localToWorld(new THREE.Vector3(hd[0] - 0.5, 0.5 - hd[1], 0.002))));
       }
@@ -278,7 +282,7 @@ export function IndustriesScene({ s, i }: { s: StoryState; i: number }) {
       <LaserMachine position={[0, 1.6, 0]} reach={1.3} drop={2.15} armAngle={i % 2 ? 0.8 : -0.8} />
       <pointLight position={[1.4, 2.4, 2.8]} intensity={10} color="#ffffff" distance={9} />
       <Beam get={() => ({ a, b, on: on.current })} color={PAL.magenta} />
-      <Sparks get={() => ({ p: b, on: on.current })} color={PAL.orange} count={220} normal={[0, 0.6, 0.6]} />
+      <Sparks get={() => ({ p: b, on: on.current })} color={PAL.orange} count={220} normal={[0, 1, 0.25]} />
     </group>
   );
 }

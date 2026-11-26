@@ -32,7 +32,6 @@ export default function Footer() {
           <div>
             <Logo />
             <p className="mt-8 text-[26px] font-medium leading-tight">{t("tagline")}</p>
-            <p className="mt-5 max-w-md text-[17px] leading-relaxed text-white/60">{t("about")}</p>
             <a href={MAIL.mailto} className="mt-6 inline-block text-[17px] text-[#9bbfff] hover:text-white">{brand.email}</a>
             {social.length > 0 && (
               <div className="mt-8 flex gap-3">

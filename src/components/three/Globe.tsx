@@ -1,5 +1,5 @@
 "use client";
-// Dotted data globe: lit indigo sphere, glowing rim, morphing land dots, city energy beams, sonar ripples and comet arcs.
+// Dotted data globe: lit indigo sphere, glowing rim, morphing land dots, city energy beams, and sonar ripples.
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
@@ -13,7 +13,7 @@ const toVec = (lat: number, lng: number, r = R) => {
   return new THREE.Vector3(-r * Math.sin(phi) * Math.cos(theta), r * Math.cos(phi), r * Math.sin(phi) * Math.sin(theta));
 };
 
-// Maker and manufacturing hubs the arcs fly between.
+// Maker and manufacturing hubs (light columns and ripples rise from them).
 const CITIES: [number, number][] = [
   [28.6, 77.2], [19.1, 72.9], [12.97, 77.6], [22.5, 114.1], [31.2, 121.5], [35.7, 139.7], [37.6, 127.0], [1.35, 103.8],
   [52.5, 13.4], [51.5, -0.1], [48.9, 2.35], [45.5, 9.2], [40.4, -3.7], [55.8, 37.6], [25.2, 55.3], [30.0, 31.2],
@@ -333,69 +333,8 @@ function CityPulses() {
   return <>{cities.map(({ p, off }, i) => <Ripple key={i} at={p} size={0.05} phase={() => ((clock.current * 0.45 + off) % 1)} />)}</>;
 }
 
-/** Comet arcs: a white-hot head with a pink→violet→cyan tail over a faint dashed route, ending in an impact ripple. */
-const ARC_CYCLE = 4.5;
-function Arc({ from, to, delay }: { from: [number, number]; to: [number, number]; delay: number }) {
-  const t = useRef(0);
-  const { geo, mat, curve, end } = useMemo(() => {
-    const a = toVec(...from), b = toVec(...to);
-    const mid = a.clone().add(b).multiplyScalar(0.5);
-    mid.setLength(R + 0.08 + a.distanceTo(b) * 0.5);
-    const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
-    const geo = new THREE.TubeGeometry(curve, 96, 0.0028, 5, false);
-    const mat = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      uniforms: { uHead: { value: 0 } },
-      vertexShader: `varying float vU; void main(){ vU = uv.x; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
-      fragmentShader: `
-        uniform float uHead; varying float vU;
-        void main(){
-          float d = uHead - vU;
-          float tail = d >= 0. ? pow(max(0., 1. - d / .45), 2.2) : 0.;
-          float route = step(.5, fract(vU * 46.)) * .07;
-          vec3 c = mix(vec3(.3,.85,1.), mix(vec3(0.38,0.63,1), vec3(0.42,0.84,1), smoothstep(.25,.75,tail)), smoothstep(0.,.35,tail));
-          c = mix(c, vec3(1.), smoothstep(.9, 1., tail));
-          gl_FragColor = vec4(c, max(route, tail));
-        }`,
-    });
-    return { geo, mat, curve, end: b };
-  }, [from, to]);
-  const head = useRef<THREE.Mesh>(null);
-  useFrame((_, dt) => {
-    t.current += dt;
-    const u = ((t.current + delay) % ARC_CYCLE) / ARC_CYCLE * 1.6; // 0..1 flight, then tail drains
-    mat.uniforms.uHead.value = u;
-    if (head.current) {
-      head.current.visible = u <= 1;
-      if (u <= 1) head.current.position.copy(curve.getPoint(u));
-    }
-  });
-  const landed = () => (((t.current + delay) % ARC_CYCLE) / ARC_CYCLE * 1.6 - 1) / 0.35;
-  return (
-    <>
-      <mesh geometry={geo} material={mat} />
-      <mesh ref={head}>
-        <sphereGeometry args={[0.009, 10, 8]} />
-        <meshBasicMaterial color="#ffffff" transparent opacity={0.95} blending={THREE.AdditiveBlending} depthWrite={false} />
-      </mesh>
-      <Ripple at={end} phase={landed} size={0.09} />
-    </>
-  );
-}
-
 function World({ shape }: { shape?: 0 | 1 | 2 }) {
   const g = useRef<THREE.Group>(null);
-  const arcs = useMemo(() => {
-    const out: { from: [number, number]; to: [number, number]; delay: number }[] = [];
-    let seed = 42; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < 14; i++) {
-      const a = CITIES[Math.floor(rnd() * CITIES.length)];
-      let b = CITIES[Math.floor(rnd() * CITIES.length)];
-      if (a === b) b = CITIES[(CITIES.indexOf(a) + 5) % CITIES.length];
-      out.push({ from: a, to: b, delay: rnd() * ARC_CYCLE });
-    }
-    return out;
-  }, []);
   useFrame((state, dt) => {
     if (!g.current) return;
     g.current.rotation.y += dt * 0.06;
@@ -408,7 +347,6 @@ function World({ shape }: { shape?: 0 | 1 | 2 }) {
       <Sphere />
       <Beams />
       <CityPulses />
-      {arcs.map((a, i) => <Arc key={i} {...a} />)}
     </group>
     <MorphDots globe={g} shape={shape} />
     </>
