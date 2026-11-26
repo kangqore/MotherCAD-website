@@ -3,14 +3,15 @@ import Image from "next/image";
 import { ArrowRight, Cpu, Layers, ScanLine, Zap } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { LogoMark } from "./Logo";
+import { hasDownloads } from "@/lib/brand";
 
 export default function Hero() {
   const t = useTranslations("hero");
   const cards = [
-    { k: "marking", icon: ScanLine, href: "/#solutions" },
-    { k: "engraving", icon: Layers, href: "/#solutions" },
+    { k: "marking", icon: ScanLine, href: "/#story" },
+    { k: "engraving", icon: Layers, href: "/#story" },
     { k: "fiber", icon: Zap, href: "/#hardware" },
-    { k: "automation", icon: Cpu, href: "/#solutions" },
+    { k: "automation", icon: Cpu, href: "/#story" },
   ] as const;
 
   return (
@@ -18,16 +19,15 @@ export default function Hero() {
       <div className="pt-2">
         <h1 className="-ml-[0.055em] text-[clamp(3.2rem,8.2vw,8.6rem)] leading-[1] tracking-[-0.035em]">Mother<span className="text-[#38bdf8]">CAD</span></h1>
         <p className="mt-3 text-[clamp(1.6rem,2.9vw,2.65rem)] leading-tight">{t("tagline")}</p>
-        {/* Kotlin-style "Developed by [mark] WORDMARK" line */}
-        <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-[22px] font-medium text-white">
+        <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-[17.6px] font-medium text-white">
           {t("byPre") && <span>{t("byPre")}</span>}
-          <a href="#" aria-label="Kangqore" className="flex items-center gap-2.5">
-            <Image src="/brand/kangqore-mark.png" alt="" width={192} height={256} className="h-7 w-auto" />
+          <span className="flex items-center gap-2">
+            <Image src="/brand/kangqore-mark.png" alt="" width={192} height={256} className="h-[22px] w-auto" />
             <span>Kangqore</span>
-          </a>
+          </span>
           {t("byPost") && <span>{t("byPost")}</span>}
         </p>
-        <Link href="/download" className="btn btn-logo mt-11 !px-8 !py-[13px] !text-[21px]">{t("cta")}</Link>
+        <Link href="/download" className="btn btn-logo mt-11 !px-8 !py-[13px] !text-[16.8px]">{hasDownloads ? t("cta") : t("ctaEarly")}</Link>
       </div>
 
       <div className="flex flex-col gap-2">

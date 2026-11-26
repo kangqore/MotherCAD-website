@@ -4,8 +4,8 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { Beam, circlePath, Engraver, Label, PAL, qrHatch, Sparks, glowTexture, type Op } from "../three/kit";
-import LaserMachine from "../three/LaserMachine";
-import { local, smooth, type StoryState } from "./store";
+import LaserMachine, { LENS_Y } from "../three/LaserMachine";
+import { local, MarkPace, smooth, type StoryState } from "./store";
 
 type P = { s: StoryState; i: number };
 
@@ -37,7 +37,7 @@ function useEngraver(ops: Op[], size = 1024, opts: ConstructorParameters<typeof 
     return en;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  useEffect(() => () => e?.texture.dispose(), [e]);
+  useEffect(() => () => e?.dispose(), [e]);
   return e;
 }
 
@@ -95,7 +95,7 @@ export function MarkScene({ s, i }: P) {
         {eng && (
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.031, 0]}>
             <planeGeometry args={[SZ, SZ]} />
-            <meshStandardMaterial map={eng.texture} roughness={0.4} metalness={0.45} emissive="#ffffff" emissiveMap={eng.texture} emissiveIntensity={0.42} />
+            <meshStandardMaterial map={eng.texture} roughness={0.4} metalness={0.45} emissive="#ffffff" emissiveMap={eng.heat} emissiveIntensity={2.6} />
           </mesh>
         )}
         <group position={[0, 1.6, 0]}>
@@ -129,21 +129,27 @@ export function RotaryScene({ s, i }: P) {
       { kind: "text", text: "PRECISION THAT COMES FULL CIRCLE  ·  PRECISION THAT COMES FULL CIRCLE", x: 0.01, y: 0.85, size: 0.06 },
     ],
     512,
-    { bg: "#141417", mark: "#e9e9ee", aspect: 3.2 },
+    // the engraved band is BAND long and wraps the full circumference (2πR): aspect 2πR / BAND keeps text undistorted
+    { bg: "#141417", mark: "#e9e9ee", aspect: (2 * Math.PI * 0.55) / 1.0 },
   );
   const spin = useRef<THREE.Group>(null);
   const phi = useRef(0);
+  const pace = useMemo(() => new MarkPace(), []);
   const a = useMemo(() => new THREE.Vector3(), []);
   const b = useMemo(() => new THREE.Vector3(), []);
   const on = useRef(0);
+  // A real galvo field is ~110 mm across, so only a band of the part is marked under the lens; the rotary
+  // turns the part to bring each column of the design to the top. BAND keeps the beam within ~25° of vertical.
   const R = 0.55,
-    Hh = 2.2;
+    Hh = 2.2,
+    BAND = 1.0;
   const root = useRef<THREE.Group>(null);
 
-  useFrame(() => {
+  useFrame((_, dtRaw) => {
     const t = local(s, i);
-    const prog = smooth((t - 0.06) / 0.78);
-    const firing = t > 0.06 && t < 0.84 ? 1 : 0;
+    // the wrap follows scroll (same window as before; the chapter is twice as long, so half the speed)
+    const prog = pace.update(smooth((t - 0.06) / 0.78), Math.min(dtRaw, 0.05));
+    const firing = prog > 0.001 && prog < 0.999 ? 1 : 0;
     on.current += (firing - on.current) * 0.2;
     s.laser[i] = on.current;
     const head = eng?.draw(prog);
@@ -152,19 +158,26 @@ export function RotaryScene({ s, i }: P) {
     let target = u * Math.PI * 2 - Math.PI / 2;
     while (target - phi.current > Math.PI) target -= Math.PI * 2;
     while (target - phi.current < -Math.PI) target += Math.PI * 2;
-    phi.current += (target - phi.current) * 0.18;
+    phi.current += (target - phi.current) * 0.35;
     if (spin.current) spin.current.rotation.x = phi.current;
-    const Y = (0.5 - v) * Hh;
-    b.set(-Y, R + 0.005, 0);
-    a.set(-Y * 0.6, 1.55, 0);
+    const Y = (0.5 - v) * BAND;
+    // the spot sits on the column being drawn, at the cylinder's actual angle (it eases toward the top)
+    const d = u * Math.PI * 2 - phi.current;
+    b.set(-Y, (R + 0.007) * Math.sin(d), (R + 0.007) * Math.cos(d));
+    a.set(0, 1.97 + LENS_Y * 0.9, 0); // lens exit: the beam pivots there as the spot moves
   });
 
   return (
     <group ref={root} rotation={[0.25, -0.45, 0.12]}>
       <group ref={spin}>
+        {/* the part: powder-coated tube, with the engraved band in the middle */}
         <mesh rotation={[0, 0, Math.PI / 2]}>
           <cylinderGeometry args={[R, R, Hh, 96, 1, true]} />
-          {eng ? <meshStandardMaterial map={eng.texture} roughness={0.5} metalness={0.5} emissive="#fff" emissiveMap={eng.texture} emissiveIntensity={0.15} side={THREE.DoubleSide} /> : metal("#222")}
+          {metal("#16171b", 0.45)}
+        </mesh>
+        <mesh rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[R + 0.002, R + 0.002, BAND, 96, 1, true]} />
+          {eng ? <meshStandardMaterial map={eng.texture} roughness={0.5} metalness={0.5} emissive="#fff" emissiveMap={eng.heat} emissiveIntensity={2.6} side={THREE.DoubleSide} /> : metal("#222")}
         </mesh>
         {[-1, 1].map((d) => (
           <mesh key={d} position={[(d * Hh) / 2, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
@@ -288,28 +301,39 @@ export function SerialScene({ s, i }: P) {
   const tags = useMemo(() => (typeof document === "undefined" ? [] : Array.from({ length: COUNT }, (_, k) => makeTag(1001 + k))), []);
   const serials = useRef(Array.from({ length: COUNT }, (_, k) => 1001 + k));
   const meshes = useRef<(THREE.Group | null)[]>([]);
-  const travel = useRef(0);
+  const clock = useRef(0);
+  const marked = useRef<number[] | null>(null); // each tag's mark progress
   const a = useMemo(() => new THREE.Vector3(0, 1.45, 0), []);
   const b = useMemo(() => new THREE.Vector3(), []);
   const on = useRef(0);
   const root = useRef<THREE.Group>(null);
   const next = useRef(1001 + COUNT);
-  useEffect(() => () => tags.forEach((t) => t.texture.dispose()), [tags]);
+  useEffect(() => () => tags.forEach((t) => t.dispose()), [tags]);
 
-  useFrame((_, dt) => {
+  useFrame((_, dtRaw) => {
     const t = local(s, i);
     const active = t > 0.02 && t < 0.98;
-    travel.current += Math.min(dt, 0.05) * (active ? 0.55 : 0.15);
+    // Feeder signal, as MotherCAD does it: the conveyor brings the next tag under the lens and stops, the laser
+    // marks it, then the line moves on. MARK is half the old ~1.6 s per tag.
+    const MOVE = 0.9, MARK = 3.3;
+    clock.current += Math.min(dtRaw, 0.05) * (active ? 1 : 0.3);
+    const cycle = MOVE + MARK;
+    const n = Math.floor(clock.current / cycle), ph = clock.current - n * cycle;
+    const travel = (n + (ph < MOVE ? smooth(ph / MOVE) : 1)) * GAP;
     let firing = 0;
     const span = COUNT * GAP;
     for (let k = 0; k < COUNT; k++) {
-      let x = ((k * GAP + travel.current) % span) - span / 2;
+      const x = ((k * GAP + travel) % span) - span / 2;
       const g = meshes.current[k];
       const tag = tags[k];
       if (!g || !tag) continue;
+      // first frame: tags already past the lens (downstream) are marked, the rest are blank
+      if (!marked.current) marked.current = Array.from({ length: COUNT }, () => 0);
+      if (g.userData.x === undefined) marked.current[k] = x > 0.02 ? 1 : 0;
       // wrapped around → new serial
       const prevX = g.userData.x as number | undefined;
       if (prevX !== undefined && x < prevX - span / 2) {
+        marked.current[k] = 0;
         serials.current[k] = next.current++;
         tag.setOps([
           { kind: "text", text: `SN-${serials.current[k]}`, x: 0.5, y: 0.38, size: 0.3, align: "center" },
@@ -318,15 +342,16 @@ export function SerialScene({ s, i }: P) {
       }
       g.userData.x = x;
       g.position.x = x;
-      const p = (x + 0.45) / 0.9; // under the beam between -0.45..0.45
-      const head = tag.draw(x < -0.45 ? 0 : p);
-      if (head && p > 0 && p < 1 && root.current) {
+      // the tag stopped under the lens is marked while the conveyor waits
+      if (Math.abs(x) < 0.02 && ph >= MOVE) marked.current[k] = Math.min(1, (ph - MOVE) / MARK);
+      const m = marked.current[k];
+      const head = tag.draw(m);
+      if (head && m > 0 && m < 1 && root.current) {
         firing = 1;
         b.set(x + (head[0] - 0.5) * 0.8, 0.13, (head[1] - 0.5) * 0.4);
       }
-      x = 0;
     }
-    a.set(0, 1.5, 0);
+    a.set(0, 1.92 + LENS_Y * 0.85, 0); // lens exit
     on.current += (firing * (active ? 1 : 0.4) - on.current) * 0.3;
     s.laser[i] = on.current;
   });
@@ -349,7 +374,7 @@ export function SerialScene({ s, i }: P) {
           </mesh>
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.026, 0]}>
             <planeGeometry args={[0.8, 0.4]} />
-            <meshStandardMaterial map={tag.texture} metalness={0.5} roughness={0.45} emissive="#fff" emissiveMap={tag.texture} emissiveIntensity={0.2} />
+            <meshStandardMaterial map={tag.texture} metalness={0.5} roughness={0.45} emissive="#fff" emissiveMap={tag.heat} emissiveIntensity={2.6} />
           </mesh>
         </group>
       ))}

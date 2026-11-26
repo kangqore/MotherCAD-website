@@ -21,6 +21,9 @@ import { sound } from "@/lib/sound";
 
 // text sits left on even chapters → object sits right (and vice versa)
 const side = (i: number) => (i % 2 === 0 ? 1.75 : -1.75);
+// Phones: scenes taller than the space above the story text get their own framing (look height, distance).
+// Mark → Label → Log runs from the platform (y 0) up to the status pills (y ≈ 2.95).
+const PHONE_FRAME: Partial<Record<number, { y: number; z: number }>> = { 9: { y: 1.79, z: 11 } };
 const SCENES = [IndustrialScene, LasersScene, FeaturesScene, InterfaceScene, RotaryScene, DrinkwareScene, JewelleryScene, FlatWorkScene, SerialScene, AutomationScene, IndustriesScene];
 
 // Dark photo studio for reflections: black room with a few softboxes and a violet
@@ -37,8 +40,8 @@ function studioScene() {
   box(6, 1.2, "#ffffff", 5, [0, 6, 2]); // top strip
   box(1.4, 5, "#ffffff", 3.2, [-6, 1, 3]); // left strip
   box(1.4, 5, "#ffffff", 2.2, [6, 1, 1]); // right strip
-  box(3, 3, "#7f52ff", 1.4, [-3, 0.5, -6]); // violet rim light
-  box(2.5, 2.5, "#ff2bd6", 0.8, [4, -1, -5]); // magenta accent
+  box(3, 3, "#5291ff", 1.4, [-3, 0.5, -6]); // violet rim light
+  box(2.5, 2.5, "#2bc0ff", 0.8, [4, -1, -5]); // magenta accent
   return sc;
 }
 
@@ -67,6 +70,7 @@ function StudioEnvironment() {
 function CameraRig({ s, active, stations }: { s: StoryState; active: React.RefObject<boolean>; stations: React.RefObject<(THREE.Group | null)[]> }) {
   const look = useRef(new THREE.Vector3());
   const lastChapter = useRef(-1);
+  const viewKey = useRef("");
   useFrame(({ camera, size, clock }, delta) => {
     // hold at each station for most of the chapter, then glide to the next
     const i = Math.min(CHAPTERS - 1, Math.floor(s.cf));
@@ -82,9 +86,23 @@ function CameraRig({ s, active, stations }: { s: StoryState; active: React.RefOb
     // cull scenes that are off-screen: only the current and neighbouring stations render
     stations.current?.forEach((g, j) => { if (g) g.visible = Math.abs(j - station) < 1.05; });
     const ease = 1 - Math.exp(-Math.min(delta, 0.1) * 10);
-    camera.position.lerp(new THREE.Vector3(tx + Math.sin(t * 0.15) * 0.2, 1.75 + Math.sin(t * 0.2) * 0.06 + pull * 0.25, (narrow ? 9 : 7.2) + pull), ease);
-    look.current.lerp(new THREE.Vector3(tx, 0.72, 0), ease);
+    const frame = (j: number) => (narrow && PHONE_FRAME[j]) || { y: 0.72, z: narrow ? 9 : 7.2 };
+    const fa = frame(i), fb = frame(Math.min(CHAPTERS - 1, i + 1));
+    const lookY = fa.y + (fb.y - fa.y) * k, camZ = fa.z + (fb.z - fa.z) * k;
+    // the camera rises with the look point, so the viewing angle stays the same
+    camera.position.lerp(new THREE.Vector3(tx + Math.sin(t * 0.15) * 0.2, 1.75 + (lookY - 0.72) + Math.sin(t * 0.2) * 0.06 + pull * 0.25, camZ + pull), ease);
+    look.current.lerp(new THREE.Vector3(tx, lookY, 0), ease);
     camera.lookAt(look.current);
+    // phones: the story text sits in the lower half of the screen, so draw the subject higher up.
+    // A view offset shifts the picture without changing the perspective.
+    const shift = narrow ? Math.round(size.height * 0.22) : 0;
+    const key = `${size.width}x${size.height}:${shift}`;
+    if (key !== viewKey.current) {
+      viewKey.current = key;
+      const cam = camera as THREE.PerspectiveCamera;
+      if (shift) cam.setViewOffset(size.width, size.height, 0, shift, size.width, size.height);
+      else cam.clearViewOffset();
+    }
     if (i !== lastChapter.current) {
       if (lastChapter.current >= 0) sound?.whoosh();
       lastChapter.current = i;

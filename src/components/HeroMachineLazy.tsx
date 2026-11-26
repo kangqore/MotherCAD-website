@@ -10,16 +10,19 @@ export default function HeroMachineLazy() {
   const [gl, setGl] = useState(false);
   useEffect(() => setGl(hasWebGL()), []);
   if (!gl) return null; // no WebGL: keep the static hero art
+  // Shown from 1280 px up, where the hero layout is fixed: the machine sits in the free area between the
+  // tagline and the cards (HeroMachine frames it there). The canvas spans the hero so the exploded view
+  // has room as you scroll, instead of being cut off at a box edge.
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-0 hidden h-[780px] md:block" aria-hidden>
-      <div className="absolute inset-y-0 left-[30%] right-[14%]">
+    <div className="pointer-events-none absolute inset-x-0 top-0 hidden h-[780px] xl:block" aria-hidden>
+      <div className="absolute inset-0">
         <HeroMachine />
       </div>
       <div className="container-k relative">
-        <div className="absolute right-[470px] top-[608px] hidden items-center gap-2 text-[11px] font-medium uppercase tracking-[0.3em] text-white/70 xl:flex">
+        <div className="absolute right-[490px] top-[660px] flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.3em] text-white/70">
           <span className="relative flex h-2 w-2">
-            <span className="absolute inset-0 animate-ping rounded-full bg-[#ff2bd6] opacity-70" />
-            <span className="relative h-2 w-2 rounded-full bg-[#ff2bd6]" />
+            <span className="absolute inset-0 animate-ping rounded-full bg-[#62d4f5] opacity-70" />
+            <span className="relative h-2 w-2 rounded-full bg-[#62d4f5]" />
           </span>
           Live · Watch MotherCAD mark
         </div>

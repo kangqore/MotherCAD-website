@@ -1,19 +1,19 @@
 "use client";
 // Shared 3D building blocks: hologram parts, a self-drawing engraving texture,
 // laser beam, sparks and floating embers. Everything is built from code — no model files.
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { Edges } from "@react-three/drei";
 
 export const PAL = {
   holo: "#b9c8ff", // hologram edge (hero)
-  holoFill: "#6f4bff",
+  holoFill: "#4b89ff",
   copper: "#e0955f",
-  violet: "#7f52ff",
-  violetLight: "#9b7bff",
+  violet: "#5291ff",
+  violetLight: "#7baaff",
   copperDeep: "#b8693c",
-  magenta: "#ff2bd6",
+  magenta: "#2bc0ff",
   orange: "#ff7a1a",
   yellow: "#ffd23f",
   white: "#fff4ea",
@@ -57,6 +57,15 @@ export class Engraver {
   canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
   texture: THREE.CanvasTexture;
+  /**
+   * Heat map for emissiveMap: black, except a short trail behind the laser head that cools within a
+   * fraction of a second. Finished marks don't glow (on steel they're dark, on anodised aluminium bright,
+   * on wood brown) — only the spot the laser is on right now is hot.
+   */
+  heat: THREE.CanvasTexture;
+  private heatCanvas: HTMLCanvasElement;
+  private heatCtx: CanvasRenderingContext2D;
+  private hot = 0;
   ops: Op[] = [];
   private costs: number[] = [];
   private total = 1;
@@ -65,7 +74,8 @@ export class Engraver {
 
   constructor(
     public size = 1024,
-    public opts: { bg?: string | null; mark?: string; glow?: string; aspect?: number } = {},
+    /** paintGlow: also paint the hot spot into the mark texture itself (for scenes without a heat map). */
+    public opts: { bg?: string | null; mark?: string; glow?: string; aspect?: number; paintGlow?: boolean } = {},
   ) {
     this.canvas = document.createElement("canvas");
     this.canvas.width = size * (opts.aspect ?? 1);
@@ -74,10 +84,60 @@ export class Engraver {
     this.texture = new THREE.CanvasTexture(this.canvas);
     this.texture.colorSpace = THREE.SRGBColorSpace;
     this.texture.anisotropy = 8;
+    // the heat map can be coarse: it only ever holds a soft glow
+    this.heatCanvas = document.createElement("canvas");
+    this.heatCanvas.width = Math.max(32, Math.round(this.canvas.width / 4));
+    this.heatCanvas.height = Math.max(32, Math.round(size / 4));
+    this.heatCtx = this.heatCanvas.getContext("2d")!;
+    this.heatCtx.fillStyle = "#000";
+    this.heatCtx.fillRect(0, 0, this.heatCanvas.width, this.heatCanvas.height);
+    this.heat = new THREE.CanvasTexture(this.heatCanvas);
+    this.heat.colorSpace = THREE.SRGBColorSpace;
+  }
+
+  /** Let the trail behind the laser cool. Runs on every draw() call, so it fades even when the mark pauses. */
+  private cool() {
+    if (this.hot <= 0) return;
+    const { heatCtx: c, heatCanvas: hc } = this;
+    this.hot *= 0.78;
+    c.globalCompositeOperation = "source-over";
+    c.fillStyle = this.hot < 0.03 ? "#000" : "rgba(0,0,0,0.22)";
+    c.fillRect(0, 0, hc.width, hc.height);
+    if (this.hot < 0.03) this.hot = 0;
+    this.heat.needsUpdate = true;
+  }
+
+  /** The laser is at h: white-hot centre, orange rim. */
+  private heatAt(h: Pt) {
+    const { heatCtx: c, heatCanvas: hc } = this;
+    const x = h[0] * hc.width, y = h[1] * hc.height, r = Math.max(2.5, hc.height * 0.028);
+    const g = c.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, "rgba(255,250,240,1)");
+    g.addColorStop(0.35, "rgba(255,176,96,.9)");
+    g.addColorStop(1, "rgba(255,90,20,0)");
+    c.globalCompositeOperation = "lighter";
+    c.fillStyle = g;
+    c.fillRect(x - r, y - r, r * 2, r * 2);
+    c.globalCompositeOperation = "source-over";
+    this.hot = 1;
+    this.heat.needsUpdate = true;
+  }
+
+  /** Shrink a text line that would run past the edge of the part (keeps a 5% margin each side). */
+  private fit(op: Op): Op {
+    if (op.kind !== "text" || !op.text) return op;
+    const W = this.canvas.width;
+    const font = op.font ?? `700 ${op.size * this.size}px Arial`;
+    this.ctx.font = font;
+    const w = this.ctx.measureText(op.text).width;
+    const room = (op.align === "center" ? 2 * Math.min(op.x, 1 - op.x) : 1 - op.x) * W * 0.9;
+    if (w <= room || w <= 0) return op;
+    const k = room / w;
+    return { ...op, size: op.size * k, font: font.replace(/(\d+(?:\.\d+)?)px/, (_, n) => `${(parseFloat(n) * k).toFixed(1)}px`) };
   }
 
   setOps(ops: Op[]) {
-    this.ops = ops;
+    this.ops = ops.map((op) => this.fit(op));
     const W = this.canvas.width;
     this.costs = ops.map((op) => {
       if (op.kind === "path") {
@@ -90,12 +150,19 @@ export class Engraver {
     });
     this.total = this.costs.reduce((a, b) => a + b, 0) || 1;
     this.last = -1;
+    this.hot = 0;
+    this.heatCtx.fillStyle = "#000";
+    this.heatCtx.fillRect(0, 0, this.heatCanvas.width, this.heatCanvas.height);
+    this.heat.needsUpdate = true;
     this.draw(0);
   }
 
   draw(progress: number) {
     const p = Math.max(0, Math.min(1, progress));
-    if (Math.abs(p - this.last) < 0.0015) return;
+    if (Math.abs(p - this.last) < 0.0005) { // a 12 s mark moves ~0.0014 per frame at 60 fps
+      this.cool();
+      return;
+    }
     this.last = p;
     const { ctx, canvas, size } = this;
     const W = canvas.width;
@@ -157,14 +224,18 @@ export class Engraver {
       }
     }
 
+    this.cool();
     if (head) {
       this.head = head;
-      const g = ctx.createRadialGradient(head[0] * W, head[1] * size, 0, head[0] * W, head[1] * size, size * 0.05);
-      g.addColorStop(0, "rgba(255,250,235,1)");
-      g.addColorStop(0.25, this.opts.glow ?? "rgba(255,140,60,.85)");
-      g.addColorStop(1, "rgba(255,80,20,0)");
-      ctx.fillStyle = g;
-      ctx.fillRect(head[0] * W - size * 0.05, head[1] * size - size * 0.05, size * 0.1, size * 0.1);
+      this.heatAt(head);
+      if (this.opts.paintGlow) {
+        const g = ctx.createRadialGradient(head[0] * W, head[1] * size, 0, head[0] * W, head[1] * size, size * 0.05);
+        g.addColorStop(0, "rgba(255,250,235,1)");
+        g.addColorStop(0.25, this.opts.glow ?? "rgba(255,140,60,.85)");
+        g.addColorStop(1, "rgba(255,80,20,0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(head[0] * W - size * 0.05, head[1] * size - size * 0.05, size * 0.1, size * 0.1);
+      }
     }
     this.texture.needsUpdate = true;
     return head;
@@ -172,6 +243,11 @@ export class Engraver {
 
   get done() {
     return this.last >= 1;
+  }
+
+  dispose() {
+    this.texture.dispose();
+    this.heat.dispose();
   }
 }
 
@@ -235,43 +311,96 @@ export function qrHatch(x: number, y: number, s: number, n = 21, seed = 7): Op[]
 /* ------------------------------------------------------------------ */
 /* Laser beam between two points (updated every frame via getter)        */
 /* ------------------------------------------------------------------ */
-const UP = new THREE.Vector3(0, 1, 0);
+// The laser shot: a beam from the lens exit (a) to the point being marked (b). An F-theta lens focuses a
+// ~10 mm beam down to a ~30 µm spot, so the beam narrows towards the part: a white-hot core inside a soft
+// coloured glow. It is drawn as a ribbon that always faces the camera with a minimum on-screen width, so it
+// stays crisp and never breaks up into pixels however far away the machine is.
+const BEAM_SEGMENTS = 8;
+function beamGeometry() {
+  const g = new THREE.BufferGeometry();
+  const seg: number[] = [], idx: number[] = [];
+  for (let k = 0; k <= BEAM_SEGMENTS; k++) {
+    const t = k / BEAM_SEGMENTS;
+    seg.push(t, -1, t, 1);
+    if (k < BEAM_SEGMENTS) { const v = k * 2; idx.push(v, v + 2, v + 1, v + 1, v + 2, v + 3); }
+  }
+  g.setAttribute("seg", new THREE.Float32BufferAttribute(seg, 2));
+  g.setAttribute("position", new THREE.Float32BufferAttribute(new Array((BEAM_SEGMENTS + 1) * 6).fill(0), 3));
+  g.setIndex(idx);
+  return g;
+}
+
+function beamMaterial(color: string) {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uA: { value: new THREE.Vector3() }, uB: { value: new THREE.Vector3() },
+      uRes: { value: new THREE.Vector2(1, 1) }, uWidthA: { value: 0.03 }, uWidthB: { value: 0.01 }, uMinPx: { value: 4 },
+      uColor: { value: new THREE.Color(color) }, uOpacity: { value: 0 },
+    },
+    vertexShader: `uniform vec3 uA; uniform vec3 uB; uniform vec2 uRes; uniform float uWidthA; uniform float uWidthB; uniform float uMinPx;
+      attribute vec2 seg; varying vec2 vSeg;
+      void main(){
+        vSeg = seg;
+        vec4 cB = projectionMatrix * modelViewMatrix * vec4(uB, 1.);
+        vec4 cA = projectionMatrix * modelViewMatrix * vec4(uA, 1.);
+        vec4 c = mix(cB, cA, seg.x); // seg.x: 0 at the spot, 1 at the lens
+        vec2 d = (cA.xy / cA.w - cB.xy / cB.w) * uRes;
+        float L = length(d);
+        vec2 n = L > 1e-4 ? vec2(-d.y, d.x) / L : vec2(1., 0.);
+        float px = max(uMinPx, mix(uWidthB, uWidthA, seg.x) * projectionMatrix[1][1] * uRes.y * .5 / c.w);
+        c.xy += n * seg.y * px * 2. / uRes * c.w;
+        gl_Position = c;
+      }`,
+    // white-hot core inside a soft coloured glow, a little brighter towards the focus. Alpha follows the light:
+    // on a transparent canvas a constant alpha would write "dark" into the page behind the beam's edges.
+    fragmentShader: `uniform vec3 uColor; uniform float uOpacity; varying vec2 vSeg;
+      void main(){
+        float r = abs(vSeg.y);
+        float core = exp(-r * r * 22.);
+        float glow = exp(-r * r * 3.4) * .6;
+        float k = (core + glow) * mix(1., .7, vSeg.x) * uOpacity;
+        vec3 tint = (vec3(1.) * core + uColor * glow) / max(core + glow, 1e-4);
+        gl_FragColor = vec4(tint, min(k, 1.));
+        #include <colorspace_fragment>
+      }`,
+    // depth-tested, so a handle or bracket passing in front of the beam hides it as it should
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
+  });
+}
+
+const _res = new THREE.Vector2();
 export function Beam({
   get,
   color = PAL.magenta,
+  width = 1,
 }: {
   get: () => { a: THREE.Vector3; b: THREE.Vector3; on: number };
   color?: string;
+  /** thickness multiplier: scenes seen from further away or close up can tune how bold the beam reads */
+  width?: number;
 }) {
-  const g = useRef<THREE.Group>(null);
-  const core = useRef<THREE.MeshBasicMaterial>(null);
-  const glow = useRef<THREE.MeshBasicMaterial>(null);
-  const dir = useMemo(() => new THREE.Vector3(), []);
-  useFrame(() => {
+  const mesh = useRef<THREE.Mesh>(null);
+  const geo = useMemo(beamGeometry, []);
+  const mat = useMemo(() => beamMaterial(color), [color]);
+  useEffect(() => () => { geo.dispose(); mat.dispose(); }, [geo, mat]);
+  useFrame((state) => {
     const { a, b, on } = get();
-    if (!g.current) return;
-    dir.subVectors(b, a);
-    const len = dir.length();
-    g.current.position.copy(a);
-    g.current.quaternion.setFromUnitVectors(UP, dir.normalize());
-    g.current.scale.set(1, Math.max(len, 0.0001), 1);
-    const flicker = 0.75 + Math.random() * 0.25;
-    if (core.current) core.current.opacity = on * flicker;
-    if (glow.current) glow.current.opacity = on * 0.35 * flicker;
-    g.current.visible = on > 0.01;
+    if (!mesh.current) return;
+    mesh.current.visible = on > 0.01 && a.distanceToSquared(b) > 1e-8;
+    if (!mesh.current.visible) return;
+    const u = mat.uniforms;
+    u.uA.value.copy(a);
+    u.uB.value.copy(b);
+    state.gl.getDrawingBufferSize(_res);
+    u.uRes.value.copy(_res);
+    const dpr = state.gl.getPixelRatio();
+    u.uWidthA.value = 0.03 * width;
+    u.uWidthB.value = 0.011 * width;
+    u.uMinPx.value = 3.2 * dpr * Math.min(1.6, width);
+    u.uOpacity.value = on * (0.86 + Math.random() * 0.14);
   });
-  return (
-    <group ref={g}>
-      <mesh position={[0, 0.5, 0]}>
-        <cylinderGeometry args={[0.006, 0.006, 1, 8, 1, true]} />
-        <meshBasicMaterial ref={core} color="#fff" transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
-      </mesh>
-      <mesh position={[0, 0.5, 0]}>
-        <cylinderGeometry args={[0.028, 0.01, 1, 12, 1, true]} />
-        <meshBasicMaterial ref={glow} color={color} transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
-      </mesh>
-    </group>
-  );
+  // the ribbon is built in the vertex shader from uA/uB (in this group's space), so it has no transform of its own
+  return <mesh ref={mesh} geometry={geo} material={mat} frustumCulled={false} renderOrder={5} />;
 }
 
 /* ------------------------------------------------------------------ */
@@ -301,11 +430,14 @@ export function Sparks({
   count = 320,
   color = PAL.orange,
   normal = [0, 1, 0],
+  size = 1,
 }: {
   get: () => { p: THREE.Vector3; on: number };
   count?: number;
   color?: string;
   normal?: [number, number, number];
+  /** scales the hot spot and sparks: scenes seen from further away need a bigger spot to read */
+  size?: number;
 }) {
   const geo = useMemo(() => {
     const g = new THREE.BufferGeometry();
@@ -315,12 +447,14 @@ export function Sparks({
   }, [count]);
   const vel = useMemo(() => new Float32Array(count * 3), [count]);
   const life = useMemo(() => new Float32Array(count), [count]);
+  const origin = useMemo(() => new Float32Array(count * 3), [count]);
   const head = useRef(0);
   const base = useMemo(() => new THREE.Color(color), [color]);
   const hot = useMemo(() => new THREE.Color("#fff3d6"), []);
   const tmp = useMemo(() => new THREE.Color(), []);
   const light = useRef<THREE.PointLight>(null);
   const spr = useRef<THREE.Sprite>(null);
+  const core = useRef<THREE.Sprite>(null);
   const n = useMemo(() => new THREE.Vector3(...normal).normalize(), [normal]);
 
   useFrame((_, dtRaw) => {
@@ -328,30 +462,40 @@ export function Sparks({
     const { p, on } = get();
     const pos = geo.attributes.position.array as Float32Array;
     const col = geo.attributes.color.array as Float32Array;
-    const spawn = on > 0.05 ? Math.ceil(7 * on) : 0;
+    // Real marking sparks are tiny and short-lived: a few centimetres at most (1 unit ≈ 100 mm).
+    // They leave the surface along its normal, fall under gravity, and die when they reach the
+    // surface again instead of dropping through the part or the bed.
+    const spawn = on > 0.05 && Math.random() < 0.55 + 0.45 * on ? 1 + Math.floor(Math.random() * 2.2 * on) : 0;
     for (let s = 0; s < spawn; s++) {
       const i = head.current;
       head.current = (head.current + 1) % count;
       pos[i * 3] = p.x;
       pos[i * 3 + 1] = p.y;
       pos[i * 3 + 2] = p.z;
-      const sp = 0.6 + Math.random() * 1.8;
-      const v = new THREE.Vector3(Math.random() - 0.5, Math.random() * 0.9, Math.random() - 0.5).normalize().multiplyScalar(sp);
-      v.addScaledVector(n, sp * 0.6);
+      const sp = (0.25 + Math.random() * 0.85) * size;
+      const v = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize();
+      if (v.dot(n) < 0) v.addScaledVector(n, -2 * v.dot(n)); // reflect into the half-space above the surface
+      v.addScaledVector(n, 0.35).normalize().multiplyScalar(sp);
       vel[i * 3] = v.x;
       vel[i * 3 + 1] = v.y;
       vel[i * 3 + 2] = v.z;
-      life[i] = 0.35 + Math.random() * 0.55;
+      life[i] = 0.08 + Math.random() * 0.22;
+      origin[i * 3] = p.x;
+      origin[i * 3 + 1] = p.y;
+      origin[i * 3 + 2] = p.z;
     }
     for (let i = 0; i < count; i++) {
       if (life[i] <= 0) continue;
       life[i] -= dt;
-      vel[i * 3 + 1] -= 3.2 * dt;
+      vel[i * 3 + 1] -= 2.2 * size * dt;
       pos[i * 3] += vel[i * 3] * dt;
       pos[i * 3 + 1] += vel[i * 3 + 1] * dt;
       pos[i * 3 + 2] += vel[i * 3 + 2] * dt;
-      const k = Math.max(0, life[i] / 0.9);
-      tmp.copy(base).lerp(hot, k * 0.8).multiplyScalar(k * 1.6);
+      // back below the surface it left → it has landed
+      const below = (pos[i * 3] - origin[i * 3]) * n.x + (pos[i * 3 + 1] - origin[i * 3 + 1]) * n.y + (pos[i * 3 + 2] - origin[i * 3 + 2]) * n.z;
+      if (below < -0.004 * size) life[i] = 0;
+      const k = Math.max(0, life[i] / 0.3);
+      tmp.copy(base).lerp(hot, 0.35 + k * 0.6).multiplyScalar(0.4 + k * 1.4);
       col[i * 3] = tmp.r;
       col[i * 3 + 1] = tmp.g;
       col[i * 3 + 2] = tmp.b;
@@ -359,25 +503,34 @@ export function Sparks({
     }
     geo.attributes.position.needsUpdate = true;
     geo.attributes.color.needsUpdate = true;
+    // the hot spot: a small, intense point with a tight bloom and a little light on the part
     if (light.current) {
-      light.current.position.copy(p);
-      light.current.intensity = on * (2.5 + Math.random() * 2);
+      light.current.position.copy(p).addScaledVector(n, 0.03 * size);
+      light.current.intensity = on * (0.5 + Math.random() * 0.35);
     }
     if (spr.current) {
       spr.current.position.copy(p);
-      const s = on * (0.22 + Math.random() * 0.08);
+      const s = on * (0.055 + Math.random() * 0.025) * size;
       spr.current.scale.set(s, s, s);
+    }
+    if (core.current) {
+      core.current.position.copy(p);
+      const s = on * (0.016 + Math.random() * 0.006) * size;
+      core.current.scale.set(s, s, s);
     }
   });
 
   return (
     <>
       <points geometry={geo} frustumCulled={false}>
-        <pointsMaterial size={0.028} vertexColors transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} sizeAttenuation />
+        <pointsMaterial size={0.012 * size} vertexColors transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} sizeAttenuation />
       </points>
-      <pointLight ref={light} color={color} distance={2.5} decay={2} />
+      <pointLight ref={light} color="#fff1dd" distance={0.7 * size} decay={2} />
       <sprite ref={spr}>
-        <spriteMaterial map={glowTexture()} color="#ffd9b0" transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+        <spriteMaterial map={glowTexture()} color={color} transparent opacity={0.7} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+      </sprite>
+      <sprite ref={core}>
+        <spriteMaterial map={glowTexture()} color="#ffffff" transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
       </sprite>
     </>
   );

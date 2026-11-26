@@ -6,8 +6,8 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import { Beam, circlePath, Engraver, glowTexture, PAL, qrHatch, Sparks, type Op } from "../three/kit";
-import LaserMachine from "../three/LaserMachine";
-import { damp, FireMeter, itemPresence, itemProgress, local, type StoryState } from "./store";
+import LaserMachine, { LENS_Y } from "../three/LaserMachine";
+import { damp, FireMeter, itemPresence, local, MarkPace, markTarget, type StoryState } from "./store";
 import { sound } from "@/lib/sound";
 
 type V2 = [number, number];
@@ -176,7 +176,7 @@ function SourceBox({ body, face, labelTex, w = 1.15 }: { body: THREE.Material; f
         <mesh key={x} material={face} position={[x, 0, 0.44]} rotation={[0, 0, 0]}><boxGeometry args={[0.03, 0.24, 0.06]} /></mesh>
       ))}
       <mesh position={[w / 2 - 0.16, 0.08, 0.405]}><circleGeometry args={[0.018, 16]} /><meshBasicMaterial color="#3dff8a" toneMapped={false} /></mesh>
-      <mesh position={[w / 2 - 0.22, 0.08, 0.405]}><circleGeometry args={[0.018, 16]} /><meshBasicMaterial color="#9b7bff" toneMapped={false} /></mesh>
+      <mesh position={[w / 2 - 0.22, 0.08, 0.405]}><circleGeometry args={[0.018, 16]} /><meshBasicMaterial color="#7baaff" toneMapped={false} /></mesh>
       {Array.from({ length: 7 }, (_, k) => (
         <mesh key={k} material={face} position={[w / 2 - 0.36 + k * 0.03, -0.07, 0.405]}><planeGeometry args={[0.012, 0.11]} /></mesh>
       ))}
@@ -188,7 +188,7 @@ export function LasersScene({ s, i }: { s: StoryState; i: number }) {
   const engs = useMemo(() => {
     if (typeof document === "undefined") return [];
     return LASERS.map((l) => {
-      const e = new Engraver(512, { bg: null, mark: l.mark, glow: "rgba(190,140,255,.95)", aspect: l.aspect });
+      const e = new Engraver(512, { bg: null, mark: l.mark, glow: "rgba(140,189,255,.95)", aspect: l.aspect });
       e.setOps(l.ops);
       return e;
     });
@@ -197,9 +197,9 @@ export function LasersScene({ s, i }: { s: StoryState; i: number }) {
   const R = useMemo(() => {
     if (!engs.length) return null;
     const textures = { brushed: brushed(), wood: wood(),
-      fiber: label([["FIBER LASER", 34, "#ffffff"], ["1064 nm · 50 W", 26, "#b49bff"]], "#141519"),
-      mopa: label([["MOPA LASER", 34, "#16171b"], ["1064 nm · 2–500 ns", 26, "#5b2bff"]], "#d9dce1"),
-      uv: label([["UV LASER", 34, "#ffffff"], ["355 nm · 5 W", 26, "#c9b6ff"]], "#2a2b33"),
+      fiber: label([["FIBER LASER", 34, "#ffffff"], ["1064 nm · 50 W", 26, "#9bbfff"]], "#141519"),
+      mopa: label([["MOPA LASER", 34, "#16171b"], ["1064 nm · 2–500 ns", 26, "#2b76ff"]], "#d9dce1"),
+      uv: label([["UV LASER", 34, "#ffffff"], ["355 nm · 5 W", 26, "#b6d1ff"]], "#2a2b33"),
       co2: label([["CO₂ · 10.6 µm · 80 W", 30, "#ffffff"]], "#141519", 512, 80) };
     const M = {
       bed: new THREE.MeshPhysicalMaterial({ color: "#16171b", metalness: 0.6, roughness: 0.45, clearcoat: 0.3 }),
@@ -221,12 +221,12 @@ export function LasersScene({ s, i }: { s: StoryState; i: number }) {
       cap: new THREE.MeshStandardMaterial({ color: "#c7cad0", metalness: 1, roughness: 0.25 }),
       hose: new THREE.MeshStandardMaterial({ color: "#2b6cff", roughness: 0.6 }),
       labels: { fiber: new THREE.MeshBasicMaterial({ map: textures.fiber, toneMapped: false }), mopa: new THREE.MeshBasicMaterial({ map: textures.mopa, toneMapped: false }), uv: new THREE.MeshBasicMaterial({ map: textures.uv, toneMapped: false }), co2: new THREE.MeshBasicMaterial({ map: textures.co2, toneMapped: false }) },
-      decals: engs.map((e, k) => new THREE.MeshStandardMaterial({ map: e.texture, transparent: true, alphaTest: 0.15, roughness: k === 1 ? 0.3 : 0.75, metalness: k === 1 ? 0.6 : 0.1, polygonOffset: true, polygonOffsetFactor: -2, emissive: k === 1 ? "#ffffff" : "#000000", emissiveMap: k === 1 ? e.texture : null, emissiveIntensity: k === 1 ? 0.35 : 0 })),
+      decals: engs.map((e, k) => new THREE.MeshStandardMaterial({ map: e.texture, transparent: true, alphaTest: 0.15, roughness: k === 1 ? 0.3 : 0.75, metalness: k === 1 ? 0.6 : 0.1, polygonOffset: true, polygonOffsetFactor: -2, emissive: "#ffffff", emissiveMap: e.heat, emissiveIntensity: 2.6 })),
     };
     return { textures, M };
   }, [engs]);
   useEffect(() => () => {
-    engs.forEach((e) => e.texture.dispose());
+    engs.forEach((e) => e.dispose());
     if (!R) return;
     Object.values(R.textures).forEach((t) => t.dispose());
     const all: THREE.Material[] = [];
@@ -240,9 +240,10 @@ export function LasersScene({ s, i }: { s: StoryState; i: number }) {
   const sm = useRef(0.2);
   const lastK = useRef(-1);
   const fire = useMemo(() => new FireMeter(), []);
+  const paces = useMemo(() => LASERS.map(() => new MarkPace()), []);
   const on = useRef(0);
   const beamCol = useRef(0);
-  const a = useMemo(() => new THREE.Vector3(0, 1.18, 0), []);
+  const a = useMemo(() => new THREE.Vector3(0, 1.6 + LENS_Y, 0), []); // lens exit
   const b = useMemo(() => new THREE.Vector3(), []);
 
   useFrame((_, dtRaw) => {
@@ -257,10 +258,10 @@ export function LasersScene({ s, i }: { s: StoryState; i: number }) {
     let head: [number, number] | null = null;
     LASERS.forEach((_, j) => {
       if (Math.abs(j + 0.5 - f) > 1.3) return;
-      const h = engs[j].draw(itemProgress(f, j));
+      const h = engs[j].draw(paces[j].update(markTarget(f, j), dt));
       if (j === k) head = h ?? null;
     });
-    on.current = fire.update(itemProgress(f, k), dt);
+    on.current = fire.update(paces[k].value, dt);
     s.laser[i] = inView ? on.current : 0;
     beamCol.current = k;
     (R.M.plasma as THREE.MeshStandardMaterial).emissiveIntensity = k === 2 ? 0.2 + on.current * 3.2 + Math.random() * 0.3 * on.current : 0.2;

@@ -6,8 +6,8 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import { Beam, circlePath, Engraver, PAL, Sparks, type Op } from "../three/kit";
-import LaserMachine from "../three/LaserMachine";
-import { damp, FireMeter, itemPresence, itemProgress, local, smooth, type StoryState } from "./store";
+import LaserMachine, { LENS_Y } from "../three/LaserMachine";
+import { damp, FireMeter, itemPresence, local, MarkPace, markTarget, type StoryState } from "./store";
 import { sound } from "@/lib/sound";
 
 type V2 = [number, number];
@@ -101,7 +101,7 @@ const CARD_POS: [number, number, number][] = [[-0.62, 0, -0.38], [0.62, 0, -0.44
 export function FlatWorkScene({ s, i }: { s: StoryState; i: number }) {
   const engs = useMemo(() => {
     if (typeof document === "undefined") return [];
-    return ITEMS.map((it) => { const e = new Engraver(512, { bg: null, mark: it.mark, glow: "rgba(190,140,255,.95)", aspect: it.aspect }); e.setOps(it.ops); return e; });
+    return ITEMS.map((it) => { const e = new Engraver(512, { bg: null, mark: it.mark, glow: "rgba(140,189,255,.95)", aspect: it.aspect }); e.setOps(it.ops); return e; });
   }, []);
   const R = useMemo(() => {
     if (!engs.length) return null;
@@ -114,12 +114,12 @@ export function FlatWorkScene({ s, i }: { s: StoryState; i: number }) {
       wood: new THREE.MeshStandardMaterial({ map: tx.wood, roughness: 0.7 }),
       ply: new THREE.MeshStandardMaterial({ color: "#c9a26f", roughness: 0.8 }),
       card: new THREE.MeshStandardMaterial({ map: tx.card, metalness: 0.85, roughness: 0.38 }),
-      decals: engs.map((e, k) => new THREE.MeshStandardMaterial({ map: e.texture, transparent: true, alphaTest: 0.15, roughness: 0.8, metalness: k === 2 ? 0.6 : 0, polygonOffset: true, polygonOffsetFactor: -2, emissive: k === 2 ? "#ffffff" : "#000000", emissiveMap: k === 2 ? e.texture : null, emissiveIntensity: k === 2 ? 0.3 : 0 })),
+      decals: engs.map((e, k) => new THREE.MeshStandardMaterial({ map: e.texture, transparent: true, alphaTest: 0.15, roughness: 0.8, metalness: k === 2 ? 0.6 : 0, polygonOffset: true, polygonOffsetFactor: -2, emissive: "#ffffff", emissiveMap: e.heat, emissiveIntensity: 2.6 })),
     };
     return { tx, M };
   }, [engs]);
   useEffect(() => () => {
-    engs.forEach((e) => e.texture.dispose());
+    engs.forEach((e) => e.dispose());
     if (!R) return;
     Object.values(R.tx).forEach((t) => t.dispose());
     Object.values(R.M).flat().forEach((m) => (m as THREE.Material).dispose());
@@ -130,10 +130,10 @@ export function FlatWorkScene({ s, i }: { s: StoryState; i: number }) {
   const sceneRoot = useRef<THREE.Group>(null);
   const sm = useRef(0.2);
   const lastK = useRef(-1);
-  const timed = useRef(ITEMS.map(() => 0));
   const fire = useMemo(() => new FireMeter(), []);
+  const paces = useMemo(() => ITEMS.map(() => new MarkPace()), []);
   const on = useRef(0);
-  const a = useMemo(() => new THREE.Vector3(0, 1.18, 0), []);
+  const a = useMemo(() => new THREE.Vector3(0, 1.6 + LENS_Y, 0), []); // lens exit
   const b = useMemo(() => new THREE.Vector3(), []);
 
   useFrame((_, dtRaw) => {
@@ -149,10 +149,8 @@ export function FlatWorkScene({ s, i }: { s: StoryState; i: number }) {
     let prog = 0;
     ITEMS.forEach((_, j) => {
       const off = Math.abs(j + 0.5 - f);
-      if (off < 0.3) timed.current[j] = Math.min(1, timed.current[j] + dt / 3.2);
-      else if (off > 0.95) timed.current[j] = 0;
-      const p = Math.max(itemProgress(f, j), smooth(timed.current[j]));
       if (off > 1.3) return;
+      const p = paces[j].update(markTarget(f, j), dt);
       const h = engs[j].draw(p);
       if (j === k) { head = h ?? null; prog = p; }
     });

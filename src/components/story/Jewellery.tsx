@@ -5,8 +5,7 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { Beam, circlePath, Engraver, PAL, Sparks, type Op } from "../three/kit";
-import LaserMachine from "../three/LaserMachine";
-import { damp, FireMeter, itemPresence, itemProgress, local, smooth, type StoryState } from "./store";
+import { damp, FireMeter, itemPresence, local, MarkPace, markTarget, type StoryState } from "./store";
 import { sound } from "@/lib/sound";
 
 type V2 = [number, number];
@@ -89,7 +88,7 @@ export const PIECES: Piece[] = [
 ];
 
 const METAL: Record<Metal, string> = { gold: "#f2c46d", rose: "#f0a98e", silver: "#e3e6ea" };
-const REPLAY_SECONDS = 2.4; // re-engrave after typing a new name
+const JEWEL_MARK_SECONDS = 4.8; // one name, engraved at half the old 2.4 s pace
 
 /* ---------- shared geometry ---------- */
 function heartGeometry() {
@@ -122,32 +121,6 @@ function barGeometry() {
   return g;
 }
 
-/* Chain of alternating links from a to b, sagging slightly */
-function Chain({ a, b, mat }: { a: THREE.Vector3; b: THREE.Vector3; mat: THREE.Material }) {
-  const links = useMemo(() => {
-    const mid = a.clone().lerp(b, 0.5).add(new THREE.Vector3(0, -0.05, 0.05));
-    const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
-    const n = Math.floor(curve.getLength() / 0.055);
-    return Array.from({ length: n }, (_, k) => {
-      const t = k / n;
-      const p = curve.getPoint(t);
-      const tan = curve.getTangent(t);
-      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), tan);
-      q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), k % 2 ? Math.PI / 2 : 0));
-      return { p, q };
-    });
-  }, [a, b]);
-  const geo = useMemo(() => new THREE.TorusGeometry(0.034, 0.009, 8, 20), []);
-  useEffect(() => () => geo.dispose(), [geo]);
-  return (
-    <>
-      {links.map((l, k) => (
-        <mesh key={k} geometry={geo} material={mat} position={l.p} quaternion={l.q} scale={[1.25, 0.8, 1]} />
-      ))}
-    </>
-  );
-}
-
 export function JewelleryScene({ s, i }: { s: StoryState; i: number }) {
   const engravers = useMemo(() => {
     if (typeof document === "undefined") return [];
@@ -156,12 +129,12 @@ export function JewelleryScene({ s, i }: { s: StoryState; i: number }) {
       const e = new Engraver(wrap ? 256 : 512, {
         bg: wrap ? "#ffffff" : null,
         mark: wrap ? (p.metal === "silver" ? "#15171a" : "#2a1405") : p.metal === "silver" ? "#ffffff" : "#fff1d6",
-        glow: "rgba(190,140,255,.95)",
+        glow: "rgba(140,189,255,.95)",
         aspect: p.aspect,
       });
       if (p.mode === "wrapRing") {
         e.texture.wrapS = e.texture.wrapT = THREE.RepeatWrapping;
-        e.texture.offset.set(0, 0.36); // band faces the camera
+        e.texture.offset.set(0, 0.5); // centre the name on the outer equator of the band
       }
       return e;
     });
@@ -169,18 +142,17 @@ export function JewelleryScene({ s, i }: { s: StoryState; i: number }) {
 
   const mats = useMemo(() => {
     const m = (c: string, map?: THREE.Texture, rough = 0.26) =>
-      new THREE.MeshPhysicalMaterial({ color: c, metalness: 1, roughness: rough, clearcoat: 0.3, clearcoatRoughness: 0.2, map, envMapIntensity: 2.2 });
+      new THREE.MeshPhysicalMaterial({ color: c, metalness: 1, roughness: rough, clearcoat: 0.3, clearcoatRoughness: 0.2, envMapIntensity: 2.2, ...(map ? { map } : {}) });
     return {
       gold: m(METAL.gold),
       rose: m(METAL.rose),
       silver: m(METAL.silver, undefined, 0.34),
-      chainGold: m(METAL.gold),
-      chainRose: m(METAL.rose),
-      chainSilver: m(METAL.silver, undefined, 0.22),
+      jig: new THREE.MeshStandardMaterial({ color: "#121316", metalness: 0.6, roughness: 0.55 }),
+      chrome: new THREE.MeshStandardMaterial({ color: "#b9bdc5", metalness: 0.85, roughness: 0.38 }),
       wrap: engravers.map((e, k) => (PIECES[k].mode === "flat" ? null : m(METAL[PIECES[k].metal], e.texture, PIECES[k].mode === "wrapBangle" ? 0.34 : 0.24))),
       decal: engravers.map((e, k) =>
         PIECES[k].mode === "flat"
-          ? new THREE.MeshStandardMaterial({ map: e.texture, transparent: true, alphaTest: 0.2, metalness: 0.1, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -2, emissive: "#ffffff", emissiveMap: e.texture, emissiveIntensity: 0.35 })
+          ? new THREE.MeshStandardMaterial({ map: e.texture, transparent: true, alphaTest: 0.2, metalness: 0.1, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -2, emissive: "#ffffff", emissiveMap: e.heat, emissiveIntensity: 2.6 })
           : null,
       ),
     };
@@ -205,7 +177,7 @@ export function JewelleryScene({ s, i }: { s: StoryState; i: number }) {
   );
   useEffect(
     () => () => {
-      engravers.forEach((e) => e.texture.dispose());
+      engravers.forEach((e) => e.dispose());
       Object.values(geos).forEach((g) => g.dispose());
     },
     [engravers, geos],
@@ -216,8 +188,10 @@ export function JewelleryScene({ s, i }: { s: StoryState; i: number }) {
   const S = useRef({ lastK: -1, stamp: 0, replayAt: -10, angle: 0, names: PIECES.map(() => "") });
   const sm = useRef(0.2);
   const fire = useMemo(() => new FireMeter(), []);
+  const paces = useMemo(() => PIECES.map(() => new MarkPace()), []);
+  const replay = useMemo(() => new MarkPace(JEWEL_MARK_SECONDS), []);
   const on = useRef(0);
-  const a = useMemo(() => new THREE.Vector3(0, 2.0, 1.25), []);
+  const a = useMemo(() => new THREE.Vector3(), []);
   const b = useMemo(() => new THREE.Vector3(), []);
   const tmp = useMemo(() => new THREE.Vector3(), []);
   const sceneRoot = useRef<THREE.Group>(null);
@@ -243,7 +217,8 @@ export function JewelleryScene({ s, i }: { s: StoryState; i: number }) {
       st8.replayAt = now;
     }
 
-    // engraving is scrubbed by scroll; a freshly typed name replays on the current piece
+    // scroll starts each piece's engraving and the laser finishes it at its own pace; a freshly typed name
+    // is engraved again from the start on the current piece
     let head: [number, number] | null = null;
     PIECES.forEach((p, j) => {
       if (Math.abs(j + 0.5 - f) > 1.3) return;
@@ -251,24 +226,24 @@ export function JewelleryScene({ s, i }: { s: StoryState; i: number }) {
         st8.names[j] = name;
         engravers[j].setOps(p.ops(name));
       }
-      let prog = itemProgress(f, j);
-      const since = (now - st8.replayAt) / REPLAY_SECONDS;
-      if (j === k && since >= 0 && since < 1) prog = Math.min(prog, smooth(since));
-      const h = engravers[j].draw(prog);
+      if (j === k && st8.replayAt === now) replay.value = 0;
+      let pr = paces[j].update(markTarget(f, j), dt);
+      if (j === k && replay.value < 1 && st8.replayAt > 0) pr = Math.min(pr, replay.update(1, dt)); // typed name re-engraves
+      const h = engravers[j].draw(pr);
       if (j === k) head = h ?? null;
     });
-    const since = (now - st8.replayAt) / REPLAY_SECONDS;
-    const replaying = since >= 0 && since < 1;
-    const prog = replaying ? smooth(since) : itemProgress(f, k);
-    on.current = replaying ? 1 : fire.update(prog, dt);
+    const prog = st8.replayAt > 0 && replay.value < 1 ? Math.min(paces[k].value, replay.value) : paces[k].value;
+    on.current = fire.update(prog, dt);
     s.laser[i] = inView ? on.current : 0;
     const hd = head as [number, number] | null;
     const [u, v] = hd ?? engravers[k].head;
-    const marking = (prog > 0.001 && prog < 0.999) || replaying;
+    const marking = prog > 0.001 && prog < 0.999;
 
     // orientation: wrap pieces track the engraving point; flat pieces face the laser
+    // ring: column u sits at angle 2πu round the band, so turn by π/2 − 2πu to bring it to the top;
+    // bangle: column u sits at angle 2πu round the cylinder, at the top when turned by −2πu
     let target = 0;
-    if (piece.mode === "wrapRing") target = Math.PI / 2 - u * Math.PI * 2 - Math.PI;
+    if (piece.mode === "wrapRing") target = Math.PI / 2 - u * Math.PI * 2;
     if (piece.mode === "wrapBangle") target = -u * Math.PI * 2;
     if (marking || piece.mode === "flat") {
       let d = target - st8.angle;
@@ -276,11 +251,10 @@ export function JewelleryScene({ s, i }: { s: StoryState; i: number }) {
         while (d > Math.PI) d -= Math.PI * 2;
         while (d < -Math.PI) d += Math.PI * 2;
       }
-      st8.angle += d * (1 - Math.exp(-dt * (marking ? 10 : 3)));
+      st8.angle += d * (1 - Math.exp(-dt * (marking ? 28 : 3)));
     } else st8.angle += dt * 0.3;
-    const sway = piece.hang && !marking ? Math.sin(now * 0.7) * 0.3 : 0;
 
-    // pieces float up into place and drift away upward as you scroll
+    // pieces slide in under the lens and out the other side as you scroll (like a fixture changer)
     PIECES.forEach((p, j) => {
       const g = roots.current[j];
       const tr = turn.current[j];
@@ -289,57 +263,76 @@ export function JewelleryScene({ s, i }: { s: StoryState; i: number }) {
       const pres = itemPresence(off);
       g.visible = pres > 0.002;
       if (!g.visible) return;
-      g.position.set(0, -off * 2.6, -Math.abs(off) * 0.9);
+      g.position.set(off * 2.6, 0, -Math.abs(off) * 0.9); // slide in from one side, out the other, under the lens
       g.scale.setScalar(Math.max(0.0001, pres));
+      // arriving / leaving pieces twist about their own axis: flat pieces about the face normal (z),
+      // the ring about its axis (z), the bangle about its axis (y) — never tipping onto an edge
       const spin = off * 2.4;
-      if (j !== k) {
-        tr.rotation.set(0, spin, p.mode === "wrapRing" ? st8.angle : 0);
-        return;
-      }
-      if (p.mode === "wrapRing") tr.rotation.set(0, spin, st8.angle);
-      else tr.rotation.set(0, (p.mode === "wrapBangle" ? st8.angle : sway) + spin, 0);
+      const turnAngle = j === k ? st8.angle : st8.angle + spin;
+      if (p.mode === "wrapRing") tr.rotation.set(0, 0, turnAngle);
+      else if (p.mode === "wrapBangle") tr.rotation.set(0, turnAngle, 0);
+      else tr.rotation.set(0, 0, j === k ? 0 : spin);
     });
 
-    // where the beam lands (in scene space)
+    // where the beam lands: exactly where the engraving is being drawn, from the piece's actual rotation
     const tr = turn.current[k];
     if (tr && sceneRoot.current) {
-      if (piece.mode === "wrapRing") tmp.set(0, 0.85 + 0.2, 0);
-      else if (piece.mode === "wrapBangle") tmp.set(0, (0.5 - v) * 0.55, 0.905);
+      const phi = u * Math.PI * 2;
+      if (piece.mode === "wrapRing") tmp.set(Math.cos(phi) * 1.055, Math.sin(phi) * 1.055, 0);
+      else if (piece.mode === "wrapBangle") tmp.set(Math.sin(phi) * 0.905, (0.5 - v) * 0.55, Math.cos(phi) * 0.905);
       else {
         const fl = piece.flat!;
         tmp.set(fl.cx + (u - 0.5) * fl.w, fl.cy + (0.5 - v) * fl.h, fl.z);
       }
-      const frame = piece.mode !== "flat" ? tr.parent! : tr;
-      b.copy(sceneRoot.current.worldToLocal(frame.localToWorld(tmp.clone())));
+      tr.updateWorldMatrix(true, false);
+      b.copy(sceneRoot.current.worldToLocal(tr.localToWorld(tmp)));
+      // the lens is straight above the fixture, out of frame: 4.2 units clears the top edge without the beam
+      // reaching towards the camera (where perspective would swing it sideways)
+      a.set(b.x, b.y + 4.2, b.z);
     }
   });
 
   const decalZ = (k: number, z: number) => <mesh geometry={geos.plane} material={mats.decal[k]!} position={[0, 0, z]} scale={[PIECES[k].flat!.w, PIECES[k].flat!.h, 1]} />;
-  const chainPair = (top: number, mat: THREE.Material) => (
-    <>
-      <Chain a={new THREE.Vector3(0, top, 0)} b={new THREE.Vector3(-0.85, top + 2.2, -0.3)} mat={mat} />
-      <Chain a={new THREE.Vector3(0, top, 0)} b={new THREE.Vector3(0.85, top + 2.2, -0.3)} mat={mat} />
-    </>
-  );
   const set = (arr: React.RefObject<(THREE.Group | null)[]>, j: number) => (g: THREE.Group | null) => {
     arr.current[j] = g;
   };
+  // black anodised fixture plate the flat pieces lie on (top surface at y = top)
+  const jig = (top: number) => <mesh material={mats.jig} position={[0, top - 0.04, 0]}><boxGeometry args={[2.4, 0.08, 1.7]} /></mesh>;
+  // ring / bangle on a rotary: a tapered steel mandrel (narrow tip toward the camera) that the piece wedges
+  // onto at radius r, held in a three-jaw chuck on the rotary drive behind it
+  const mandrel = (r: number, y: number) => (
+    <group position={[0, y, 0]}>
+      {/* cylinder +y maps to +z (toward the camera): radiusTop is the front end */}
+      <mesh material={mats.chrome} position={[0, 0, 0.17]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[r * 0.74, r, 0.34, 48]} /></mesh>
+      <mesh material={mats.chrome} position={[0, 0, -0.45]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[r, r * 1.16, 0.9, 48]} /></mesh>
+      <mesh material={mats.jig} position={[0, 0, -1.04]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[r * 1.16 + 0.16, r * 1.16 + 0.16, 0.28, 48]} /></mesh>
+      {[0, 1, 2].map((j) => {
+        const ang = Math.PI / 2 + (j * Math.PI * 2) / 3;
+        const rr = r * 1.16 + 0.05;
+        return <mesh key={j} material={mats.chrome} position={[Math.cos(ang) * rr, Math.sin(ang) * rr, -0.86]} rotation={[0, 0, ang]}><boxGeometry args={[0.16, 0.1, 0.14]} /></mesh>;
+      })}
+      <mesh material={mats.jig} position={[0, 0, -1.45]}><boxGeometry args={[0.9, 0.9, 0.55]} /></mesh>
+    </group>
+  );
 
   return (
-    <group ref={sceneRoot}>
-      {/* 1. band ring */}
+    // Jewellery is small: this is a close-up with the lens far overhead. The whole fixture tilts toward the
+    // camera (like looking down at the bench), while the lens still points straight down at each piece.
+    <group ref={sceneRoot} rotation={[0.62, 0, 0]}>
+      {/* 1. band ring on a mandrel, axis toward the camera, marked on top */}
       <group ref={set(roots, 0)}>
-        <group position={[0, 0.3, 0]} rotation={[0.42, 0, 0]}>
+        <group position={[0, 0.3, 0]} rotation={[0, Math.PI, 0]}>
           <group ref={set(turn, 0)}>
             <mesh geometry={geos.band} material={mats.wrap[0]!} />
             <mesh geometry={geos.bandInner} material={mats.gold} />
           </group>
         </group>
+        {mandrel(0.62, 0.3)}
       </group>
 
-      {/* 2. signet ring: band behind, engraved face toward camera */}
+      {/* 2. signet ring: face up in the fixture */}
       <group ref={set(roots, 1)}>
-        <group position={[0, 0.3, 0]} rotation={[0.25, 0, 0]} scale={1.35}>
+        <group position={[0, 0.05, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={1.35}>
           <group ref={set(turn, 1)}>
             <mesh geometry={geos.signetBand} material={mats.gold} rotation={[Math.PI / 2, 0, 0]} position={[0, 0, -0.66]} />
             <mesh geometry={geos.signetFace} material={mats.gold} rotation={[Math.PI / 2, 0, 0]} />
@@ -348,33 +341,33 @@ export function JewelleryScene({ s, i }: { s: StoryState; i: number }) {
         </group>
       </group>
 
-      {/* 3. round pendant */}
+      {/* 3. round pendant, face up */}
       <group ref={set(roots, 2)}>
-        <group position={[0, 0.15, 0]}>
+        <group position={[0, 0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <group ref={set(turn, 2)}>
             <mesh geometry={geos.disc} material={mats.gold} rotation={[Math.PI / 2, 0, 0]} />
             {decalZ(2, 0.037)}
-            <mesh geometry={geos.bail} material={mats.gold} position={[0, 0.68, 0]} rotation={[0, Math.PI / 2, 0]} />
+            <mesh geometry={geos.bail} material={mats.gold} position={[0, 0.68, 0]} rotation={[Math.PI / 2, 0, 0]} />
           </group>
-          {chainPair(0.76, mats.chainGold)}
         </group>
+        {jig(0.005)}
       </group>
 
-      {/* 4. heart locket */}
+      {/* 4. heart locket, face up */}
       <group ref={set(roots, 3)}>
-        <group position={[0, 0.1, 0]}>
+        <group position={[0, 0.1, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <group ref={set(turn, 3)}>
             <mesh geometry={geos.heart} material={mats.rose} />
             {decalZ(3, 0.102)}
-            <mesh geometry={geos.bail} material={mats.rose} position={[0, 0.62, 0]} rotation={[0, Math.PI / 2, 0]} />
+            <mesh geometry={geos.bail} material={mats.rose} position={[0, 0.62, 0]} rotation={[Math.PI / 2, 0, 0]} />
           </group>
-          {chainPair(0.7, mats.chainRose)}
         </group>
+        {jig(0.0)}
       </group>
 
-      {/* 5. bangle */}
+      {/* 5. bangle on a mandrel, axis toward the camera, marked on top */}
       <group ref={set(roots, 4)}>
-        <group position={[0, 0.35, 0]} rotation={[0.38, 0, 0]} scale={[1, 0.72, 1]}>
+        <group position={[0, 0.35, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[1, 0.72, 1]}>
           <group ref={set(turn, 4)}>
             <mesh geometry={geos.bangleOuter} material={mats.wrap[4]!} />
             <mesh geometry={geos.bangleInner} material={mats.rose} />
@@ -382,26 +375,26 @@ export function JewelleryScene({ s, i }: { s: StoryState; i: number }) {
             <mesh geometry={geos.bangleEdge} material={mats.rose} rotation={[Math.PI / 2, 0, 0]} position={[0, -0.275, 0]} />
           </group>
         </group>
+        {mandrel(0.8, 0.35)}
       </group>
 
-      {/* 6. silver bar necklace */}
+      {/* 6. silver bar, face up */}
       <group ref={set(roots, 5)}>
-        <group position={[0, 0.3, 0]}>
+        <group position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <group ref={set(turn, 5)}>
             <mesh geometry={geos.bar} material={mats.silver} />
             {decalZ(5, 0.047)}
-            <mesh geometry={geos.bail} material={mats.silver} position={[-0.72, 0.25, 0]} rotation={[0, Math.PI / 2, 0]} />
-            <mesh geometry={geos.bail} material={mats.silver} position={[0.72, 0.25, 0]} rotation={[0, Math.PI / 2, 0]} />
+            <mesh geometry={geos.bail} material={mats.silver} position={[-0.72, 0.25, 0]} rotation={[Math.PI / 2, 0, 0]} />
+            <mesh geometry={geos.bail} material={mats.silver} position={[0.72, 0.25, 0]} rotation={[Math.PI / 2, 0, 0]} />
           </group>
-          <Chain a={new THREE.Vector3(-0.72, 0.33, 0)} b={new THREE.Vector3(-1.1, 2.6, -0.3)} mat={mats.chainSilver} />
-          <Chain a={new THREE.Vector3(0.72, 0.33, 0)} b={new THREE.Vector3(1.1, 2.6, -0.3)} mat={mats.chainSilver} />
         </group>
+        {jig(0.0)}
       </group>
-      <LaserMachine position={[0, 2.38, 1.25]} scale={0.75} reach={3} drop={5} armAngle={i % 2 ? 0.8 : -0.8} />
       <pointLight position={[1.8, 1.8, 2.4]} intensity={7} color="#ffffff" distance={8} />
       <pointLight position={[-2.2, 0.5, 1.5]} intensity={4} color="#ffffff" distance={7} />
-      <Beam get={() => ({ a, b, on: on.current })} color={PAL.magenta} />
-      <Sparks get={() => ({ p: b, on: on.current })} color={PAL.yellow} normal={[0, 0.3, 1]} count={220} />
+      <pointLight position={[0, 2.6, -0.6]} intensity={5} color="#ffffff" distance={7} />
+      <Beam get={() => ({ a, b, on: on.current })} color={PAL.magenta} width={2.5} />
+      <Sparks get={() => ({ p: b, on: on.current })} color={PAL.yellow} normal={[0, 1, 0]} count={160} size={3} />
     </group>
   );
 }

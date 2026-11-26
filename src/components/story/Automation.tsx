@@ -7,8 +7,8 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import { Beam, Engraver, Label, PAL, Sparks } from "../three/kit";
-import LaserMachine from "../three/LaserMachine";
-import { damp, FireMeter, local, smooth, type StoryState } from "./store";
+import LaserMachine, { LENS_Y } from "../three/LaserMachine";
+import { FireMeter, local, MarkPace, smooth, type StoryState } from "./store";
 
 type V2 = [number, number];
 const SERIAL = "SN-260417-0042";
@@ -40,7 +40,7 @@ function code128(x: CanvasRenderingContext2D, x0: number, y0: number, w: number,
 export function AutomationScene({ s, i }: { s: StoryState; i: number }) {
   const eng = useMemo(() => {
     if (typeof document === "undefined") return null;
-    const e = new Engraver(256, { bg: null, mark: "#f2f3f6", glow: "rgba(190,140,255,.95)", aspect: 2.4 });
+    const e = new Engraver(256, { bg: null, mark: "#f2f3f6", glow: "rgba(140,189,255,.95)", aspect: 2.4 });
     const dm: V2[][] = [];
     let r = 17;
     const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
@@ -86,7 +86,7 @@ export function AutomationScene({ s, i }: { s: StoryState; i: number }) {
     return { label, status: makeCanvas(1024, 200), log: makeCanvas(1024, 520) };
   }, []);
   useEffect(() => () => {
-    eng?.texture.dispose();
+    eng?.dispose();
     if (cv) [cv.label, cv.status, cv.log].forEach((k) => k.t.dispose());
   }, [eng, cv]);
 
@@ -96,7 +96,7 @@ export function AutomationScene({ s, i }: { s: StoryState; i: number }) {
     printer: new THREE.MeshPhysicalMaterial({ color: "#e7e8ec", metalness: 0.05, roughness: 0.5, clearcoat: 0.4 }),
     key: new THREE.MeshPhysicalMaterial({ color: "#1d1e22", roughness: 0.55, clearcoat: 0.3 }),
     pedal: new THREE.MeshStandardMaterial({ color: "#f2c230", metalness: 0.3, roughness: 0.45 }),
-    decal: eng ? new THREE.MeshStandardMaterial({ map: eng.texture, transparent: true, alphaTest: 0.2, roughness: 0.8, emissive: "#ffffff", emissiveMap: eng.texture, emissiveIntensity: 0.25, polygonOffset: true, polygonOffsetFactor: -2 }) : null,
+    decal: eng ? new THREE.MeshStandardMaterial({ map: eng.texture, transparent: true, alphaTest: 0.2, roughness: 0.8, emissive: "#ffffff", emissiveMap: eng.heat, emissiveIntensity: 2.6, polygonOffset: true, polygonOffsetFactor: -2 }) : null,
     label: cv ? new THREE.MeshStandardMaterial({ map: cv.label.t, roughness: 0.7 }) : null,
     status: cv ? new THREE.MeshBasicMaterial({ map: cv.status.t, transparent: true, toneMapped: false }) : null,
     log: cv ? new THREE.MeshBasicMaterial({ map: cv.log.t, transparent: true, toneMapped: false }) : null,
@@ -109,11 +109,11 @@ export function AutomationScene({ s, i }: { s: StoryState; i: number }) {
   const keyRef = useRef<THREE.Group>(null);
   const led = useRef<THREE.MeshBasicMaterial>(null);
   const sceneRoot = useRef<THREE.Group>(null);
-  const sm = useRef(0);
   const lastDraw = useRef(-1);
   const fire = useMemo(() => new FireMeter(), []);
+  const timeline = useMemo(() => new MarkPace(), []); // synced to scroll
   const on = useRef(0);
-  const a = useMemo(() => new THREE.Vector3(0, 1.75, 0.55), []);
+  const a = useMemo(() => new THREE.Vector3(0, 2.13 + LENS_Y, 0.55), []); // lens exit
   const b = useMemo(() => new THREE.Vector3(), []);
 
   useFrame((st, dtRaw) => {
@@ -121,8 +121,8 @@ export function AutomationScene({ s, i }: { s: StoryState; i: number }) {
     const dt = Math.min(dtRaw, 0.05);
     const t = local(s, i);
     const inView = t > 0 && t < 1;
-    sm.current = damp(sm.current, Math.min(1, t / 0.66), 10, Math.min(dtRaw, 0.25));
-    const p = sm.current;
+    // the trigger → mark → label → log cycle follows scroll
+    const p = timeline.update(t / 0.66, dt);
 
     const trig = win(p, W.trig), mark = win(p, W.mark), det = win(p, W.detect), pr = win(p, W.print), lg = win(p, W.log);
     // trigger: pedal press + F12 key press
@@ -153,8 +153,8 @@ export function AutomationScene({ s, i }: { s: StoryState; i: number }) {
       STEPS.forEach((name, j) => {
         const cx = 100 + j * 206;
         const done = j < stage || (j === 4 && lg >= 1);
-        x.fillStyle = done ? "rgba(61,255,138,.18)" : j === stage ? "rgba(127,82,255,.35)" : "rgba(255,255,255,.06)";
-        x.strokeStyle = done ? "#3dff8a" : j === stage ? "#9b7bff" : "rgba(255,255,255,.25)";
+        x.fillStyle = done ? "rgba(61,255,138,.18)" : j === stage ? "rgba(82,145,255,.35)" : "rgba(255,255,255,.06)";
+        x.strokeStyle = done ? "#3dff8a" : j === stage ? "#7baaff" : "rgba(255,255,255,.25)";
         x.lineWidth = 3;
         x.beginPath();
         x.roundRect(cx - 88, 30, 176, 70, 35);
@@ -164,7 +164,7 @@ export function AutomationScene({ s, i }: { s: StoryState; i: number }) {
         x.font = "700 26px Arial";
         x.textAlign = "center";
         x.fillText(done ? `${name} ✓` : name, cx, 74);
-        if (j < 4) { x.fillStyle = "rgba(155,123,255,.8)"; x.fillText("→", cx + 103, 74); }
+        if (j < 4) { x.fillStyle = "rgba(123,170,255,.8)"; x.fillText("→", cx + 103, 74); }
       });
       x.font = "600 28px Arial";
       x.fillStyle = "rgba(255,255,255,.75)";
@@ -180,10 +180,10 @@ export function AutomationScene({ s, i }: { s: StoryState; i: number }) {
       x.beginPath();
       x.roundRect(0, 0, 1024, 520, 28);
       x.fill();
-      x.strokeStyle = "rgba(155,123,255,.5)";
+      x.strokeStyle = "rgba(123,170,255,.5)";
       x.lineWidth = 3;
       x.stroke();
-      x.fillStyle = "#b49bff";
+      x.fillStyle = "#9bbfff";
       x.font = "700 30px Arial";
       x.textAlign = "left";
       x.fillText("audit_log.csv", 36, 56);
@@ -201,7 +201,7 @@ export function AutomationScene({ s, i }: { s: StoryState; i: number }) {
       });
       if (lg > 0) {
         const y = 150 + 3 * 48;
-        x.fillStyle = `rgba(127,82,255,${0.35 * lg})`;
+        x.fillStyle = `rgba(82,145,255,${0.35 * lg})`;
         x.fillRect(24, y - 32, 976, 44);
         const full = `2026-11-14 14:32:07  ${SERIAL}  OK    OK     7e10…f4`;
         x.fillStyle = "#ffffff";

@@ -6,8 +6,8 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { Beam, Engraver, glowTexture, Label, PAL, Sparks } from "../three/kit";
-import LaserMachine from "../three/LaserMachine";
-import { damp, FireMeter, itemPresence, local, smooth, type StoryState } from "./store";
+import LaserMachine, { LENS_Y } from "../three/LaserMachine";
+import { damp, FireMeter, itemPresence, local, MarkPace, smooth, type StoryState } from "./store";
 import { sound } from "@/lib/sound";
 
 type V2 = [number, number];
@@ -105,7 +105,7 @@ function drawStep(c: CanvasRenderingContext2D, k: number, p: number, a: number, 
       return { head: h ?? t };
     }
     case 2: {
-      const cols = ["#b49bff", "#ff5ad9", "#ffffff"];
+      const cols = ["#9bbfff", "#5ad0ff", "#ffffff"];
       const segs: V2[][] = [rect(0.18, 0.16, 0.64, 0.6), circ(0.5, 0.46, 0.21), star(0.5, 0.46, 0.11)];
       let head: V2 | null = null;
       segs.forEach((s, j) => { c.strokeStyle = cols[j]; const h = drawPaths(c, [s], (P - j / 3) * 3, W, 7); if (h) head = h; });
@@ -156,7 +156,7 @@ function drawStep(c: CanvasRenderingContext2D, k: number, p: number, a: number, 
       return { head: h1 ?? h2 ?? (bp > 0 && bp < 1 ? [x, 0.68] : null) };
     }
     case 7: caption("ROTARY AXIS · 360° WRAP"); return { head: null };
-    case 8: caption("FLY MARKING · ENCODER-SYNCED"); return { head: null };
+    case 8: caption("FEEDER SIGNAL · NEXT PART, THEN MARK"); return { head: null };
     case 9: {
       caption("I/O · START FROM PEDAL / PLC · DONE SIGNAL");
       c.font = "700 54px Arial"; c.textAlign = "left";
@@ -167,7 +167,7 @@ function drawStep(c: CanvasRenderingContext2D, k: number, p: number, a: number, 
       return { head: h };
     }
     case 10: {
-      caption("MOTHERCAD SDK · MES → LASER");
+      caption("REST API · MES → LASER");
       let head: V2 | null = null;
       for (let j = 0; j < 6; j++) { const h = revealText(c, `ORDER 4471 · SN ${String(j + 1).padStart(4, "0")} · OK`, 0.12, 0.2 + j * 0.1, 46, P * 6 - j, W, "left", 600); if (h) head = h; }
       return { head };
@@ -199,22 +199,22 @@ export function FeaturesScene({ s, i }: { s: StoryState; i: number }) {
     tex.anisotropy = 8;
     return { c, ctx: c.getContext("2d")!, tex };
   }, []);
-  // rotary band + three fly-marking tags
+  // rotary band + three conveyor tags
   const rotEng = useMemo(() => {
     if (typeof document === "undefined") return null;
-    const e = new Engraver(256, { bg: "#141417", mark: "#e9e9ee", glow: "rgba(190,140,255,.95)", aspect: 4 });
+    const e = new Engraver(256, { bg: "#141417", mark: "#e9e9ee", glow: "rgba(140,189,255,.95)", aspect: 4 });
     e.setOps([{ kind: "text", text: "MOTHERCAD · ROTARY · 360° · MOTHERCAD · ROTARY · 360° ·", x: 0.01, y: 0.32, size: 0.2 }, { kind: "path", pts: Array.from({ length: 120 }, (_, k) => [k / 119, 0.68 + Math.sin((k / 119) * Math.PI * 12) * 0.08] as V2), width: 0.03 }]);
     return e;
   }, []);
   const tags = useMemo(() => {
     if (typeof document === "undefined") return [];
     return [0, 1, 2].map((j) => {
-      const e = new Engraver(128, { bg: "#33363d", mark: "#f2f2f4", glow: "rgba(190,140,255,.95)", aspect: 1.8 });
-      e.setOps([{ kind: "text", text: `LOT 0${j + 1}`, x: 0.5, y: 0.38, size: 0.28, align: "center" }, { kind: "text", text: "FLY ✓", x: 0.5, y: 0.72, size: 0.22, align: "center" }]);
+      const e = new Engraver(128, { bg: "#33363d", mark: "#f2f2f4", glow: "rgba(140,189,255,.95)", aspect: 1.8 });
+      e.setOps([{ kind: "text", text: `LOT 0${j + 1}`, x: 0.5, y: 0.38, size: 0.28, align: "center" }, { kind: "text", text: "OK ✓", x: 0.5, y: 0.72, size: 0.22, align: "center" }]);
       return e;
     });
   }, []);
-  useEffect(() => () => { canvas?.tex.dispose(); rotEng?.texture.dispose(); tags.forEach((t) => t.texture.dispose()); }, [canvas, rotEng, tags]);
+  useEffect(() => () => { canvas?.tex.dispose(); rotEng?.dispose(); tags.forEach((t) => t.dispose()); }, [canvas, rotEng, tags]);
 
   const M = useMemo(() => ({
     steel: new THREE.MeshStandardMaterial({ color: "#c3c7cd", metalness: 1, roughness: 0.3 }),
@@ -226,10 +226,10 @@ export function FeaturesScene({ s, i }: { s: StoryState; i: number }) {
     green: new THREE.MeshStandardMaterial({ color: "#1f8f4e", roughness: 0.5 }),
     belt: new THREE.MeshStandardMaterial({ color: "#111214", roughness: 0.85 }),
     mirror: new THREE.MeshStandardMaterial({ color: "#ffffff", metalness: 1, roughness: 0.04 }),
-    tile: new THREE.MeshPhysicalMaterial({ color: "#1b1730", metalness: 0.2, roughness: 0.3, clearcoat: 1 }),
-    plate: canvas ? new THREE.MeshStandardMaterial({ map: canvas.tex, metalness: 0.55, roughness: 0.42, emissive: "#ffffff", emissiveMap: canvas.tex, emissiveIntensity: 0.25 }) : null,
-    rot: rotEng ? new THREE.MeshStandardMaterial({ map: rotEng.texture, metalness: 0.45, roughness: 0.45, emissive: "#ffffff", emissiveMap: rotEng.texture, emissiveIntensity: 0.18 }) : null,
-    tags: tags.map((t) => new THREE.MeshStandardMaterial({ map: t.texture, metalness: 0.5, roughness: 0.45, emissive: "#ffffff", emissiveMap: t.texture, emissiveIntensity: 0.2 })),
+    tile: new THREE.MeshPhysicalMaterial({ color: "#171f30", metalness: 0.2, roughness: 0.3, clearcoat: 1 }),
+    plate: canvas ? new THREE.MeshStandardMaterial({ map: canvas.tex, metalness: 0.55, roughness: 0.42, emissive: "#ffffff", emissiveMap: canvas.tex, emissiveIntensity: 0.04 }) : null,
+    rot: rotEng ? new THREE.MeshStandardMaterial({ map: rotEng.texture, metalness: 0.45, roughness: 0.45, emissive: "#ffffff", emissiveMap: rotEng.heat, emissiveIntensity: 2.6 }) : null,
+    tags: tags.map((t) => new THREE.MeshStandardMaterial({ map: t.texture, metalness: 0.5, roughness: 0.45, emissive: "#ffffff", emissiveMap: t.heat, emissiveIntensity: 2.6 })),
   }), [canvas, rotEng, tags]);
   useEffect(() => () => Object.values(M).flat().forEach((m) => (m as THREE.Material | null)?.dispose()), [M]);
 
@@ -253,7 +253,8 @@ export function FeaturesScene({ s, i }: { s: StoryState; i: number }) {
   const pedalTop = useRef<THREE.Mesh>(null);
   const pulses = useRef<(THREE.Sprite | null)[]>([]);
   const sm = useRef(0.2);
-  const last = useRef<{ f: number; k: number; out: StepOut }>({ f: -1, k: -1, out: { head: null } });
+  const last = useRef<{ f: number; k: number; pk: number; out: StepOut }>({ f: -1, k: -1, pk: -1, out: { head: null } });
+  const paces = useMemo(() => Array.from({ length: N }, () => new MarkPace()), []);
   const fire = useMemo(() => new FireMeter(), []);
   const on = useRef(0), red = useRef(0);
   const a = useMemo(() => new THREE.Vector3(0, 1.18, 0), []);
@@ -269,13 +270,16 @@ export function FeaturesScene({ s, i }: { s: StoryState; i: number }) {
     sm.current = damp(sm.current, s.lib.feature, 10, Math.min(dtRaw, 0.25));
     const f = sm.current;
     const k = Math.max(0, Math.min(N - 1, Math.floor(f)));
-    const p = f - k;
     if (inView && k !== last.current.k) { if (last.current.k >= 0) sound?.whoosh(); last.current.k = k; }
+    // each step's demo follows scroll
+    for (let j = Math.max(0, k - 1); j <= Math.min(N - 1, k + 1); j++) paces[j].update(f - j, dt);
+    const p = paces[k].value;
 
-    // plate artwork: redraw only while scrolling
+    // plate artwork: redraw only while something changes
     let out: StepOut = { head: null };
-    if (Math.abs(f - last.current.f) > 0.0004) {
+    if (Math.abs(f - last.current.f) > 0.0004 || Math.abs(p - last.current.pk) > 0.0004) {
       last.current.f = f;
+      last.current.pk = p;
       const { ctx, c } = canvas;
       ctx.globalAlpha = 1;
       ctx.fillStyle = BG;
@@ -283,7 +287,7 @@ export function FeaturesScene({ s, i }: { s: StoryState; i: number }) {
       for (let j = Math.max(0, k - 1); j <= Math.min(N - 1, k + 1); j++) {
         const pres = itemPresence(j + 0.5 - f);
         if (pres < 0.01) continue;
-        const o = drawStep(ctx, j, f - j, pres, c.width);
+        const o = drawStep(ctx, j, paces[j].value, pres, c.width);
         if (j === k) out = o;
       }
       ctx.globalAlpha = 1;
@@ -373,7 +377,7 @@ export function FeaturesScene({ s, i }: { s: StoryState; i: number }) {
           <mesh material={M.steel} position={[-0.6, 0.36, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.06, 0.16, 0.2, 24]} /></mesh>
         </group>
 
-        {/* 8: conveyor with encoder for fly marking */}
+        {/* 8: conveyor bringing parts in on the feeder signal */}
         <group ref={setP(8)}>
           <mesh material={M.belt} position={[0, 0.07, 0]}><boxGeometry args={[2.5, 0.04, 0.5]} /></mesh>
           {[-0.28, 0.28].map((z) => <mesh key={z} material={M.alu} position={[0, 0.08, z]}><boxGeometry args={[2.5, 0.08, 0.04]} /></mesh>)}
@@ -401,7 +405,7 @@ export function FeaturesScene({ s, i }: { s: StoryState; i: number }) {
           <group key={j} position={[j ? 0.42 : -0.42, 1.38, 0.35]}>
             <mesh ref={(m) => { mirrors.current[j] = m; }} material={M.mirror}><boxGeometry args={[0.16, 0.11, 0.008]} /></mesh>
             <mesh material={M.black} position={[0, -0.09, 0]}><cylinderGeometry args={[0.025, 0.025, 0.12, 12]} /></mesh>
-            <Label text={j ? "Y mirror" : "X mirror"} color="#b49bff" width={0.22} position={[0, 0.12, 0]} />
+            <Label text={j ? "Y mirror" : "X mirror"} color="#9bbfff" width={0.22} position={[0, 0.12, 0]} />
           </group>
         ))}
       </group>
@@ -413,7 +417,7 @@ export function FeaturesScene({ s, i }: { s: StoryState; i: number }) {
 
       {/* 2: pen layers */}
       <group ref={setP(2)}>
-        {[["#b49bff", "Pen 1"], ["#ff5ad9", "Pen 2"], ["#ffffff", "Pen 3"]].map(([col, t], j) => (
+        {[["#9bbfff", "Pen 1"], ["#5ad0ff", "Pen 2"], ["#ffffff", "Pen 3"]].map(([col, t], j) => (
           <group key={t} position={[-1.3, 1.3 - j * 0.3, 0.3]}>
             <mesh><boxGeometry args={[0.1, 0.1, 0.02]} /><meshBasicMaterial color={col} toneMapped={false} /></mesh>
             <Label text={t} color="#ffffff" width={0.3} position={[0.26, 0, 0]} />
@@ -436,14 +440,14 @@ export function FeaturesScene({ s, i }: { s: StoryState; i: number }) {
         <mesh geometry={tubes[1]} material={M.black} />
       </group>
 
-      {/* 10: MES server feeding jobs over the SDK */}
+      {/* 10: MES server feeding jobs over the REST API */}
       <group ref={setP(10)}>
         <group position={[-1.55, 0.55, -0.85]}>
           <mesh material={M.black}><boxGeometry args={[0.55, 1.3, 0.6]} /></mesh>
           {Array.from({ length: 7 }, (_, j) => (
             <group key={j} position={[0, 0.5 - j * 0.16, 0.302]}>
               <mesh material={M.alu}><boxGeometry args={[0.5, 0.12, 0.004]} /></mesh>
-              <mesh position={[0.18, 0, 0.004]}><circleGeometry args={[0.012, 10]} /><meshBasicMaterial color={j % 3 ? "#3dff8a" : "#9b7bff"} toneMapped={false} /></mesh>
+              <mesh position={[0.18, 0, 0.004]}><circleGeometry args={[0.012, 10]} /><meshBasicMaterial color={j % 3 ? "#3dff8a" : "#7baaff"} toneMapped={false} /></mesh>
             </group>
           ))}
           <Label text="MES" color="#ffffff" width={0.18} position={[0, 0.78, 0.31]} />
@@ -459,7 +463,7 @@ export function FeaturesScene({ s, i }: { s: StoryState; i: number }) {
 
       <group rotation={[0, -0.35, 0]}>
         <LaserMachine position={[0, 1.6, 0]} reach={1.3} drop={1.85} armAngle={i % 2 ? 0.8 : -0.8} />
-        <object3D ref={lens} position={[0, 1.2, 0]} />
+        <object3D ref={lens} position={[0, 1.6 + LENS_Y, 0]} /> {/* lens exit */}
       </group>
       </group>
       <pointLight position={[1.6, 2.2, 2.4]} intensity={8} color="#ffffff" distance={9} />

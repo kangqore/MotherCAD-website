@@ -14,6 +14,7 @@ export default function SoundToggle({ className = "" }: { className?: string }) 
 
   return (
     <button
+      data-sound-toggle
       onClick={() => sound.toggle()}
       aria-pressed={on}
       aria-label={on ? "Turn sound off" : "Turn sound on"}

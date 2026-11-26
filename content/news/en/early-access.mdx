@@ -1,0 +1,27 @@
+---
+title: "MotherCAD Early Access: Mark, Label and Log in One Press"
+date: "2026-11-26"
+tag: "Announcement"
+excerpt: "MotherCAD replaces EZCAD-class marking software and adds the production transaction: one trigger marks the part, prints its label and writes a tamper-evident record."
+---
+
+MotherCAD is laser marking software for fiber, MOPA, UV and CO₂ lasers, built by Kangqore. It is now in early access for Windows and macOS.
+
+## What makes it different
+
+Most marking software stops when the laser does. On a real line, someone then prints a matching label by hand, and the record of what was marked lives in a spreadsheet, if anywhere. MotherCAD treats the whole thing as one **production transaction**:
+
+- **Reserve before marking.** The serial and label data are fixed and recorded before the laser fires.
+- **Completion is a signal.** MotherCAD waits for the controller to report that it has finished, never a fixed delay.
+- **Print only after a confirmed mark.** A failed, timed-out or stopped mark never prints a label.
+- **Every outcome is recorded.** A reserved serial is never reused, and the audit log is hash-chained so changes are visible.
+
+## What works today
+
+- Design Studio: text, shapes, QR, DataMatrix and other barcodes, SVG / DXF / PLT / AI import, images, hatch fills, layers with their own laser settings, and an open `.mcad` job format.
+- Controllers: JCZ / EZCAD2 LMC galvo boards over USB, plus Ruida, Epilog and GRBL machines.
+- Production fields such as `{serial}`, `{date}` and `{csv:Column}`, filled in at mark time.
+
+## Getting it
+
+Early-access users get an installer and a **30-day trial with everything in Pro**. Ask for yours from the [download page](/en/download), or write to hello@mothercad.com.

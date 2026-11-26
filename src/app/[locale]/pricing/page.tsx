@@ -1,14 +1,17 @@
+import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Check } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import HeroArt from "@/components/HeroArt";
 import { CtaBand } from "@/components/Sections";
+import { mail } from "@/lib/brand";
 
 type Plan = { name: string; price: string; note: string; features: string[] };
 
-export async function generateMetadata() {
-  const t = await getTranslations("pricing");
-  return { title: t("title") };
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "pricing" });
+  return { title: t("title"), description: t("subtitle"), alternates: { canonical: `/${locale}/pricing`, languages: { en: "/en/pricing", hi: "/hi/pricing" } } };
 }
 
 export default async function PricingPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -27,7 +30,7 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
           <div className="mt-14 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
             {plans.map((p, i) => {
               const featured = i === 2;
-              const cta = i === 0 ? { label: t("trial"), href: "/download" } : i === 3 ? { label: t("contact"), href: "/pricing#contact" } : { label: t("buy"), href: "/pricing#buy" };
+              const cta = i === 0 ? { label: t("trial"), href: "/download" } : i === 3 ? { label: t("contact"), href: mail("MotherCAD Enterprise enquiry") } : { label: t("buy"), href: mail(`MotherCAD ${p.name} licence`) };
               return (
                 <div key={p.name} className={`flex flex-col rounded-xl p-7 backdrop-blur ${featured ? "bg-white/[.12] ring-2 ring-[#00dcfd]/70" : "bg-black/40 ring-1 ring-white/10"}`}>
                   <div className="flex items-center justify-between">
@@ -39,14 +42,18 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
                   <ul className="mt-8 flex-1 space-y-3">
                     {p.features.map((f) => <li key={f} className="flex gap-2"><Check size={18} className="mt-1 shrink-0" /> {f}</li>)}
                   </ul>
-                  <Link href={cta.href} className={`btn mt-8 justify-center ${featured ? "btn-white" : "btn-outline-light"}`}>{cta.label}</Link>
+                  {cta.href.startsWith("mailto:") ? (
+                    <a href={cta.href} className={`btn mt-8 justify-center ${featured ? "btn-white" : "btn-outline-light"}`}>{cta.label}</a>
+                  ) : (
+                    <Link href={cta.href} className={`btn mt-8 justify-center ${featured ? "btn-white" : "btn-outline-light"}`}>{cta.label}</Link>
+                  )}
                 </div>
               );
             })}
           </div>
         </div>
       </section>
-      <section className="bg-white py-20 text-ink">
+      <section id="faq" className="scroll-mt-20 bg-white py-20 text-ink">
         <div className="container-k max-w-3xl">
           <h2 className="text-3xl font-semibold">{t("faqTitle")}</h2>
           <div className="mt-8 divide-y divide-black/10 border-y border-black/10">

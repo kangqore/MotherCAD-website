@@ -24,7 +24,7 @@ Open http://localhost:3000.
 
 | Path | What it is |
 |---|---|
-| `src/app/[locale]/` | Pages: home, download, pricing, news |
+| `src/app/[locale]/` | Pages: home, download, pricing, news list and posts |
 | `src/components/` | Navbar, hero, sections, footer |
 | `src/components/story/` | Cinematic 3D scroll chapters |
 | `src/components/three/` | Shared 3D kit and the laser machine model |
@@ -32,9 +32,19 @@ Open http://localhost:3000.
 | `content/news/` | News posts (MDX) |
 | `public/brand/` | Logos and favicon sources |
 
-## Placeholders to replace before launch
+## Site facts in one place
 
-- Prices on the pricing page
-- Installer download links (Windows / macOS)
-- Customer and partner names
-- Interface mock-up in the "MotherCAD interface" chapter (should match the real UI)
+`src/lib/brand.ts` holds the contact email, installer links and social profiles.
+
+- **Installer links** are empty while MotherCAD is in early access, so download buttons ask for access by email. Fill in `downloads.windows` / `downloads.mac` and every button switches to a real download.
+- **Social icons** only appear for profiles that are filled in.
+
+## Before launch
+
+- Confirm `hello@mothercad.com` is a working inbox (contact, sales and early-access links all use it).
+- Prices on the pricing page (₹, one-time).
+- Privacy policy, terms and refund policy pages (needed before taking payments).
+
+## Keep the site truthful
+
+Every feature the site names must exist in the software (`kangqore/MotherCAD`). When the software gains or changes a feature, update the story copy in `messages/en.json` and `messages/hi.json`, and the interface mock-up in `src/components/story/Interface.tsx`.

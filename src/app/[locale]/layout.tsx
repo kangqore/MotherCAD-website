@@ -7,6 +7,7 @@ import { routing } from "@/i18n/routing";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import EqoreAssistant from "@/components/EqoreAssistant";
+import { brand } from "@/lib/brand";
 import "../globals.css";
 
 // Display font: Archivo Expanded as a free stand-in for "Epic Pro".
@@ -15,10 +16,26 @@ const display = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono-jb" });
 const deva = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--font-deva" });
 
-export const metadata: Metadata = {
-  title: { default: "MotherCAD — Laser Marking & Galvo Control Software", template: "%s | MotherCAD" },
-  description: "MotherCAD is laser marking, engraving and galvo control software for fiber, CO₂ and UV lasers.",
+const description =
+  "Laser marking software for fiber, MOPA, UV and CO₂ lasers. Design, mark, print the matching label and log every part in one press. Drives JCZ / EZCAD2 LMC galvo boards, Ruida, Epilog and GRBL.";
+
+const base: Metadata = {
+  metadataBase: new URL(brand.url),
+  title: { default: "MotherCAD: Laser Marking Software for Fiber, MOPA, UV and CO₂", template: "%s | MotherCAD" },
+  description,
+  applicationName: "MotherCAD",
+  openGraph: { type: "website", siteName: "MotherCAD", title: "MotherCAD: laser marking software", description },
+  twitter: { card: "summary_large_image", title: "MotherCAD: laser marking software", description },
 };
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  return {
+    ...base,
+    alternates: { canonical: `/${locale}`, languages: { en: "/en", hi: "/hi", "x-default": "/en" } },
+    openGraph: { ...base.openGraph, locale: locale === "hi" ? "hi_IN" : "en_IN" },
+  };
+}
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
