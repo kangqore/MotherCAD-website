@@ -141,3 +141,9 @@ h1, h2, .font-display {
 .eqore-dot { width: 6px; height: 6px; border-radius: 50%; background: #d2e2ff; animation: cta-pulse 1s ease-in-out infinite; }
 .eqore-dot:nth-child(2) { animation-delay: .15s; } .eqore-dot:nth-child(3) { animation-delay: .3s; }
 @media (prefers-reduced-motion: reduce) { .holo-figure, .holo-img, .holo-lines, .holo-dust, .eqore-dot { animation: none; } }
+
+/* login showcase */
+@keyframes reel { from { width: 0%; } to { width: 100%; } }
+@keyframes chip-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.chip-float { animation: chip-float 4.5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .chip-float { animation: none; } }

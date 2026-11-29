@@ -5,7 +5,6 @@ import { Globe, Menu, X } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { mail } from "@/lib/brand";
 import Logo from "./Logo";
-import SoundToggle from "./SoundToggle";
 
 export default function Navbar() {
   const t = useTranslations("nav");
@@ -16,10 +15,9 @@ export default function Navbar() {
 
   const items = [
     { label: t("features"), href: "/#story" },
-    { label: t("hardware"), href: "/#hardware" },
     { label: t("pricing"), href: "/pricing" },
-    { label: t("download"), href: "/download" },
     { label: t("news"), href: "/news" },
+    { label: t("community"), href: "/community" },
   ];
   const contact = mail("MotherCAD enquiry");
 
@@ -36,12 +34,12 @@ export default function Navbar() {
           <Link href={pathname} locale={other} className="flex items-center gap-1.5 text-[17px] text-white/85 hover:text-white" aria-label={t("language")}>
             <Globe size={18} /> {other === "hi" ? "हिन्दी" : "English"}
           </Link>
-          <SoundToggle />
+          <Link href="/account" className="whitespace-nowrap rounded-full border border-white/25 px-5 py-[7px] text-[16px] text-white/85 transition hover:border-white/50 hover:text-white">{t("login")}</Link>
           <Link href="/download" className="btn btn-logo whitespace-nowrap !px-5 xl:!px-8 !py-[9px] !text-[16px] xl:!text-[17px]">{t("getStarted")}</Link>
         </nav>
 
         <div className="flex items-center gap-3 xl:hidden">
-          <SoundToggle className="!px-3" />
+          <Link href="/account" className="rounded-full border border-white/25 px-3 py-[5px] text-[14px] text-white/85">{t("login")}</Link>
           <button className="text-white" onClick={() => setOpen(!open)} aria-label={t("menu")} aria-expanded={open}>
             {open ? <X /> : <Menu />}
           </button>

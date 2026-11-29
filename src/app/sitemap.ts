@@ -5,7 +5,7 @@ import { getAllNews } from "@/lib/news";
 
 // Every page in every language, with its translations linked.
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = ["", "/download", "/pricing", "/news", ...getAllNews("en").map((n) => `/news/${n.slug}`)];
+  const pages = ["", "/download", "/pricing", "/news", "/community", ...getAllNews("en").map((n) => `/news/${n.slug}`)];
   const news = new Map(getAllNews("en").map((n) => [`/news/${n.slug}`, n.date]));
   return pages.flatMap((page) =>
     routing.locales.map((locale) => ({

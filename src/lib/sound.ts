@@ -1,7 +1,6 @@
 "use client";
 // Procedural sound engine (Web Audio). No audio files: every sound is synthesised.
-// Sound is ON by default. Browsers only allow audio after a user gesture, so it starts at the visitor's
-// first click, tap or key press anywhere. The SOUND button turns it off/on; the choice is remembered.
+// Sound is OFF by default. One press of the sound button turns it on, the next turns it off.
 
 type Listener = (on: boolean) => void;
 
@@ -25,28 +24,8 @@ class SoundEngine {
   private music: HTMLAudioElement | null = null;
   private musicGain: GainNode | null = null;
   enabled = false;
-  /** the visitor's choice (on unless they turned it off before) */
-  wanted = true;
-
-  constructor() {
-    try { this.wanted = localStorage.getItem("mothercad-sound") !== "off"; } catch { /* storage blocked: keep default */ }
-    // Every gesture browsers accept as permission (scrolling is not one) starts the sound, synchronously,
-    // until it is actually running. Clicks on the SOUND button itself are handled by the button.
-    const GESTURES = ["pointerdown", "pointerup", "click", "touchend", "keydown"];
-    const unlock = (e: Event) => {
-      if ((e.target as Element | null)?.closest?.("[data-sound-toggle]")) return;
-      if (!this.wanted) return;
-      this.enable();
-      if (this.ctx?.state === "running") GESTURES.forEach((ev) => window.removeEventListener(ev, unlock, true));
-    };
-    GESTURES.forEach((ev) => window.addEventListener(ev, unlock, true));
-    // Some browsers allow sound without a gesture (e.g. a site you visit often): try straight away.
-    if (this.wanted) setTimeout(() => this.enable(), 0);
-  }
-
-  private save() {
-    try { localStorage.setItem("mothercad-sound", this.wanted ? "on" : "off"); } catch { /* ignore */ }
-  }
+  /** OFF by default on every visit; only the sound button turns it on or off */
+  wanted = false;
 
   /** subscribers get the visitor's choice right away and on every change */
   subscribe(fn: Listener) {
@@ -141,28 +120,35 @@ class SoundEngine {
 
   /** synchronous on purpose: browsers only allow audio to start inside the gesture's own call */
   enable() {
+    // switch state first, so the button turns blue even if the browser's audio fails to start
     this.wanted = true;
-    this.save();
-    if (!this.ctx) this.build();
-    void this.ctx!.resume();
-    // effects at 100 → master 0.55; music at 40 on the same scale
-    this.master!.gain.setTargetAtTime(0.55, this.ctx!.currentTime, 0.15);
-    this.musicGain!.gain.setTargetAtTime(0.55 * MUSIC_VOLUME, this.ctx!.currentTime, 0.6);
-    this.music?.play().catch(() => {}); // blocked before a gesture: retried on the next one
     this.enabled = true;
     this.listeners.forEach((l) => l(true));
-    this.click();
+    try {
+      if (!this.ctx) this.build();
+      void this.ctx!.resume();
+      // effects at 100 → master 0.55; music at 40 on the same scale
+      this.master!.gain.setTargetAtTime(0.55, this.ctx!.currentTime, 0.15);
+      this.musicGain!.gain.setTargetAtTime(0.55 * MUSIC_VOLUME, this.ctx!.currentTime, 0.6);
+      this.music?.play().catch(() => {});
+      this.click();
+    } catch (e) {
+      console.warn("Sound could not start", e);
+    }
   }
 
   disable() {
     this.wanted = false;
-    this.save();
-    if (this.ctx && this.master) this.master.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.1);
-    if (this.ctx && this.musicGain) this.musicGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.25);
-    const m = this.music;
-    if (m) setTimeout(() => { if (!this.enabled) m.pause(); }, 900);
     this.enabled = false;
     this.listeners.forEach((l) => l(false));
+    try {
+      if (this.ctx && this.master) this.master.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.1);
+      if (this.ctx && this.musicGain) this.musicGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.25);
+      const m = this.music;
+      if (m) setTimeout(() => { if (!this.enabled) m.pause(); }, 900);
+    } catch (e) {
+      console.warn("Sound could not stop cleanly", e);
+    }
   }
 
   toggle() {

@@ -1,0 +1,143 @@
+"use client";
+// MotherCAD accounts on the website: the same Supabase accounts server the app signs in to.
+// Only the publishable (public) key is used here; every table is protected by row-level security.
+
+export const AUTH_URL = process.env.NEXT_PUBLIC_AUTH_URL ?? "https://yyhjufjeealqkoytqjoz.supabase.co";
+const AUTH_KEY = process.env.NEXT_PUBLIC_AUTH_KEY ?? "sb_publishable_q_Nu3poF165I3ob96bqHkw_B06WQAsj";
+const STORE = "mothercad-session";
+
+export type Session = { access_token: string; refresh_token: string; expires_at: number; email: string };
+export type Profile = { full_name?: string; email?: string; phone?: string; employee_number?: string };
+export type Device = { id: string; name?: string; os?: string; kind?: string; last_seen?: string; revoked_at?: string | null };
+
+async function call<T>(method: string, path: string, body?: unknown, token?: string, extra: Record<string, string> = {}): Promise<T> {
+  let r: Response;
+  try {
+    r = await fetch(AUTH_URL + path, {
+      method,
+      headers: { apikey: AUTH_KEY, "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}), ...extra },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    throw new Error("Can't reach the accounts server. Check your internet connection and try again.");
+  }
+  const data = r.status === 204 ? {} : await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(friendly(r.status, data));
+  return data as T;
+}
+
+function friendly(status: number, d: Record<string, unknown>): string {
+  const raw = String(d.error_description ?? d.msg ?? d.message ?? d.error ?? "");
+  if (/invalid login credentials/i.test(raw)) return "That email and password don't match. Check them, or reset your password.";
+  if (/email not confirmed/i.test(raw)) return "Confirm your email first: open the link we sent you, then log in.";
+  if (/already registered/i.test(raw)) return "An account with this email already exists. Log in instead, or reset your password.";
+  if (/phone/i.test(raw) && status === 500) return "Check the phone number: it needs its country code (7 to 15 digits).";
+  if (status === 429) return "Too many tries. Wait a minute, then try again.";
+  return raw || `Something went wrong (${status}). Try again.`;
+}
+
+function save(s: Session | null) {
+  try {
+    if (s) localStorage.setItem(STORE, JSON.stringify(s));
+    else localStorage.removeItem(STORE);
+  } catch { /* storage blocked: session lasts for this page only */ }
+}
+
+type TokenReply = { access_token: string; refresh_token: string; expires_in: number; user?: { email?: string } };
+const toSession = (t: TokenReply, email: string): Session => ({
+  access_token: t.access_token, refresh_token: t.refresh_token, expires_at: Date.now() / 1000 + t.expires_in, email: t.user?.email ?? email,
+});
+
+export async function signIn(email: string, password: string) {
+  const s = toSession(await call<TokenReply>("POST", "/auth/v1/token?grant_type=password", { email, password }), email);
+  save(s);
+  return s;
+}
+
+export async function resetPassword(email: string) {
+  await call("POST", "/auth/v1/recover", { email });
+}
+
+/** the saved session, refreshed if it has expired; null when signed out */
+export async function currentSession(): Promise<Session | null> {
+  let s: Session | null = null;
+  try { s = JSON.parse(localStorage.getItem(STORE) ?? "null"); } catch { return null; }
+  if (!s) return null;
+  if (s.expires_at - 60 > Date.now() / 1000) return s;
+  try {
+    const t = await call<TokenReply>("POST", "/auth/v1/token?grant_type=refresh_token", { refresh_token: s.refresh_token });
+    const n = toSession(t, s.email);
+    save(n);
+    return n;
+  } catch {
+    save(null);
+    return null;
+  }
+}
+
+export async function signOut(s: Session) {
+  save(null);
+  await call("POST", "/auth/v1/logout", {}, s.access_token).catch(() => {});
+}
+
+/** the signed-in user's id, read from the access token (profiles can include organisation members) */
+export function userId(s: Session) {
+  try {
+    const b = s.access_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return encodeURIComponent(JSON.parse(atob(b)).sub ?? "");
+  } catch {
+    return "";
+  }
+}
+
+export async function loadAccount(s: Session) {
+  const [profiles, devices] = await Promise.all([
+    call<Profile[]>("GET", `/rest/v1/profiles?select=*&id=eq.${userId(s)}`, undefined, s.access_token).catch(() => [] as Profile[]),
+    call<Device[]>("GET", "/rest/v1/devices?select=id,name,os,kind,last_seen,revoked_at&order=last_seen.desc", undefined, s.access_token).catch(() => [] as Device[]),
+  ]);
+  return { profile: profiles[0] ?? {}, devices: devices.filter((d) => !d.revoked_at) };
+}
+
+/** version of public/legal/privacy.txt; the app has its own copy and kPrivacyVersion (app/account.hpp) */
+export const PRIVACY_VERSION = "v0.1.0";
+
+export type SignUp = { fullName: string; company?: string; address: string; altPhone?: string; email: string; employeeNumber: string; phone: string; password: string };
+
+/** Creates the account. Returns a session when the server signs the user straight in, or null when it
+ *  first sends a confirmation email. */
+export async function signUp(p: SignUp): Promise<Session | null> {
+  const r = await call<Partial<TokenReply>>("POST", "/auth/v1/signup", {
+    email: p.email,
+    password: p.password,
+    data: {
+      full_name: p.fullName, employee_number: p.employeeNumber, phone: p.phone, privacy_version: PRIVACY_VERSION,
+      // kept with the account (user metadata) until the profiles table has columns for them
+      ...(p.company ? { company: p.company } : {}),
+      address: p.address,
+      ...(p.altPhone ? { alt_phone: p.altPhone } : {}),
+    },
+  });
+  if (!r.access_token) return null;
+  const s = toSession(r as TokenReply, p.email);
+  save(s);
+  return s;
+}
+
+/** same rules as the app (checkPassword / normalizePhone / checkPhone in app/account.cpp) */
+export const checkPassword = (p: string) =>
+  p.length < 8 ? "pwLength" : !/\p{L}/u.test(p) || !/\d/.test(p) ? "pwMix" : "";
+
+export function normalizePhone(code: string, number: string) {
+  const raw = number.trim();
+  const own = raw.startsWith("+") || raw.startsWith("00");
+  let n = raw.replace(/\D/g, "");
+  if (own) return "+" + (raw.startsWith("00") ? n.slice(2) : n);
+  n = n.replace(/^0+/, "");
+  return n ? "+" + code.replace(/\D/g, "") + n : "";
+}
+
+export const validPhone = (e164: string) => /^\+[1-9][0-9]{6,14}$/.test(e164);
+
+/** a request to the accounts server's database (REST), signed in when a session is given */
+export const rest = <T>(method: string, path: string, body?: unknown, s?: Session | null, extra?: Record<string, string>) =>
+  call<T>(method, "/rest/v1/" + path, body, s?.access_token, extra);
