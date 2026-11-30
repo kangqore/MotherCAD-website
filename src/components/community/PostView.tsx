@@ -38,7 +38,7 @@ export default function PostView({ id }: { id: string }) {
   const mine = isMine(session ?? null, p.author_id);
   const isQuestion = p.type === "question" || p.type === "problem";
   const ordered = [...replies].sort((a, b) => (b.id === p.accepted_reply ? 1 : 0) - (a.id === p.accepted_reply ? 1 : 0) || b.score - a.score);
-  const toLogin = () => router.push(`/account?next=${encodeURIComponent(location.pathname.replace(/^\/(en|hi)/, "") + location.search)}`);
+  const toLogin = () => router.push(`/account?next=${encodeURIComponent(location.pathname.replace(/^\/(en|hi)(?=\/|$)/, "") + location.search)}`);
 
   async function send(e: React.FormEvent) {
     e.preventDefault();

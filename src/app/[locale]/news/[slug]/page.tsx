@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { alternatesFor } from "@/lib/paths";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -14,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale, slug } = await params;
   const post = getNews(locale, slug);
   if (!post) return {};
-  return { title: post.meta.title, description: post.meta.excerpt, alternates: { canonical: `/${locale}/news/${slug}` }, openGraph: { type: "article", title: post.meta.title, description: post.meta.excerpt, publishedTime: post.meta.date } };
+  return { title: post.meta.title, description: post.meta.excerpt, alternates: alternatesFor(locale, `/news/${slug}`), openGraph: { type: "article", title: post.meta.title, description: post.meta.excerpt, publishedTime: post.meta.date } };
 }
 
 export default async function NewsPost({ params }: { params: Promise<{ locale: string; slug: string }> }) {

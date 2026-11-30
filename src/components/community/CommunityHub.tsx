@@ -48,7 +48,7 @@ export default function CommunityHub({ prefill }: { prefill?: { type?: string; t
     return [...n.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([g]) => g);
   }, [posts]);
 
-  const toLogin = () => router.push(`/account?next=${encodeURIComponent(location.pathname.replace(/^\/(en|hi)/, "") + location.search)}`);
+  const toLogin = () => router.push(`/account?next=${encodeURIComponent(location.pathname.replace(/^\/(en|hi)(?=\/|$)/, "") + location.search)}`);
   const startTopic = (k: TopicType) => {
     setComposeType(k);
     document.getElementById("composer")?.scrollIntoView({ behavior: "smooth", block: "center" });

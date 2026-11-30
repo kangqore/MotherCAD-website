@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { alternatesFor } from "@/lib/paths";
 import { Archivo, JetBrains_Mono, Noto_Sans_Devanagari } from "next/font/google";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   return {
     ...base,
-    alternates: { canonical: `/${locale}`, languages: { en: "/en", hi: "/hi", "x-default": "/en" } },
+    alternates: alternatesFor(locale),
     openGraph: { ...base.openGraph, locale: locale === "hi" ? "hi_IN" : "en_IN" },
   };
 }

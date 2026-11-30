@@ -41,7 +41,7 @@ Open http://localhost:3000.
 
 ## Before launch
 
-- Confirm `hello@mothercad.com` is a working inbox (contact, sales and early-access links all use it).
+- `support@mothercad.com` (GoDaddy Email) receives contact, sales, community and early-access emails.
 - Prices on the pricing page (₹, one-time).
 - Privacy policy, terms and refund policy pages (needed before taking payments).
 

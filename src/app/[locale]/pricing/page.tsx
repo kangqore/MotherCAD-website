@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { alternatesFor } from "@/lib/paths";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Check } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -11,7 +12,7 @@ type Plan = { name: string; price: string; note: string; features: string[] };
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "pricing" });
-  return { title: t("title"), description: t("subtitle"), alternates: { canonical: `/${locale}/pricing`, languages: { en: "/en/pricing", hi: "/hi/pricing" } } };
+  return { title: t("title"), description: t("subtitle"), alternates: alternatesFor(locale, "/pricing") };
 }
 
 export default async function PricingPage({ params }: { params: Promise<{ locale: string }> }) {
