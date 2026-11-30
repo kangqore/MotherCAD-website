@@ -100,7 +100,7 @@ export async function loadAccount(s: Session) {
 }
 
 /** version of public/legal/privacy.txt; the app has its own copy and kPrivacyVersion (app/account.hpp) */
-export const PRIVACY_VERSION = "v0.2.0";
+export const PRIVACY_VERSION = "v0.1.0";
 
 export type SignUp = { fullName: string; company?: string; address: string; altPhone?: string; email: string; employeeNumber: string; phone: string; password: string };
 
