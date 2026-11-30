@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowBigDown, ArrowBigUp, Bug, Lightbulb, MessageCircle, MessagesSquare, PenLine } from "lucide-react";
+import { ArrowBigDown, ArrowBigUp, Bug, EyeOff, Lightbulb, MessageCircle, MessagesSquare, PenLine } from "lucide-react";
 import { currentSession, type Session } from "@/lib/auth";
-import { safeMedia, vote, type Media, type TopicType } from "@/lib/community";
+import { safeImage, safeMedia, vote, type Media, type TopicType } from "@/lib/community";
 
 export function useSession() {
   const [s, setS] = useState<Session | null | undefined>(undefined); // undefined = still checking
@@ -29,7 +29,16 @@ export function TypeBadge({ type }: { type: TopicType }) {
   );
 }
 
-export function Avatar({ name, size = 36 }: { name: string; size?: number }) {
+export function Avatar({ name, size = 36, url }: { name: string; size?: number; url?: string | null }) {
+  const photo = safeImage(url);
+  const [broken, setBroken] = useState<string | null>(null); // a photo that failed to load shows initials instead
+  if (name === "Anonymous member") {
+    return <span className="flex shrink-0 items-center justify-center rounded-full bg-white/10 text-white/60" style={{ width: size, height: size }}><EyeOff size={size * 0.45} /></span>;
+  }
+  if (photo && broken !== photo) {
+    // eslint-disable-next-line @next/next/no-img-element -- uploaded profile photo
+    return <img src={photo} alt="" width={size} height={size} onError={() => setBroken(photo)} className="shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />;
+  }
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || "M";
   // a stable hue per name, kept in the site's blue family
   let h = 0;

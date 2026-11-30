@@ -17,9 +17,9 @@ const EMOJI = ["😀", "😂", "😍", "🤩", "😎", "🤔", "😮", "😅", "
 type Pending = { id: string; kind: Media["kind"]; preview: string; media?: Media; failed?: boolean };
 
 /** X-style box at the top of the feed: a quick post, or a titled question / problem / feature / feedback. */
-export default function Composer({ session, name, type, setType, prefill, onPosted, groupId }: {
+export default function Composer({ session, name, type, setType, prefill, onPosted, groupId, avatar }: {
   session: Session | null | undefined; name: string; type: TopicType; setType: (t: TopicType) => void;
-  prefill?: { title?: string; body?: string }; onPosted: (p: Post) => void; groupId?: string;
+  prefill?: { title?: string; body?: string }; onPosted: (p: Post) => void; groupId?: string; avatar?: string | null;
 }) {
   const t = useTranslations("community");
   const [title, setTitle] = useState(prefill?.title?.replace(/^(Problem|Feature|Feedback):\s*$/i, "") ?? "");
@@ -116,7 +116,7 @@ export default function Composer({ session, name, type, setType, prefill, onPost
         })}
       </div>
       <div className="mt-4 flex gap-3">
-        <Avatar name={name} size={40} />
+        <Avatar name={name} url={avatar} size={40} />
         <div className="min-w-0 flex-1 space-y-3">
           {!short && <input className={field} placeholder={t(`titlePh.${type}`)} value={title} maxLength={200} onChange={(e) => { setTitle(e.target.value); setErr(""); }} />}
           <textarea ref={textRef} rows={short ? 2 : 5} placeholder={t(`bodyPh.${type}`)} value={body} onChange={(e) => { setBody(e.target.value); setErr(""); }}

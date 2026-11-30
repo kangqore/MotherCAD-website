@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowLeft, CheckCircle2, Trash2 } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
-import { acceptReply, ago, createReply, deletePost, deleteReply, getPost, isMine, listReplies, myVotes, type Post, type Reply, type Votes } from "@/lib/community";
+import { acceptReply, getPublicProfiles, type PublicProfile, ago, createReply, deletePost, deleteReply, getPost, isMine, listReplies, myVotes, type Post, type Reply, type Votes } from "@/lib/community";
 import { Avatar, field, MediaGrid, TypeBadge, useSession, VoteBox } from "./bits";
 
 /** One topic: the post, then answers ranked by votes with the accepted one pinned on top (Quora). */
@@ -17,12 +17,17 @@ export default function PostView({ id }: { id: string }) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [people, setPeople] = useState<Map<string, PublicProfile>>(new Map());
 
   useEffect(() => {
     getPost(id).then(setPost).catch(() => setPost(null));
     listReplies(id).then(setReplies).catch(() => {});
   }, [id]);
   useEffect(() => { if (session) myVotes(session).then(setVotes).catch(() => {}); }, [session]);
+  useEffect(() => {
+    const ids = [post?.author_id ?? "", ...replies.map((r) => r.author_id)].filter((id) => id && !people.has(id));
+    if (ids.length) getPublicProfiles(ids).then((m) => setPeople((old) => new Map([...old, ...m])));
+  }, [post, replies]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (post === undefined) return <div className="container-k py-16"><div className="h-64 animate-pulse rounded-2xl bg-white/[.04]" /></div>;
   if (post === null) {
@@ -82,8 +87,10 @@ export default function PostView({ id }: { id: string }) {
           </div>
           {p.title && <h1 className="mt-3 text-[clamp(1.6rem,3.2vw,2.3rem)] font-semibold leading-tight tracking-tight">{p.title}</h1>}
           <div className="mt-4 flex items-center gap-3">
-            <Avatar name={p.author_name} size={40} />
-            <p className="font-medium">{p.author_name}</p>
+            <Avatar name={p.author_name} url={people.get(p.author_id)?.avatar_url} size={40} />
+            {people.get(p.author_id)?.username
+              ? <Link href={`/community/u/${people.get(p.author_id)!.username}`} className="hover:underline"><span className="font-medium">{p.author_name}</span> <span className="text-white/45">@{people.get(p.author_id)!.username}</span></Link>
+              : <p className="font-medium">{p.author_name}</p>}
           </div>
           <p className={`mt-5 whitespace-pre-line break-words leading-relaxed text-white/85 ${p.type === "post" ? "text-[20px]" : "text-[17px]"}`}>{p.body}</p>
           <MediaGrid media={p.media} big />
@@ -118,8 +125,10 @@ export default function PostView({ id }: { id: string }) {
               <div className="min-w-0 flex-1">
                 {accepted && <p className="mb-2 inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#4ade80]"><CheckCircle2 size={15} /> {t("accepted")}</p>}
                 <div className="flex items-center gap-2.5 text-[14px] text-white/50">
-                  <Avatar name={r.author_name} size={28} />
-                  <span className="font-medium text-white/85">{r.author_name}</span>
+                  <Avatar name={r.author_name} url={people.get(r.author_id)?.avatar_url} size={28} />
+                  {people.get(r.author_id)?.username
+                    ? <Link href={`/community/u/${people.get(r.author_id)!.username}`} className="font-medium text-white/85 hover:underline">{r.author_name}</Link>
+                    : <span className="font-medium text-white/85">{r.author_name}</span>}
                   {r.author_id === p.author_id && <span className="rounded bg-white/10 px-1.5 text-[11px] uppercase tracking-wider text-white/70">{t("op")}</span>}
                   <span>· {ago(r.created_at)}</span>
                 </div>
