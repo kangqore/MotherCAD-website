@@ -43,7 +43,11 @@ export default function LoginPanel() {
 
   useEffect(() => {
     currentSession().then((s) => { if (s) { setSession(s); loadAccount(s).then(setAccount); } });
-  }, []);
+    // arriving from an email link: confirmed, or the link expired / was already used
+    const link = new URLSearchParams(window.location.search).get("link");
+    if (link === "confirmed") setMsg({ kind: "info", text: t("linkConfirmed") });
+    else if (link) setMsg({ kind: "error", text: t(link === "otp_expired" ? "linkExpired" : "linkError") });
+  }, [t]);
 
   const valid = /^\S+@\S+\.\S+$/.test(email.trim()) && password.length > 0;
 
@@ -146,6 +150,7 @@ export default function LoginPanel() {
               <p className="mt-10 font-mono text-[12px] uppercase tracking-[0.25em] text-[#62d4f5]">{t("signedIn")}</p>
               <h2 className="mt-2 text-3xl font-semibold">{account?.profile.full_name || nameFromEmail(session.email) || session.email}</h2>
               <p className="mt-1 text-white/60">{session.email}</p>
+              {msg && <p role="status" className={`mt-4 rounded-xl px-4 py-3 text-[15px] ${msg.kind === "error" ? "bg-red-500/10 text-red-300" : "bg-green-500/10 text-[#86efac]"}`}>{msg.text}</p>}
 
               <h3 className="mt-10 text-[13px] font-medium uppercase tracking-[0.2em] text-white/50">{t("computers")}</h3>
               <ul className="mt-3 space-y-2">

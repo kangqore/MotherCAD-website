@@ -929,7 +929,24 @@
       "needPhone2": "Check the alternate number: it needs 7 to 15 digits, or leave it empty.",
       "samePhone": "The alternate number is the same as your phone number. Enter a different one, or leave it empty.",
       "needAddress": "Enter your address."
-    }
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "sub": "For {email}. You'll stay signed in.",
+      "new": "New password",
+      "confirm": "Confirm new password",
+      "save": "Save new password",
+      "saving": "Saving…",
+      "same": "Choose a password different from your old one.",
+      "doneTitle": "Password changed",
+      "doneText": "Taking you to your account…",
+      "expiredTitle": "This link has expired",
+      "expiredText": "Reset links work once and only for a short time. Ask for a new one from the login page.",
+      "again": "Go to log in"
+    },
+    "linkConfirmed": "Your email is confirmed. You're signed in.",
+    "linkExpired": "That link has expired or was already used. Log in, or use Forgot password? for a new one.",
+    "linkError": "That link didn't work. Log in, or use Forgot password? for a new one."
   },
   "community": {
     "eyebrow": "MotherCAD",

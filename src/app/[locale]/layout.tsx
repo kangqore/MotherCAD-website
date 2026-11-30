@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import Navbar from "@/components/Navbar";
 import SoundFab from "@/components/SoundFab";
+import EmailLinkHandler from "@/components/EmailLinkHandler";
 import Footer from "@/components/Footer";
 import EqoreAssistant from "@/components/EqoreAssistant";
 import { brand } from "@/lib/brand";
@@ -55,6 +56,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           <main className="pt-[62px]">{children}</main>
           <Footer />
           <SoundFab />
+          <EmailLinkHandler />
           <EqoreAssistant />
         </NextIntlClientProvider>
       </body>
