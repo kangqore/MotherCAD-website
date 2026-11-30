@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { ArrowLeft, CheckCircle2, Trash2 } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { acceptReply, ago, createReply, deletePost, deleteReply, getPost, isMine, listReplies, myVotes, type Post, type Reply, type Votes } from "@/lib/community";
-import { Avatar, field, TypeBadge, useSession, VoteBox } from "./bits";
+import { Avatar, field, MediaGrid, TypeBadge, useSession, VoteBox } from "./bits";
 
 /** One topic: the post, then answers ranked by votes with the accepted one pinned on top (Quora). */
 export default function PostView({ id }: { id: string }) {
@@ -60,7 +60,7 @@ export default function PostView({ id }: { id: string }) {
   }
   async function removePost() {
     if (!session || !confirm(t("confirmDelete"))) return;
-    await deletePost(session, p.id);
+    await deletePost(session, p.id, p.media);
     router.push("/community");
   }
   async function removeReply(r: Reply) {
@@ -86,6 +86,7 @@ export default function PostView({ id }: { id: string }) {
             <p className="font-medium">{p.author_name}</p>
           </div>
           <p className={`mt-5 whitespace-pre-line break-words leading-relaxed text-white/85 ${p.type === "post" ? "text-[20px]" : "text-[17px]"}`}>{p.body}</p>
+          <MediaGrid media={p.media} big />
           {p.tags.length > 0 && <div className="mt-5 flex flex-wrap gap-1.5">{p.tags.map((g) => <span key={g} className="rounded-full bg-[#2e67f0]/15 px-2.5 py-0.5 text-[13px] text-[#7fc4ff]">#{g}</span>)}</div>}
           {mine && <button onClick={removePost} className="mt-5 inline-flex items-center gap-1.5 text-[14px] text-white/45 hover:text-red-300"><Trash2 size={15} /> {t("delete")}</button>}
         </div>
