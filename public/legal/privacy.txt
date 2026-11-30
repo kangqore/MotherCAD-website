@@ -1,5 +1,5 @@
 MotherCAD Privacy Notice
-v0.2.0
+v0.1.0
 
 Who we are
 MotherCAD is made by Kangqore. Contact for privacy requests: privacy@mothercad.com
