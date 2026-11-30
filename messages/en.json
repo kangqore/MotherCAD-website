@@ -1124,7 +1124,9 @@
       "privateTitle": "This profile is private",
       "privateText": "Only the name, photo and username are shown.",
       "following": "Following",
-      "followers": "Followers"
+      "followers": "Followers",
+      "noPostsOther": "{name} hasn't posted yet.",
+      "noMediaOther": "{name} hasn't shared pictures or videos yet."
     },
     "edit": {
       "title": "Edit profile",

@@ -133,7 +133,7 @@ export default function CommunityHub({ prefill, groupSlug, userSlug }: { prefill
             <nav className="space-y-1">
               {feeds.map(({ key, label, Icon }) => (
                 <button key={key} onClick={() => { if (key === "mine" && session === null) return toLogin(); if (groupSlug) return router.push(key === "all" ? "/community" : `/community?feed=${key}`); setFeed(key); setTag(""); }}
-                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[16px] outline-none transition focus-visible:ring-2 focus-visible:ring-white/40 ${feed === key && !tag && !groupSlug ? "bg-white/[.08] font-semibold text-white" : "text-white/70 hover:bg-white/[.05] hover:text-white"}`}>
+                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[16px] outline-none transition focus-visible:ring-2 focus-visible:ring-white/40 ${feed === key && !tag && !groupSlug && !userSlug ? "bg-white/[.08] font-semibold text-white" : "text-white/70 hover:bg-white/[.05] hover:text-white"}`}>
                   <Icon size={key === "mine" ? 21 : 19} fill={key === "mine" && feed === "mine" ? "currentColor" : "none"} /> {label}
                 </button>
               ))}
@@ -446,7 +446,7 @@ function ProfileView({ session, name, profile, onSaved, viewer, posts, votes, jo
       <div className="space-y-3 p-3">
         {tab === "posts" && (posts === null
           ? <div className="h-32 animate-pulse rounded-2xl bg-white/[.04]" />
-          : posts.length === 0 ? <Empty text={t("noPosts")} />
+          : posts.length === 0 ? <Empty text={own ? t("noPosts") : t("noPostsOther", { name: display })} />
           : posts.map((x) => <PostCard key={x.id} p={x} avatar={p?.avatar_url} group={x.group_id ? groupById.get(x.group_id) : undefined} mine={votes[`post:${x.id}`] ?? 0} session={session} onNeedLogin={onNeedLogin} onTag={onTag} />))}
         {tab === "replies" && (replies === null
           ? <div className="h-32 animate-pulse rounded-2xl bg-white/[.04]" />
@@ -457,7 +457,7 @@ function ProfileView({ session, name, profile, onSaved, viewer, posts, votes, jo
               <p className="mt-1.5 whitespace-pre-line break-words text-white/85">{r.body}</p>
               <p className="mt-2 text-[13px] text-white/45">▲ {r.score}</p>
             </Link>)))}
-        {tab === "media" && (withMedia.length === 0 ? <Empty text={t("noMedia")} /> : (
+        {tab === "media" && (withMedia.length === 0 ? <Empty text={own ? t("noMedia") : t("noMediaOther", { name: display })} /> : (
           <div className="grid grid-cols-3 gap-1">
             {withMedia.flatMap((p) => safeMedia(p.media).map((m) => (
               <Link key={m.url} href={`/community/p/${p.id}`} className="relative aspect-square overflow-hidden bg-black">
