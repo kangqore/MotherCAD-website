@@ -100,7 +100,7 @@ export async function loadAccount(s: Session) {
 }
 
 /** version of public/legal/privacy.txt; the app has its own copy and kPrivacyVersion (app/account.hpp) */
-export const PRIVACY_VERSION = "v0.1.0";
+export const PRIVACY_VERSION = "v0.2.0";
 
 export type SignUp = { fullName: string; company?: string; address: string; altPhone?: string; email: string; employeeNumber: string; phone: string; password: string };
 
@@ -195,3 +195,14 @@ export async function makeUnlockKey(s: Session, machineCode: string): Promise<Un
 export const formatMachineCode = (raw: string) =>
   raw.toUpperCase().replace(/[^A-Z2-9]/g, "").slice(0, 16).replace(/(.{4})(?=.)/g, "$1-");
 export const validMachineCode = (code: string) => /^[A-Z2-9]{4}(-[A-Z2-9]{4}){3}$/.test(code);
+
+/** when the account was created (for "Joined …" on the profile) */
+export async function accountCreated(s: Session): Promise<string | null> {
+  try { return (await call<{ created_at?: string }>("GET", "/auth/v1/user", undefined, s.access_token)).created_at ?? null; }
+  catch { return null; }
+}
+
+/** changes my name in my MotherCAD profile (the app's My profile allows the same) */
+export async function updateMyName(s: Session, fullName: string) {
+  await rest("PATCH", `profiles?id=eq.${userId(s)}`, { full_name: fullName.replace(/\s+/g, " ").trim() }, s);
+}

@@ -154,3 +154,99 @@ export async function createGroup(s: Session, g: { slug: string; name: string; d
 export const joinGroup = (s: Session, groupId: string) => rest("POST", "community_members", { group_id: groupId }, s, { Prefer: "resolution=ignore-duplicates" });
 export const leaveGroup = (s: Session, groupId: string) =>
   rest("DELETE", `community_members?group_id=eq.${encodeURIComponent(groupId)}&user_id=eq.${userId(s)}`, undefined, s);
+
+export type MyReply = Reply & { community_posts?: { id: string; title: string | null; body: string; type: TopicType } | null };
+/** my replies, newest first, each with the post it answers */
+export const listMyReplies = (s: Session) =>
+  rest<MyReply[]>("GET", `community_replies?select=*,community_posts(id,title,body,type)&author_id=eq.${userId(s)}&order=created_at.desc&limit=100`);
+
+// ---------------------------------------------------------------- public profile extras (photo, banner, bio…)
+/** what other members may see (from the community_public_profiles view; hidden parts come back blank) */
+export type PublicProfile = {
+  user_id: string; avatar_url: string | null; banner_url: string | null; bio: string; location: string; website: string;
+  full_name?: string | null; username?: string | null; anonymous?: boolean; private?: boolean;
+  company?: string; designation?: string; socials?: Record<string, string>; joined_at?: string | null;
+};
+/** my own profile row (all my settings, including what I hide from others) */
+export type MyProfile = Omit<PublicProfile, "full_name" | "joined_at"> & { username_changed_at?: string | null };
+
+/** public profiles for a set of people (for avatars on posts); unknown ids are simply missing */
+export async function getPublicProfiles(ids: string[]): Promise<Map<string, PublicProfile>> {
+  const uniq = [...new Set(ids)].filter(Boolean).slice(0, 200);
+  if (!uniq.length) return new Map();
+  try {
+    const rows = await rest<PublicProfile[]>("GET", `community_public_profiles?select=*&user_id=in.(${uniq.map(encodeURIComponent).join(",")})`);
+    return new Map(rows.map((r) => [r.user_id, r]));
+  } catch { return new Map(); }
+}
+
+/** saves my profile (creates the row the first time) */
+export async function savePublicProfile(s: Session, p: Partial<Omit<MyProfile, "user_id" | "username_changed_at">>) {
+  await rest("POST", "community_profiles?on_conflict=user_id", p, s, { Prefer: "resolution=merge-duplicates" });
+}
+
+/** my own settings, straight from my row */
+export async function getMyProfile(s: Session): Promise<MyProfile | null> {
+  try { return (await rest<MyProfile[]>("GET", `community_profiles?select=*&user_id=eq.${userId(s)}`, undefined, s))[0] ?? null; }
+  catch { return null; }
+}
+
+/** someone's public profile by @username (anonymous members can't be looked up) */
+export async function getProfileByUsername(username: string): Promise<PublicProfile | null> {
+  const u = username.toLowerCase().replace(/^@/, "");
+  if (!/^[a-z0-9_]{3,20}$/.test(u)) return null;
+  try { return (await rest<PublicProfile[]>("GET", `community_public_profiles?select=*&username=eq.${u}&anonymous=eq.false`))[0] ?? null; }
+  catch { return null; }
+}
+
+export const validUsername = (u: string) => /^[a-z0-9_]{3,20}$/.test(u);
+/** when my username can change again (90 days after the last change), or null if it can change now */
+export function usernameLockedUntil(p: MyProfile | null) {
+  if (!p?.username || !p.username_changed_at) return null;
+  const until = new Date(new Date(p.username_changed_at).getTime() + 90 * 864e5);
+  return until > new Date() ? until : null;
+}
+
+/** only images from our own storage are ever shown */
+export const safeImage = (url?: string | null) => (url && url.startsWith(MEDIA_PREFIX) ? url : null);
+/** "kangqore.com" or "https://…" → a safe https link, else null */
+export function safeWebsite(w: string) {
+  const v = w.trim();
+  if (!v) return null;
+  try { const u = new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`); return u.protocol === "https:" || u.protocol === "http:" ? u : null; } catch { return null; }
+}
+
+// ---------------------------------------------------------------- following ("Pages to follow")
+export async function myFollowing(s: Session | null): Promise<Set<string>> {
+  if (!s) return new Set();
+  try {
+    const rows = await rest<{ followee_id: string }[]>("GET", `community_follows?select=followee_id&follower_id=eq.${userId(s)}`);
+    return new Set(rows.map((r) => r.followee_id));
+  } catch { return new Set(); }
+}
+export const follow = (s: Session, id: string) => rest("POST", "community_follows", { followee_id: id }, s, { Prefer: "resolution=ignore-duplicates" });
+export const unfollow = (s: Session, id: string) =>
+  rest("DELETE", `community_follows?follower_id=eq.${userId(s)}&followee_id=eq.${encodeURIComponent(id)}`, undefined, s);
+
+/** how many someone follows, and how many follow them */
+export async function followCounts(id: string) {
+  const count = async (col: string) => {
+    try {
+      const r = await fetch(`${AUTH_URL}/rest/v1/community_follows?select=follower_id&${col}=eq.${encodeURIComponent(id)}`, {
+        headers: { apikey: AUTH_KEY, Prefer: "count=exact", Range: "0-0" },
+      });
+      return Number(r.headers.get("content-range")?.split("/")[1] ?? 0) || 0;
+    } catch { return 0; }
+  };
+  const [following, followers] = await Promise.all([count("follower_id"), count("followee_id")]);
+  return { following, followers };
+}
+
+/** members worth following: public, with a username, not me and not already followed */
+export async function suggestedPeople(s: Session | null, followed: Set<string>, limit = 4): Promise<PublicProfile[]> {
+  try {
+    const rows = await rest<PublicProfile[]>("GET", "community_public_profiles?select=*&anonymous=eq.false&username=not.is.null&limit=40");
+    const me = s ? decodeURIComponent(userId(s)) : "";
+    return rows.filter((p) => p.user_id !== me && !followed.has(p.user_id)).slice(0, limit);
+  } catch { return []; }
+}

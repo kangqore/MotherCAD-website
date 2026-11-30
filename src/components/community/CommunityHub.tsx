@@ -1,20 +1,23 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowRight, CheckCircle2, CircleArrowOutUpRight, Flame, Hash, Home, Link2, MessageSquare, Plus, Search, Sparkles, TrendingUp, User, Users } from "lucide-react";
+import { ArrowLeft, ArrowRight, Briefcase, CalendarDays, CheckCircle2, CircleArrowOutUpRight, EyeOff, Lock, Link as LinkIcon, MapPin, Flame, Hash, Home, Link2, MessageSquare, Plus, Search, Sparkles, TrendingUp, User, Users } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
-import { loadAccount, userId } from "@/lib/auth";
+import { accountCreated, loadAccount, userId, type Session } from "@/lib/auth";
 import { mail } from "@/lib/brand";
-import { ago, getGroup, joinGroup, leaveGroup, listGroups, listPosts, myGroupIds, myVotes, TOPIC_TYPES, type Group, type Post, type Sort, type TopicType, type Votes } from "@/lib/community";
+import { ago, followCounts, getMyProfile, getProfileByUsername, getPublicProfiles, listMyReplies, safeImage, type MyProfile, safeMedia, safeWebsite, type MyReply, type PublicProfile, getGroup, joinGroup, leaveGroup, listGroups, listPosts, myGroupIds, myVotes, TOPIC_TYPES, type Group, type Post, type Sort, type TopicType, type Votes } from "@/lib/community";
 import { Avatar, MediaGrid, TypeBadge, TYPE_META, useSession, VoteBox } from "./bits";
 import Composer from "./Composer";
-import AccountRow from "./AccountRow";
+import AccountRow, { handleOf } from "./AccountRow";
 import StartCommunity from "./StartCommunity";
+import PagesToFollow from "./PagesToFollow";
+import EditProfile from "./EditProfile";
+import { SocialLinks } from "./socials";
 
 const ASK_CARDS: TopicType[] = ["question", "problem", "feature", "feedback"];
 
 /** The community home: Reddit's voted feed and sorting, Quora's questions and accepted answers, X's quick posts. */
-export default function CommunityHub({ prefill, groupSlug }: { prefill?: { type?: string; title?: string; body?: string }; groupSlug?: string }) {
+export default function CommunityHub({ prefill, groupSlug, userSlug }: { prefill?: { type?: string; title?: string; body?: string }; groupSlug?: string; userSlug?: string }) {
   const t = useTranslations("community");
   const router = useRouter();
   const session = useSession();
@@ -25,6 +28,11 @@ export default function CommunityHub({ prefill, groupSlug }: { prefill?: { type?
   const [joined, setJoined] = useState<Set<string>>(new Set());
   const [group, setGroup] = useState<Group | null | undefined>(groupSlug ? undefined : null);
   const [starting, setStarting] = useState(false);
+  const [people, setPeople] = useState<Map<string, PublicProfile>>(new Map()); // photos for authors in view
+  const [myProfile, setMyProfile] = useState<MyProfile | null>(null);
+  // someone else's profile at /community/u/<username> (undefined while loading, null if not found)
+  const [person, setPerson] = useState<PublicProfile | null | undefined>(userSlug ? undefined : null);
+  const [personPosts, setPersonPosts] = useState<Post[] | null>(null);
   const [sort, setSort] = useState<Sort>("hot");
   const [tag, setTag] = useState<string>("");
   const [q, setQ] = useState("");
@@ -36,6 +44,14 @@ export default function CommunityHub({ prefill, groupSlug }: { prefill?: { type?
   const [composeType, setComposeType] = useState<TopicType>(initialType);
 
   useEffect(() => { listGroups().then(setGroups).catch(() => setGroups([])); }, []);
+  useEffect(() => {
+    if (!userSlug) return;
+    getProfileByUsername(userSlug).then((p) => {
+      setPerson(p);
+      if (p && !p.private) listPosts({ sort: "new", author: p.user_id }).then(setPersonPosts).catch(() => setPersonPosts([]));
+      else setPersonPosts([]);
+    });
+  }, [userSlug]);
   // /community?feed=popular (or mine) opens that feed, e.g. when coming from a community page
   useEffect(() => {
     const f = new URLSearchParams(location.search).get("feed");
@@ -59,6 +75,7 @@ export default function CommunityHub({ prefill, groupSlug }: { prefill?: { type?
   useEffect(() => {
     if (!session) return;
     loadAccount(session).then((a) => setName(a.profile.full_name || session.email));
+    getMyProfile(session).then(setMyProfile);
     myVotes(session).then(setVotes).catch(() => {});
   }, [session]);
 
@@ -77,6 +94,11 @@ export default function CommunityHub({ prefill, groupSlug }: { prefill?: { type?
   }, [feed, sort, tag, query, session, group, groupSlug]);
   useEffect(load, [load]);
 
+  useEffect(() => {
+    const ids = (posts ?? []).map((x) => x.author_id).filter((id) => !people.has(id));
+    if (ids.length) getPublicProfiles(ids).then((m) => setPeople((old) => new Map([...old, ...m])));
+  }, [posts]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const trending = useMemo(() => {
     const n = new Map<string, number>();
     for (const p of posts ?? []) for (const g of p.tags) n.set(g, (n.get(g) ?? 0) + 1 + Math.max(0, p.score) * 0.2);
@@ -94,7 +116,6 @@ export default function CommunityHub({ prefill, groupSlug }: { prefill?: { type?
     { key: "all", label: t("feeds.all"), Icon: Home },
     { key: "popular", label: t("feeds.popular"), Icon: CircleArrowOutUpRight },
     ...(["question", "problem", "feature", "feedback", "post"] as TopicType[]).map((k) => ({ key: k, label: t(`feeds.${k}`), Icon: TYPE_META[k].Icon })),
-    { key: "mine", label: t("feeds.mine"), Icon: User },
   ];
 
   return (
@@ -112,17 +133,18 @@ export default function CommunityHub({ prefill, groupSlug }: { prefill?: { type?
             <nav className="space-y-1">
               {feeds.map(({ key, label, Icon }) => (
                 <button key={key} onClick={() => { if (key === "mine" && session === null) return toLogin(); if (groupSlug) return router.push(key === "all" ? "/community" : `/community?feed=${key}`); setFeed(key); setTag(""); }}
-                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[16px] transition ${feed === key && !tag && !groupSlug ? "bg-white/[.08] font-semibold text-white" : "text-white/70 hover:bg-white/[.05] hover:text-white"}`}>
+                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[16px] outline-none transition focus-visible:ring-2 focus-visible:ring-white/40 ${feed === key && !tag && !groupSlug ? "bg-white/[.08] font-semibold text-white" : "text-white/70 hover:bg-white/[.05] hover:text-white"}`}>
                   <Icon size={key === "mine" ? 21 : 19} fill={key === "mine" && feed === "mine" ? "currentColor" : "none"} /> {label}
                 </button>
               ))}
             </nav>
             <div className="-mt-4 space-y-1">
               <button onClick={() => (session ? setStarting(true) : toLogin())}
-                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[16px] text-white/70 transition hover:bg-white/[.05] hover:text-white">
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[16px] text-white/70 outline-none transition hover:bg-white/[.05] hover:text-white focus-visible:ring-2 focus-visible:ring-white/40">
                 <Plus size={21} /> {t("groups.start")}
               </button>
             </div>
+            <PagesToFollow session={session} onNeedLogin={toLogin} />
             {groups.length > 0 && (
               <div className="min-h-0 overflow-y-auto">
                 <p className="mb-2 px-3 text-[13px] font-medium uppercase tracking-[0.15em] text-white/45">{t("groups.title")}</p>
@@ -149,7 +171,13 @@ export default function CommunityHub({ prefill, groupSlug }: { prefill?: { type?
             )}
             {/* X-style account row at the bottom: avatar, name, @handle, ⋯ menu */}
             <div className="mt-auto pb-2">
-              <AccountRow session={session} name={name} onLogin={toLogin} onProfile={() => { setFeed("mine"); setTag(""); }} />
+              <button onClick={() => { if (session === null) return toLogin(); if (groupSlug) return router.push("/community?feed=mine"); setFeed("mine"); setTag(""); }}
+                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[16px] outline-none transition focus-visible:ring-2 focus-visible:ring-white/40 ${feed === "mine" && !groupSlug ? "bg-white/[.08] font-semibold text-white" : "text-white/70 hover:bg-white/[.05] hover:text-white"}`}>
+                <User size={21} fill={feed === "mine" && !groupSlug ? "currentColor" : "none"} /> {t("feeds.mine")}
+              </button>
+              {/* a clear gap and a hairline between Profile and the account row */}
+              <div className="mx-3 my-4 h-px bg-white/10" />
+              <AccountRow session={session} name={name} avatar={myProfile?.anonymous ? null : myProfile?.avatar_url} username={myProfile?.username} onLogin={toLogin} />
             </div>
           </div>
         </aside>
@@ -157,7 +185,7 @@ export default function CommunityHub({ prefill, groupSlug }: { prefill?: { type?
         {/* ---------- centre: search, composer, sort, feed ---------- */}
         <main className="min-w-0 space-y-4">
           <h1 className="text-3xl font-semibold tracking-tight lg:hidden">{t("title")}</h1>
-          <form onSubmit={(e) => { e.preventDefault(); setQuery(q); }} className="relative">
+          <form onSubmit={(e) => { e.preventDefault(); setQuery(q); }} className={`relative ${feed === "mine" ? "hidden" : ""}`}>
             <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-white/40" />
             <input value={q} onChange={(e) => setQ(e.target.value)} onBlur={() => setQuery(q)} placeholder={t("search")}
               className="w-full rounded-full border border-white/10 bg-white/[.04] py-3 pl-11 pr-4 text-[16px] text-white placeholder-white/40 outline-none focus:border-[#489ff1]" />
@@ -168,6 +196,7 @@ export default function CommunityHub({ prefill, groupSlug }: { prefill?: { type?
             {feeds.map(({ key, label }) => (
               <button key={key} onClick={() => { if (key === "mine" && session === null) return toLogin(); setFeed(key); }} className={`shrink-0 rounded-full px-3.5 py-1.5 text-[14px] ${feed === key ? "bg-white text-black" : "bg-white/[.06] text-white/75"}`}>{label}</button>
             ))}
+            <button onClick={() => (session === null ? toLogin() : setFeed("mine"))} className={`shrink-0 rounded-full px-3.5 py-1.5 text-[14px] ${feed === "mine" ? "bg-white text-black" : "bg-white/[.06] text-white/75"}`}>{t("feeds.mine")}</button>
           </div>
 
           {groupSlug && group === null && (
@@ -194,24 +223,33 @@ export default function CommunityHub({ prefill, groupSlug }: { prefill?: { type?
             </div>
           )}
 
-          {feed === "mine" && session && (
-            <div className="flex items-center gap-4 rounded-2xl bg-gradient-to-r from-[#2e67f0]/15 to-transparent p-5 ring-1 ring-white/10">
-              <Avatar name={name || session.email} size={56} />
-              <div className="min-w-0">
-                <p className="truncate text-xl font-semibold">{name || session.email}</p>
-                <p className="text-[14px] text-white/55">{t("profileSub", { n: posts?.length ?? 0 })}</p>
+          {userSlug ? (
+            person === undefined ? <div className="h-72 animate-pulse rounded-2xl bg-white/[.04]" />
+            : person === null ? (
+              <div className="rounded-2xl bg-white/[.03] p-10 text-center ring-1 ring-white/10">
+                <p className="text-xl font-semibold">{t("profile.notFound", { u: userSlug })}</p>
+                <Link href="/community" className="btn btn-logo mt-6">{t("backToCommunity")}</Link>
               </div>
-              <Link href="/account" className="ml-auto shrink-0 rounded-full px-4 py-2 text-[14px] ring-1 ring-white/20 hover:bg-white/10">{t("account")}</Link>
-            </div>
-          )}
-
+            ) : session && person.user_id === decodeURIComponent(userId(session)) ? (
+              <ProfileView session={session} name={name} profile={myProfile} onSaved={() => location.reload()} posts={personPosts} votes={votes}
+                joinedCount={joined.size} groupById={groupById} onBack={() => router.push("/community")} onNeedLogin={toLogin} onTag={() => {}} />
+            ) : (
+              <ProfileView viewer={person} posts={personPosts} votes={votes} session={session ?? null} name={person.full_name ?? ""} profile={null}
+                groupById={groupById} onBack={() => router.push("/community")} onNeedLogin={toLogin} onTag={() => {}} />
+            )
+          ) : feed === "mine" && session ? (
+            <ProfileView session={session} name={name} profile={myProfile}
+              onSaved={(n, extras) => { setName(n); getMyProfile(session).then(setMyProfile); const mine = { ...(people.get(decodeURIComponent(userId(session))) ?? {}), user_id: decodeURIComponent(userId(session)), ...extras } as PublicProfile; setPeople((old) => new Map(old).set(mine.user_id, mine)); setPosts((x) => x?.map((y) => (y.author_id === mine.user_id ? { ...y, author_name: extras.anonymous ? "Anonymous member" : n } : y)) ?? x); }}
+              posts={posts} votes={votes} joinedCount={joined.size}
+              groupById={groupById} onBack={() => setFeed("all")} onNeedLogin={toLogin} onTag={(g) => { setTag(g); setFeed("all"); }} />
+          ) : (<>
           {group && session && !isMember ? (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white/[.03] p-5 ring-1 ring-white/10">
               <p className="text-white/75">{t("groups.joinToPost", { slug: group.slug })}</p>
               <button onClick={toggleJoin} className="btn btn-logo !py-2 !text-[15px]">{t("groups.join")}</button>
             </div>
           ) : groupSlug && group === null ? null : (
-            <Composer session={session} name={name || "MotherCAD"} type={composeType} setType={setComposeType} groupId={group?.id}
+            <Composer session={session} avatar={myProfile?.avatar_url} name={name || "MotherCAD"} type={composeType} setType={setComposeType} groupId={group?.id}
               prefill={prefill} onPosted={(p) => { setPosts((x) => [p, ...(x ?? [])]); router.push(`/community/p/${p.id}`); }} />
           )}
 
@@ -236,7 +274,8 @@ export default function CommunityHub({ prefill, groupSlug }: { prefill?: { type?
               <p className="mt-2 text-white/55">{t("emptySub")}</p>
             </div>
           )}
-          {posts?.map((p) => <PostCard key={p.id} p={p} group={!group && p.group_id ? groupById.get(p.group_id) : undefined} mine={votes[`post:${p.id}`] ?? 0} session={session} onNeedLogin={toLogin} onTag={(g) => { setTag(g); setFeed("all"); }} />)}
+          {posts?.map((p) => <PostCard key={p.id} p={p} avatar={people.get(p.author_id)?.avatar_url} username={people.get(p.author_id)?.username} group={!group && p.group_id ? groupById.get(p.group_id) : undefined} mine={votes[`post:${p.id}`] ?? 0} session={session} onNeedLogin={toLogin} onTag={(g) => { setTag(g); setFeed("all"); }} />)}
+          </>)}
         </main>
 
         {/* ---------- right: start-a-topic cards, rules, email ---------- */}
@@ -273,8 +312,8 @@ export default function CommunityHub({ prefill, groupSlug }: { prefill?: { type?
   );
 }
 
-function PostCard({ p, group, mine, session, onNeedLogin, onTag }: {
-  p: Post; group?: Group; mine: 1 | -1 | 0; session: ReturnType<typeof useSession>; onNeedLogin: () => void; onTag: (g: string) => void;
+function PostCard({ p, group, avatar, username, mine, session, onNeedLogin, onTag }: {
+  p: Post; group?: Group; avatar?: string | null; username?: string | null; mine: 1 | -1 | 0; session: ReturnType<typeof useSession>; onNeedLogin: () => void; onTag: (g: string) => void;
 }) {
   const t = useTranslations("community");
   const [copied, setCopied] = useState(false);
@@ -289,8 +328,16 @@ function PostCard({ p, group, mine, session, onNeedLogin, onTag }: {
       <VoteBox kind="post" id={p.id} score={p.score} mine={mine} session={session} onNeedLogin={onNeedLogin} />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-white/50">
-          <Avatar name={p.author_name} size={24} />
-          <span className="font-medium text-white/85">{p.author_name}</span>
+          {username ? (
+            <Link href={`/community/u/${username}`} className="flex items-center gap-2 hover:underline">
+              <Avatar name={p.author_name} url={avatar} size={24} />
+              <span className="font-medium text-white/85">{p.author_name}</span>
+              <span className="text-white/40">@{username}</span>
+            </Link>
+          ) : (<>
+            <Avatar name={p.author_name} url={avatar} size={24} />
+            <span className="font-medium text-white/85">{p.author_name}</span>
+          </>)}
           <span>·</span><span>{ago(p.created_at)}</span>
           <TypeBadge type={p.type} />
           {group && <Link href={`/community/c/${group.slug}`} className="font-medium text-[#7fc4ff] hover:underline">c/{group.slug}</Link>}
@@ -313,4 +360,123 @@ function PostCard({ p, group, mine, session, onNeedLogin, onTag }: {
       </div>
     </article>
   );
+}
+
+/** X-style profile: banner, avatar, name, @handle, joined date, counts, and tabs for my posts, replies and media. */
+function ProfileView({ session, name, profile, onSaved, viewer, posts, votes, joinedCount, groupById, onBack, onNeedLogin, onTag }: {
+  session: Session | null; name: string; profile: MyProfile | null; onSaved?: (name: string, p: Partial<MyProfile>) => void;
+  viewer?: PublicProfile; posts: Post[] | null; votes: Votes; joinedCount?: number; groupById: Map<string, Group>;
+  onBack: () => void; onNeedLogin: () => void; onTag: (g: string) => void;
+}) {
+  const t = useTranslations("community.profile");
+  const tc = useTranslations("community");
+  const [tab, setTab] = useState<"posts" | "replies" | "media">("posts");
+  const [joinedAt, setJoinedAt] = useState<string | null>(null);
+  const [replies, setReplies] = useState<MyReply[] | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [follows, setFollows] = useState<{ following: number; followers: number } | null>(null);
+  const own = !viewer;
+  const p: (MyProfile & { joined_at?: string | null }) | PublicProfile | null = viewer ?? profile;
+  const site = safeWebsite(p?.website ?? "");
+  const lockedForMe = !own && !!viewer?.private;
+  const whoId = viewer?.user_id ?? (session ? decodeURIComponent(userId(session)) : "");
+  useEffect(() => { if (whoId) followCounts(whoId).then(setFollows); }, [whoId]);
+  useEffect(() => { if (own && session) accountCreated(session).then(setJoinedAt); else setJoinedAt(viewer?.joined_at ?? null); }, [session, own, viewer]);
+  useEffect(() => { if (own && session && tab === "replies" && replies === null) listMyReplies(session).then(setReplies).catch(() => setReplies([])); }, [tab, replies, session, own]);
+
+  const display = name || session?.email || "";
+  const handle = p?.username ? "@" + p.username : own && session ? handleOf(session.email) : "";
+  const withMedia = (posts ?? []).filter((p) => safeMedia(p.media).length > 0);
+  const upvotes = (posts ?? []).reduce((n, p) => n + Math.max(0, p.score), 0);
+  const joined = joinedAt ? new Date(joinedAt).toLocaleDateString(undefined, { month: "long", year: "numeric" }) : "";
+
+  return (
+    <div className="overflow-hidden rounded-2xl ring-1 ring-white/10">
+      {/* top bar: back, name, post count */}
+      <div className="flex items-center gap-5 bg-[#07080b]/80 px-4 py-2 backdrop-blur">
+        <button onClick={onBack} aria-label={t("back")} className="rounded-full p-2 hover:bg-white/10"><ArrowLeft size={20} /></button>
+        <div className="min-w-0">
+          <p className="truncate text-[19px] font-bold leading-tight">{display}</p>
+          <p className="text-[13px] text-white/50">{t("postsCount", { n: posts?.length ?? 0 })}</p>
+        </div>
+      </div>
+      {/* banner + avatar */}
+      <div className="h-40 bg-gradient-to-br from-[#2e67f0] via-[#489ff1] to-[#62d4f5] sm:h-48">
+        {/* eslint-disable-next-line @next/next/no-img-element -- uploaded banner */}
+        {safeImage(p?.banner_url) && <img src={safeImage(p?.banner_url)!} alt="" onError={(e) => { e.currentTarget.style.display = "none"; }} className="h-full w-full object-cover" />}
+      </div>
+      <div className="relative px-5 pb-4">
+        <div className="-mt-16 inline-block rounded-full ring-4 ring-[#07080b]"><Avatar name={display} url={p?.avatar_url} size={128} /></div>
+        {own && <button onClick={() => setEditing(true)} className="absolute right-5 top-4 rounded-full px-5 py-2 text-[15px] font-bold ring-1 ring-white/30 transition hover:bg-white/10">{t("edit")}</button>}
+        <h1 className="mt-3 flex items-center gap-2 text-2xl font-extrabold">{display}{p?.private && <Lock size={18} className="text-white/50" aria-label={t("private")} />}</h1>
+        {handle && <p className="text-white/50">{handle}</p>}
+        {own && profile?.anonymous && <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/[.06] px-3 py-1 text-[13px] text-white/70"><EyeOff size={14} /> {t("anonBadge")}</p>}
+        {(p?.designation || p?.company) && <p className="mt-3 flex items-center gap-1.5 text-[15px] text-white/80"><Briefcase size={16} className="text-white/50" /> {[p?.designation, p?.company].filter(Boolean).join(t("at"))}</p>}
+        {p?.bio && <p className="mt-3 whitespace-pre-line break-words text-[15px] text-white/90">{p.bio}</p>}
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] text-white/50">
+          {p?.location && <span className="flex items-center gap-1.5"><MapPin size={17} /> {p.location}</span>}
+          {site && <a href={site.href} target="_blank" rel="noopener nofollow ugc" className="flex items-center gap-1.5 text-[#7fc4ff] hover:underline"><LinkIcon size={17} /> {site.host.replace(/^www\./, "")}</a>}
+          {joined && <span className="flex items-center gap-1.5"><CalendarDays size={17} /> {t("joined", { date: joined })}</span>}
+        </div>
+        <SocialLinks socials={p?.socials} />
+        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[15px]">
+          {follows && <span><b className="text-white">{follows.following}</b> <span className="text-white/50">{t("following")}</span></span>}
+          {follows && <span><b className="text-white">{follows.followers}</b> <span className="text-white/50">{t("followers")}</span></span>}
+          <span><b className="text-white">{posts?.length ?? 0}</b> <span className="text-white/50">{t("posts")}</span></span>
+          <span><b className="text-white">{upvotes}</b> <span className="text-white/50">{t("upvotes")}</span></span>
+          {own && <span><b className="text-white">{joinedCount}</b> <span className="text-white/50">{t("communities")}</span></span>}
+        </div>
+      </div>
+      {lockedForMe ? (
+        <div className="border-t border-white/10 p-10 text-center">
+          <Lock className="mx-auto text-white/40" size={32} />
+          <p className="mt-3 text-lg font-semibold">{t("privateTitle")}</p>
+          <p className="mt-1 text-white/55">{t("privateText")}</p>
+        </div>
+      ) : (<>
+      {/* tabs */}
+      <div className="flex border-b border-white/10">
+        {(own ? (["posts", "replies", "media"] as const) : (["posts", "media"] as const)).map((k) => (
+          <button key={k} onClick={() => setTab(k)} className={`relative flex-1 py-4 text-[15px] transition hover:bg-white/[.04] ${tab === k ? "font-bold text-white" : "text-white/50"}`}>
+            {t(`tab.${k}`)}
+            {tab === k && <span className="absolute bottom-0 left-1/2 h-1 w-14 -translate-x-1/2 rounded-full bg-gradient-to-r from-[#2e67f0] to-[#62d4f5]" />}
+          </button>
+        ))}
+      </div>
+      <div className="space-y-3 p-3">
+        {tab === "posts" && (posts === null
+          ? <div className="h-32 animate-pulse rounded-2xl bg-white/[.04]" />
+          : posts.length === 0 ? <Empty text={t("noPosts")} />
+          : posts.map((x) => <PostCard key={x.id} p={x} avatar={p?.avatar_url} group={x.group_id ? groupById.get(x.group_id) : undefined} mine={votes[`post:${x.id}`] ?? 0} session={session} onNeedLogin={onNeedLogin} onTag={onTag} />))}
+        {tab === "replies" && (replies === null
+          ? <div className="h-32 animate-pulse rounded-2xl bg-white/[.04]" />
+          : replies.length === 0 ? <Empty text={t("noReplies")} />
+          : replies.map((r) => (
+            <Link key={r.id} href={`/community/p/${r.post_id}`} className="block rounded-2xl bg-white/[.03] p-4 ring-1 ring-white/10 transition hover:bg-white/[.05]">
+              <p className="text-[13px] text-white/45">{t("replyingTo")} <span className="text-[#7fc4ff]">{r.community_posts?.title || (r.community_posts?.body ?? "").slice(0, 60)}</span> · {ago(r.created_at)}</p>
+              <p className="mt-1.5 whitespace-pre-line break-words text-white/85">{r.body}</p>
+              <p className="mt-2 text-[13px] text-white/45">▲ {r.score}</p>
+            </Link>)))}
+        {tab === "media" && (withMedia.length === 0 ? <Empty text={t("noMedia")} /> : (
+          <div className="grid grid-cols-3 gap-1">
+            {withMedia.flatMap((p) => safeMedia(p.media).map((m) => (
+              <Link key={m.url} href={`/community/p/${p.id}`} className="relative aspect-square overflow-hidden bg-black">
+                {m.kind === "video"
+                  ? <video src={m.url} muted playsInline preload="metadata" className="h-full w-full object-cover" />
+                  // eslint-disable-next-line @next/next/no-img-element -- uploaded files, not optimisable
+                  : <img src={m.url} alt="" loading="lazy" className="h-full w-full object-cover" />}
+              </Link>
+            )))}
+          </div>
+        ))}
+      </div>
+      </>)}
+      <p className="sr-only">{tc("title")}</p>
+      {editing && own && session && onSaved && <EditProfile session={session} name={display} profile={profile} onClose={() => setEditing(false)} onSaved={onSaved} />}
+    </div>
+  );
+}
+
+function Empty({ text }: { text: string }) {
+  return <p className="rounded-2xl bg-white/[.03] p-8 text-center text-white/55 ring-1 ring-white/10">{text}</p>;
 }
