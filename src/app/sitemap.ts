@@ -2,6 +2,9 @@ import type { MetadataRoute } from "next";
 import { brand } from "@/lib/brand";
 import { getAllNews } from "@/lib/news";
 
+// Built on every request, so a host's cached copy from an older build can never be served.
+export const dynamic = "force-dynamic";
+
 // Every page once (English and Hindi share each address).
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages = ["", "/download", "/pricing", "/news", "/community", ...getAllNews("en").map((n) => `/news/${n.slug}`)];
