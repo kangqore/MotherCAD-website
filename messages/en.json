@@ -10,7 +10,8 @@
     "menu": "Menu",
     "language": "Change language",
     "login": "Log in",
-    "community": "Community"
+    "community": "Community",
+    "profile": "Profile"
   },
   "hero": {
     "tagline": "Easy. Powerful. Effortless.",
@@ -941,7 +942,9 @@
       "problem": "Problems",
       "feature": "Feature requests",
       "feedback": "Feedback",
-      "post": "Posts"
+      "post": "Posts",
+      "mine": "Profile",
+      "popular": "Popular"
     },
     "badge": {
       "post": "Post",
@@ -1039,6 +1042,47 @@
       "No spam or selling.",
       "Never post licence keys or passwords."
     ],
-    "preferEmail": "Prefer email? Write to the MotherCAD team"
+    "preferEmail": "Prefer email? Write to the MotherCAD team",
+    "profileSub": "{n, plural, =0 {No posts yet} one {# post} other {# posts}}",
+    "account": "Account",
+    "media": {
+      "add": "Add pictures or a video",
+      "emoji": "Emoji",
+      "remove": "Remove",
+      "unsupported": "Pictures (PNG, JPG, WebP, GIF) or videos (MP4, WebM, MOV) only.",
+      "oneVideo": "Add one video, or up to 4 pictures.",
+      "max": "Up to 4 pictures per post.",
+      "tooBig": "Too big: pictures up to 10 MB, videos up to 50 MB.",
+      "failed": "Upload failed. Check your connection and try again.",
+      "failedShort": "Upload failed",
+      "wait": "Wait for the upload to finish."
+    },
+    "viewProfile": "View profile",
+    "logoutAs": "Log out {handle}",
+    "popularSub": "The most voted and discussed posts of the last 30 days.",
+    "groups": {
+      "start": "Start a community",
+      "title": "Communities",
+      "joined": "Joined",
+      "join": "Join",
+      "joinedBtn": "Joined",
+      "members": "{n, plural, one {# member} other {# members}}",
+      "joinToPost": "Join c/{slug} to post here.",
+      "notFound": "c/{slug} doesn't exist.",
+      "startTitle": "Start a community",
+      "startSub": "A place for one topic: a laser type, a material, an industry.",
+      "name": "Name",
+      "namePh": "Fiber lasers",
+      "address": "Address",
+      "slugHint": "3–30 lowercase letters, numbers and dashes. It can't be changed later.",
+      "about": "What is it about?",
+      "aboutPh": "Settings, tips and results for fiber laser marking.",
+      "create": "Create community",
+      "creating": "Creating…",
+      "needName": "Give it a name (3 characters or more).",
+      "badSlug": "The address needs 3–30 lowercase letters, numbers or dashes, not starting or ending with a dash.",
+      "taken": "c/{slug} is already taken. Try another address.",
+      "close": "Close"
+    }
   }
 }

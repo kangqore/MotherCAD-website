@@ -3,7 +3,7 @@
 // Only the publishable (public) key is used here; every table is protected by row-level security.
 
 export const AUTH_URL = process.env.NEXT_PUBLIC_AUTH_URL ?? "https://yyhjufjeealqkoytqjoz.supabase.co";
-const AUTH_KEY = process.env.NEXT_PUBLIC_AUTH_KEY ?? "sb_publishable_q_Nu3poF165I3ob96bqHkw_B06WQAsj";
+export const AUTH_KEY = process.env.NEXT_PUBLIC_AUTH_KEY ?? "sb_publishable_q_Nu3poF165I3ob96bqHkw_B06WQAsj";
 const STORE = "mothercad-session";
 
 export type Session = { access_token: string; refresh_token: string; expires_at: number; email: string };
@@ -41,6 +41,7 @@ function save(s: Session | null) {
     if (s) localStorage.setItem(STORE, JSON.stringify(s));
     else localStorage.removeItem(STORE);
   } catch { /* storage blocked: session lasts for this page only */ }
+  window.dispatchEvent(new Event("mothercad-auth")); // tell the navbar (Log in ↔ Profile)
 }
 
 type TokenReply = { access_token: string; refresh_token: string; expires_in: number; user?: { email?: string } };

@@ -1,10 +1,11 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Globe, Menu, X } from "lucide-react";
+import { Globe, Menu, User, X } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { mail } from "@/lib/brand";
 import Logo from "./Logo";
+import { currentSession } from "@/lib/auth";
 
 export default function Navbar() {
   const t = useTranslations("nav");
@@ -12,6 +13,15 @@ export default function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const other = locale === "en" ? "hi" : "en";
+  // signed in → "Profile" (with an icon) instead of "Log in"; re-checked on every page change
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => {
+    const check = () => currentSession().then((s) => setSignedIn(!!s));
+    check();
+    window.addEventListener("mothercad-auth", check);
+    return () => window.removeEventListener("mothercad-auth", check);
+  }, [pathname]);
+  const account = signedIn ? <><User size={17} /> {t("profile")}</> : t("login");
 
   const items = [
     { label: t("features"), href: "/#story" },
@@ -34,12 +44,12 @@ export default function Navbar() {
           <Link href={pathname} locale={other} className="flex items-center gap-1.5 text-[17px] text-white/85 hover:text-white" aria-label={t("language")}>
             <Globe size={18} /> {other === "hi" ? "हिन्दी" : "English"}
           </Link>
-          <Link href="/account" className="whitespace-nowrap rounded-full border border-white/25 px-5 py-[7px] text-[16px] text-white/85 transition hover:border-white/50 hover:text-white">{t("login")}</Link>
+          <Link href="/account" className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/25 px-5 py-[7px] text-[16px] text-white/85 transition hover:border-white/50 hover:text-white">{account}</Link>
           <Link href="/download" className="btn btn-logo whitespace-nowrap !px-5 xl:!px-8 !py-[9px] !text-[16px] xl:!text-[17px]">{t("getStarted")}</Link>
         </nav>
 
         <div className="flex items-center gap-3 xl:hidden">
-          <Link href="/account" className="rounded-full border border-white/25 px-3 py-[5px] text-[14px] text-white/85">{t("login")}</Link>
+          <Link href="/account" className="flex items-center gap-1 rounded-full border border-white/25 px-3 py-[5px] text-[14px] text-white/85">{account}</Link>
           <button className="text-white" onClick={() => setOpen(!open)} aria-label={t("menu")} aria-expanded={open}>
             {open ? <X /> : <Menu />}
           </button>
