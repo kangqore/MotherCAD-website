@@ -1101,5 +1101,37 @@
       "taken": "c/{slug} is already taken. Try another address.",
       "close": "Close"
     }
+  },
+  "unlock": {
+    "title": "Unlock an offline computer",
+    "intro": "MotherCAD on a computer with no internet? Get an unlock key here, from your phone or any other device.",
+    "step1": "On the offline computer, MotherCAD shows this computer's code and a QR code. Scan it, or type the code below.",
+    "step2": "Log in with your MotherCAD account and make the unlock key.",
+    "step3": "Copy the key into MotherCAD, or save it and carry it on a USB stick.",
+    "note": "Each key works only on that computer, for 30 days. You can make up to 10 keys a day.",
+    "loginTitle": "Log in",
+    "loginSub": "Use the MotherCAD account that's on the offline computer.",
+    "forCode": "For computer",
+    "email": "Email",
+    "password": "Password",
+    "login": "Log in",
+    "needLogin": "Enter your email and password.",
+    "noAccount": "No account yet, or forgot your password?",
+    "createOrReset": "Go to the account page",
+    "makeTitle": "Make an unlock key",
+    "signedInAs": "Logged in as {email}",
+    "logout": "Log out",
+    "codeLabel": "This computer's code (shown in MotherCAD)",
+    "codeHint": "16 letters and numbers in 4 groups. Letters O, I and the digits 0, 1 aren't used.",
+    "badCode": "That code doesn't look right. It has 16 letters and numbers in 4 groups, like K7QM-2HXA-9RCP-TB4E.",
+    "make": "Make unlock key",
+    "working": "Working…",
+    "readyTitle": "Your unlock key is ready",
+    "readyText": "For computer {code}. It works until {date}.",
+    "copy": "Copy key",
+    "copied": "Copied",
+    "download": "Save as file",
+    "howToUse": "In MotherCAD on the offline computer, paste the key into the box and press Unlock, or choose Load from file… and pick the saved .mcunlock file (for example from a USB stick).",
+    "another": "Make a key for another computer"
   }
 }
