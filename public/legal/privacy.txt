@@ -1,0 +1,45 @@
+MotherCAD Privacy Notice
+v0.1.0
+
+Who we are
+MotherCAD is made by Kangqore. Contact for privacy requests: privacy@mothercad.com
+
+What we collect for your account
+- Full name
+- Email address
+- Employee number (or any ID you choose)
+- Phone number
+- Postal address
+- Company name, if you give it
+- An alternate phone number, if you give it
+- Your password, which is stored only as a secure hash by our sign-in provider; we never see it
+- Technical records of sign-ins: date and time, and your computer's MotherCAD machine code
+
+Why we collect it
+- To create and run your MotherCAD account and let you sign in, in the app and on mothercad.com
+- To identify who made a change, when version control and organizations are used
+- To manage licences and subscriptions linked to your account, including the name and address on invoices and licence documents
+- To contact you about your account (for example confirming your email or resetting your password), using your alternate number if we cannot reach you on your main one
+- To show your name on what you post in the MotherCAD community
+We do not sell your data and do not use it for advertising.
+
+Where it is stored
+On servers in Mumbai, India, run by our provider Supabase. Emails are sent through an email provider acting for us.
+
+What stays on your computer
+Your design files stay on your computer unless you choose to send them to the cloud. MotherCAD keeps a sign-in token in your system's secure store (Keychain on macOS, Credential Manager on Windows), never your password. When you log in on mothercad.com, the website keeps a sign-in token in your browser's storage until you log out; it never stores your password.
+
+The MotherCAD community
+The community at mothercad.com/community is public. Anyone, signed in or not, can read what you post there. Each post and answer shows your full name as it appears in your profile, and the date. Nothing else from your profile is shown: not your email, phone, address, company or employee number. Your votes are private; others see only the total for each post or answer. You can delete your own posts and answers at any time. Do not post personal details, licence keys or passwords.
+
+Diagnostic reports
+The MotherCAD Diagnostic System checks MotherCAD, your computer, the devices connected to it, your saved machines, their drivers, plug-ins, printers and open jobs for problems. While you are signed in and online it sends a report every 3 hours, and when you choose Report to MotherCAD. A report holds what was checked and what was found, with your profile (name, email, phone, employee number, account ID), your company's name and ID, your licence details and machine code: for example the MotherCAD version, operating system, memory, free disk space, whether the computer clock is right, how fast the MotherCAD server answers, whether MotherCAD last closed normally, connected USB devices, serial ports, cameras and screens, the controller type and IP address, other devices such as a rotary, foot switch, scanner or camera, installed plug-ins and the programs they need (such as Python), prerequisites such as secure-connection support, image formats, fonts, camera permission and whether location is on (never where the computer is), the number of open jobs and their problems, usage counts (starts, jobs opened and saved, frames, marks), and recent warnings from MotherCAD's debug log. It holds no designs, files or passwords. We use it to find and fix problems. Reports are kept for 90 days.
+
+How long we keep it
+While your account exists. When you delete your account (MotherCAD ▸ Account ▸ My profile ▸ Delete my account), your profile, sign-in records, community posts, answers and votes are deleted. Records shared with an organization you belong to (for example the name on a commit) may be kept by that organization as part of its own records.
+
+Your rights
+You can see and correct your name and phone in My profile. To correct your address, company or alternate number, write to us. You can ask for a copy of your data, withdraw consent by deleting your account, and complain to the Data Protection Board of India (Digital Personal Data Protection Act, 2023). If you are in the European Union, you also have rights under the GDPR. Write to privacy@mothercad.com.
+
+Changes
+If this notice changes, MotherCAD will show the new version and ask again where the law requires it.

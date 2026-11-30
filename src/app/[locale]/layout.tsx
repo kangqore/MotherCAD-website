@@ -5,6 +5,7 @@ import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import Navbar from "@/components/Navbar";
+import SoundFab from "@/components/SoundFab";
 import Footer from "@/components/Footer";
 import EqoreAssistant from "@/components/EqoreAssistant";
 import { brand } from "@/lib/brand";
@@ -52,6 +53,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           <Navbar />
           <main className="pt-[62px]">{children}</main>
           <Footer />
+          <SoundFab />
           <EqoreAssistant />
         </NextIntlClientProvider>
       </body>

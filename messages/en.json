@@ -8,7 +8,9 @@
     "contact": "Contact",
     "getStarted": "Get started",
     "menu": "Menu",
-    "language": "Change language"
+    "language": "Change language",
+    "login": "Log in",
+    "community": "Community"
   },
   "hero": {
     "tagline": "Easy. Powerful. Effortless.",
@@ -861,5 +863,182 @@
     "a_news": "The latest releases and updates are on the News page.",
     "a_fallback": "I can help with pricing, downloads, supported hardware and news. For anything else, email hello@mothercad.com.",
     "a_contact": "Write to us at hello@mothercad.com and a person from the MotherCAD team will reply."
+  },
+  "account": {
+    "title": "Log in to MotherCAD",
+    "headA": "See every part you mark,",
+    "headB": "in one account.",
+    "lede": "Design in MotherCAD, mark on any laser, and keep your licences and computers in one place.",
+    "email": "Email",
+    "password": "Password",
+    "show": "Show password",
+    "hide": "Hide password",
+    "login": "Log in",
+    "busy": "Logging in…",
+    "forgot": "Forgot password?",
+    "forgotNeedsEmail": "Type your email above first, then choose Forgot password.",
+    "forgotSent": "If {email} has a MotherCAD account, a password reset email is on its way.",
+    "or": "or",
+    "create": "Create new account",
+    "signedIn": "Signed in",
+    "computers": "My computers",
+    "loading": "Loading…",
+    "noComputers": "No computers yet. Sign in from the MotherCAD app to add this one.",
+    "unnamed": "Unnamed computer",
+    "manageInApp": "To move your licence to a new PC, use the Account menu in the app.",
+    "download": "Download MotherCAD",
+    "logout": "Log out",
+    "help": "Need help with your account?",
+    "signup": {
+      "title": "Create new account",
+      "sub": "One MotherCAD account for the app and the website.",
+      "name": "Full name",
+      "email": "Email",
+      "emp": "Employee number (or any ID you choose)",
+      "code": "Country code",
+      "phone": "Phone number",
+      "pw": "Password",
+      "pw2": "Confirm password",
+      "show": "Show password",
+      "hide": "Hide password",
+      "rule8": "8+ characters",
+      "ruleLetter": "a letter",
+      "ruleNumber": "a number",
+      "agreeA": "I agree to the",
+      "privacy": "Privacy Notice",
+      "privacyFail": "The Privacy Notice couldn't load. Check your connection and try again.",
+      "back": "Back",
+      "create": "Create account",
+      "busy": "Creating your account…",
+      "haveAccount": "Already have an account? Log in",
+      "close": "Close",
+      "needName": "Enter your full name.",
+      "needEmail": "Enter a valid email address.",
+      "needEmp": "Enter your employee number (or any ID you choose).",
+      "needPhone": "Enter a valid phone number with its country code (7 to 15 digits).",
+      "pwLength": "The password needs at least 8 characters.",
+      "pwMix": "The password needs at least one letter and one number.",
+      "pwMatch": "The passwords don't match.",
+      "needAgree": "Tick \"I agree to the Privacy Notice\" to create your account.",
+      "confirm": "Account created. We sent a confirmation email to {email}: open the link in it, then log in here.",
+      "company": "Company name (optional)",
+      "address": "Address",
+      "phone2": "Alternate number (optional)",
+      "code2": "Alternate number country code",
+      "needPhone2": "Check the alternate number: it needs 7 to 15 digits, or leave it empty.",
+      "samePhone": "The alternate number is the same as your phone number. Enter a different one, or leave it empty.",
+      "needAddress": "Enter your address."
+    }
+  },
+  "community": {
+    "eyebrow": "MotherCAD",
+    "title": "Community",
+    "intro": "Ask questions, report problems, request features and share what you're marking, with the MotherCAD team and other makers.",
+    "search": "Search the community",
+    "feeds": {
+      "all": "Home",
+      "question": "Questions",
+      "problem": "Problems",
+      "feature": "Feature requests",
+      "feedback": "Feedback",
+      "post": "Posts"
+    },
+    "badge": {
+      "post": "Post",
+      "question": "Question",
+      "problem": "Problem",
+      "feature": "Feature",
+      "feedback": "Feedback"
+    },
+    "sort": {
+      "hot": "Hot",
+      "new": "New",
+      "top": "Top"
+    },
+    "trending": "Trending",
+    "start": "Start a topic",
+    "types": {
+      "question": {
+        "title": "Ask a question",
+        "text": "How do I…? Which settings for…? Ask the team."
+      },
+      "problem": {
+        "title": "Report a problem",
+        "text": "Something broke or behaves strangely. Tell us what happened."
+      },
+      "feature": {
+        "title": "Request a feature",
+        "text": "A tool, driver or workflow MotherCAD should have."
+      },
+      "feedback": {
+        "title": "Share feedback",
+        "text": "What you like, what slows you down, what feels wrong."
+      }
+    },
+    "titlePh": {
+      "question": "Your question, in one line",
+      "problem": "What went wrong, in one line",
+      "feature": "The feature, in one line",
+      "feedback": "Your feedback, in one line",
+      "post": ""
+    },
+    "bodyPh": {
+      "post": "What are you marking today?",
+      "question": "Add details: your laser, material, settings and what you've tried.",
+      "problem": "What happened, what did you expect, and how can we make it happen again?",
+      "feature": "What do you want to do, and why?",
+      "feedback": "Your thoughts…"
+    },
+    "postBtn": {
+      "post": "Post",
+      "question": "Ask",
+      "problem": "Report",
+      "feature": "Request",
+      "feedback": "Send"
+    },
+    "tagHint": "Add #tags in your text",
+    "posting": "Posting…",
+    "needTitle": "Give it a short title (3 characters or more).",
+    "needBody": "Add a little more detail (at least a sentence).",
+    "needText": "Write something first.",
+    "tooLong": "Short posts can be up to {n} characters. Pick Question or Feedback for longer ones.",
+    "needReply": "Write your reply first.",
+    "loginToPost": "Log in with your MotherCAD account to post, answer and vote.",
+    "loginToAnswer": "Log in to answer.",
+    "loginToReply": "Log in to reply.",
+    "login": "Log in",
+    "empty": "Be the first to post",
+    "noMatch": "Nothing matches yet",
+    "emptySub": "Ask a question or share what you're working on.",
+    "notReady": "The community is being set up. Check back soon, or email us below.",
+    "answered": "Answered",
+    "accepted": "Accepted answer",
+    "accept": "Accept answer",
+    "unaccept": "Accepted",
+    "answers": "{n, plural, =0 {Answer} one {# answer} other {# answers}}",
+    "replies": "{n, plural, =0 {Reply} one {# reply} other {# replies}}",
+    "share": "Share",
+    "copied": "Link copied",
+    "answerPh": "Write your answer…",
+    "replyPh": "Write your reply…",
+    "answerBtn": "Post answer",
+    "replyBtn": "Reply",
+    "op": "Author",
+    "edited": "edited",
+    "delete": "Delete",
+    "confirmDelete": "Delete this post and all its replies?",
+    "confirmDeleteReply": "Delete this reply?",
+    "gone": "This topic doesn't exist or was deleted.",
+    "backToCommunity": "Back to the community",
+    "upvote": "Upvote",
+    "downvote": "Downvote",
+    "rulesTitle": "Community rules",
+    "rules": [
+      "Be kind and helpful.",
+      "Share settings and photos so others can learn.",
+      "No spam or selling.",
+      "Never post licence keys or passwords."
+    ],
+    "preferEmail": "Prefer email? Write to the MotherCAD team"
   }
 }
