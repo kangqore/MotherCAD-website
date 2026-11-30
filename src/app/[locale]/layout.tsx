@@ -40,9 +40,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   };
 }
 
-export function generateStaticParams() {
-  return routing.locales.map((locale) => ({ locale }));
-}
+// Render every page on request. The host (GoDaddy Node.js) keeps the previous build's pre-made pages
+// through a redeploy, so pre-made copies could show old code after an update. The pages are light;
+// the 3D and community load in the browser anyway.
+export const dynamic = "force-dynamic";
 
 export default async function LocaleLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
   const { locale } = await params;
