@@ -170,3 +170,28 @@ export async function readEmailLink(): Promise<EmailLink> {
 export async function setNewPassword(s: Session, password: string) {
   await call("PUT", "/auth/v1/user", { password }, s.access_token);
 }
+
+// ---------------------------------------------------------------- offline unlock keys
+export type UnlockKey = { key: string; machine_code: string; expires: string };
+
+/** asks the server for an unlock key for an offline computer (same as Account ▸ Make an unlock key in the app) */
+export async function makeUnlockKey(s: Session, machineCode: string): Promise<UnlockKey> {
+  let r: Response;
+  try {
+    r = await fetch(`${AUTH_URL}/functions/v1/unlock`, {
+      method: "POST",
+      headers: { apikey: AUTH_KEY, Authorization: `Bearer ${s.access_token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ machine_code: machineCode }),
+    });
+  } catch {
+    throw new Error("Can't reach the accounts server. Check your internet connection and try again.");
+  }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || `Something went wrong (${r.status}). Try again.`);
+  return d as UnlockKey;
+}
+
+/** "k7qm2hxa9rcptb4e" → "K7QM-2HXA-9RCP-TB4E" (letters A–Z and digits 2–9, like the app shows) */
+export const formatMachineCode = (raw: string) =>
+  raw.toUpperCase().replace(/[^A-Z2-9]/g, "").slice(0, 16).replace(/(.{4})(?=.)/g, "$1-");
+export const validMachineCode = (code: string) => /^[A-Z2-9]{4}(-[A-Z2-9]{4}){3}$/.test(code);
