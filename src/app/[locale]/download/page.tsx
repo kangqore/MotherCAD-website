@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
+import { alternatesFor } from "@/lib/paths";
 import { Check, Download, Laptop, Mail, MonitorDown } from "lucide-react";
 import HeroArt from "@/components/HeroArt";
 import { CtaBand } from "@/components/Sections";
@@ -8,7 +9,7 @@ import { brand, mail } from "@/lib/brand";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "download" });
-  return { title: t("title"), description: t("subtitle"), alternates: { canonical: `/${locale}/download`, languages: { en: "/en/download", hi: "/hi/download" } } };
+  return { title: t("title"), description: t("subtitle"), alternates: alternatesFor(locale, "/download") };
 }
 
 export default async function DownloadPage({ params }: { params: Promise<{ locale: string }> }) {

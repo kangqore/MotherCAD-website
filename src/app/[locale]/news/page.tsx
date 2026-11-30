@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { alternatesFor } from "@/lib/paths";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -8,7 +9,7 @@ import { CtaBand } from "@/components/Sections";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "news" });
-  return { title: t("title"), description: t("intro"), alternates: { canonical: `/${locale}/news`, languages: { en: "/en/news", hi: "/hi/news" } } };
+  return { title: t("title"), description: t("intro"), alternates: alternatesFor(locale, "/news") };
 }
 
 export default async function NewsIndex({ params }: { params: Promise<{ locale: string }> }) {

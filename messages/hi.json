@@ -861,8 +861,8 @@
     "a_download": "Windows और macOS के लिए MotherCAD अर्ली एक्सेस में है। इंस्टॉलर माँगने के लिए डाउनलोड पेज देखें।",
     "a_hardware": "MotherCAD USB पर JCZ / EZCAD2 LMC गैल्वो बोर्ड (फ़ाइबर, MOPA, UV और CO₂), और Ruida, Epilog और GRBL मशीनें चलाता है।",
     "a_news": "नवीनतम रिलीज़ और अपडेट समाचार पेज पर हैं।",
-    "a_fallback": "मैं मूल्य, डाउनलोड, समर्थित हार्डवेयर और समाचार में मदद कर सकता हूँ। बाक़ी किसी भी बात के लिए hello@mothercad.com पर ईमेल करें।",
-    "a_contact": "हमें hello@mothercad.com पर लिखें, MotherCAD टीम का कोई सदस्य जवाब देगा।"
+    "a_fallback": "मैं मूल्य, डाउनलोड, समर्थित हार्डवेयर और समाचार में मदद कर सकता हूँ। बाक़ी किसी भी बात के लिए support@mothercad.com पर ईमेल करें।",
+    "a_contact": "हमें support@mothercad.com पर लिखें, MotherCAD टीम का कोई सदस्य जवाब देगा।"
   },
   "account": {
     "title": "MotherCAD में लॉग इन करें",

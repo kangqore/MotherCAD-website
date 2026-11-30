@@ -861,8 +861,8 @@
     "a_download": "MotherCAD for Windows and macOS is in early access. Use the Download page to ask for an installer.",
     "a_hardware": "MotherCAD drives JCZ / EZCAD2 LMC galvo boards over USB (fiber, MOPA, UV and CO₂), plus Ruida, Epilog and GRBL machines.",
     "a_news": "The latest releases and updates are on the News page.",
-    "a_fallback": "I can help with pricing, downloads, supported hardware and news. For anything else, email hello@mothercad.com.",
-    "a_contact": "Write to us at hello@mothercad.com and a person from the MotherCAD team will reply."
+    "a_fallback": "I can help with pricing, downloads, supported hardware and news. For anything else, email support@mothercad.com.",
+    "a_contact": "Write to us at support@mothercad.com and a person from the MotherCAD team will reply."
   },
   "account": {
     "title": "Log in to MotherCAD",
