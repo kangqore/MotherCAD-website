@@ -4,12 +4,7 @@ import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { routing } from "@/i18n/routing";
-import { getAllNews, getNews } from "@/lib/news";
-
-export function generateStaticParams() {
-  return routing.locales.flatMap((locale) => getAllNews(locale).map((n) => ({ locale, slug: n.slug })));
-}
+import { getNews } from "@/lib/news";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
   const { locale, slug } = await params;
