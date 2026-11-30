@@ -142,3 +142,31 @@ export const validPhone = (e164: string) => /^\+[1-9][0-9]{6,14}$/.test(e164);
 /** a request to the accounts server's database (REST), signed in when a session is given */
 export const rest = <T>(method: string, path: string, body?: unknown, s?: Session | null, extra?: Record<string, string>) =>
   call<T>(method, "/rest/v1/" + path, body, s?.access_token, extra);
+
+// ---------------------------------------------------------------- email links (reset password, confirm email)
+export type EmailLink = { kind: "recovery" | "signup" | "other"; session: Session } | { kind: "error"; code: string; message: string } | null;
+
+/**
+ * Links in Supabase emails come back to the site with the result in the address after "#":
+ *   #access_token=…&refresh_token=…&expires_in=3600&type=recovery|signup|email_change…
+ *   #error=access_denied&error_code=otp_expired&error_description=…
+ * Reads it once, signs the visitor in, and clears it from the address bar.
+ */
+export async function readEmailLink(): Promise<EmailLink> {
+  const h = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  if (!h.get("access_token") && !h.get("error")) return null;
+  history.replaceState(null, "", window.location.pathname + window.location.search);
+  if (h.get("error")) return { kind: "error", code: h.get("error_code") ?? h.get("error") ?? "", message: h.get("error_description") ?? "" };
+  const token = h.get("access_token")!;
+  let email = "";
+  try { email = (await call<{ email?: string }>("GET", "/auth/v1/user", undefined, token)).email ?? ""; } catch { /* keep going */ }
+  const s = toSession({ access_token: token, refresh_token: h.get("refresh_token") ?? "", expires_in: Number(h.get("expires_in") ?? 3600) }, email);
+  save(s);
+  const type = h.get("type");
+  return { kind: type === "recovery" ? "recovery" : type === "signup" || type === "email" ? "signup" : "other", session: s };
+}
+
+/** sets a new password for the signed-in visitor (after a reset link) */
+export async function setNewPassword(s: Session, password: string) {
+  await call("PUT", "/auth/v1/user", { password }, s.access_token);
+}
