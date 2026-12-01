@@ -1,0 +1,46 @@
+"use client";
+import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
+import { Download, Loader2, LogIn } from "lucide-react";
+import { Link } from "@/i18n/navigation";
+import { currentSession, installerLink, type Session } from "@/lib/auth";
+
+// One click for signed-in members; everyone else is sent to log in (or sign up) and comes back here.
+export default function DownloadButton({ platform, label }: { platform: "windows" | "mac"; label: string }) {
+  const t = useTranslations("download");
+  const [session, setSession] = useState<Session | null | undefined>(undefined);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  useEffect(() => { currentSession().then(setSession); }, []);
+
+  async function go() {
+    if (!session) return;
+    setBusy(true); setError("");
+    try {
+      const fresh = (await currentSession()) ?? session;
+      const link = await installerLink(fresh, platform);
+      window.location.href = link.url;
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const cls = "btn btn-logo mt-8 w-full justify-center";
+  if (session === null)
+    return (
+      <>
+        <Link href="/account?next=/download" className={cls}><LogIn /> {t("signInToDownload")}</Link>
+        <p className="mt-3 text-center text-sm text-white/60">{t("freeAccount")}</p>
+      </>
+    );
+  return (
+    <>
+      <button type="button" onClick={go} disabled={busy || session === undefined} className={cls}>
+        {busy ? <Loader2 className="animate-spin" /> : <Download />} {label}
+      </button>
+      {error && <p role="alert" className="mt-3 text-center text-sm text-red-300">{error}</p>}
+    </>
+  );
+}

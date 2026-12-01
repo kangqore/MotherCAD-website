@@ -169,7 +169,7 @@
   },
   "download": {
     "title": "MotherCAD डाउनलोड करें",
-    "subtitle": "MotherCAD अर्ली एक्सेस में है। इंस्टॉलर माँगें और Pro की हर सुविधा के साथ 30-दिन ट्रायल शुरू करें। क्रेडिट कार्ड की ज़रूरत नहीं।",
+    "subtitle": "MotherCAD अर्ली एक्सेस में है। इसे डाउनलोड करें और Pro की हर सुविधा के साथ 30-दिन ट्रायल शुरू करें। क्रेडिट कार्ड की ज़रूरत नहीं।",
     "latest": "स्थिति",
     "windows": "Windows 10 / 11 (64-bit)",
     "button": "Windows के लिए डाउनलोड करें",
@@ -194,8 +194,22 @@
       "macOS 13 या नया",
       "Apple Silicon (M1+) या Intel"
     ],
-    "status": "अर्ली एक्सेस",
-    "request": "अर्ली एक्सेस माँगें"
+    "status": "अर्ली एक्सेस · v0.1.0",
+    "request": "अर्ली एक्सेस माँगें",
+    "signInToDownload": "डाउनलोड के लिए लॉग इन करें",
+    "freeAccount": "बस एक मुफ़्त MotherCAD अकाउंट चाहिए।",
+    "firstOpen": "MotherCAD पहली बार खोल रहे हैं?",
+    "firstOpenIntro": "MotherCAD नया है और अभी Apple और Microsoft से साइन नहीं हुआ है, इसलिए आपका कंप्यूटर पहली बार पुष्टि माँगता है। ऐसा सिर्फ़ एक बार होता है।",
+    "firstOpenMac": [
+      "डाउनलोड की गई फ़ाइल खोलें और MotherCAD को Applications में खींचें।",
+      "MotherCAD खोलें। अगर macOS कहे कि यह “Not Opened” है, तो Done दबाएँ।",
+      "System Settings → Privacy & Security में जाएँ, नीचे स्क्रॉल करें और MotherCAD.app के आगे Open Anyway दबाएँ, फिर अपना पासवर्ड डालें।"
+    ],
+    "firstOpenWin": [
+      "डाउनलोड किया गया इंस्टॉलर खोलें।",
+      "अगर “Windows protected your PC” दिखे, तो More info दबाएँ।",
+      "Run anyway दबाएँ और इंस्टॉलर के निर्देश मानें।"
+    ]
   },
   "pricing": {
     "title": "सरल, स्थायी लाइसेंस",

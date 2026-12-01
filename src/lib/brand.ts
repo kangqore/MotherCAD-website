@@ -10,7 +10,8 @@ export const brand = {
   social: { youtube: "", facebook: "", linkedin: "", instagram: "" },
 };
 
-export const hasDownloads = Boolean(brand.downloads.windows || brand.downloads.mac);
+// Installers are handed out by the "download" Edge Function to signed-in members.
+export const hasDownloads = true;
 
 /** mailto: link with a subject line, e.g. mail("MotherCAD Pro licence"). */
 export const mail = (subject: string) => `mailto:${brand.email}?subject=${encodeURIComponent(subject)}`;
