@@ -206,3 +206,22 @@ export async function accountCreated(s: Session): Promise<string | null> {
 export async function updateMyName(s: Session, fullName: string) {
   await rest("PATCH", `profiles?id=eq.${userId(s)}`, { full_name: fullName.replace(/\s+/g, " ").trim() }, s);
 }
+
+export type InstallerLink = { url: string; file_name: string; size: number | null; expires_in: number };
+
+/** a 10-minute link to the newest installer; signed-in members only */
+export async function installerLink(s: Session, platform: "windows" | "mac"): Promise<InstallerLink> {
+  let r: Response;
+  try {
+    r = await fetch(`${AUTH_URL}/functions/v1/download`, {
+      method: "POST",
+      headers: { apikey: AUTH_KEY, Authorization: `Bearer ${s.access_token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ platform }),
+    });
+  } catch {
+    throw new Error("Can't reach the download server. Check your internet connection and try again.");
+  }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || `Something went wrong (${r.status}). Try again.`);
+  return d as InstallerLink;
+}

@@ -1,10 +1,11 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import { alternatesFor } from "@/lib/paths";
-import { Check, Download, Laptop, Mail, MonitorDown } from "lucide-react";
+import { Check, Laptop, MonitorDown } from "lucide-react";
+import DownloadButton from "@/components/DownloadButton";
 import HeroArt from "@/components/HeroArt";
 import { CtaBand } from "@/components/Sections";
-import { brand, mail } from "@/lib/brand";
+import { mail } from "@/lib/brand";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -28,24 +29,34 @@ export default async function DownloadPage({ params }: { params: Promise<{ local
           <p className="mt-4 max-w-xl text-xl text-white/85">{t("subtitle")}</p>
           <div className="mt-12 grid max-w-4xl gap-3 md:grid-cols-2">
             {[
-              { title: t("winTitle"), sub: t("windows"), btn: t("button"), url: brand.downloads.windows, Icon: MonitorDown },
-              { title: t("macTitle"), sub: t("mac"), btn: t("buttonMac"), url: brand.downloads.mac, Icon: Laptop },
-            ].map(({ title, sub, btn, url, Icon }) => (
+              { title: t("winTitle"), sub: t("windows"), btn: t("button"), platform: "windows" as const, Icon: MonitorDown },
+              { title: t("macTitle"), sub: t("mac"), btn: t("buttonMac"), platform: "mac" as const, Icon: Laptop },
+            ].map(({ title, sub, btn, platform, Icon }) => (
               <div key={title} className="rounded-xl bg-black/40 p-8 ring-1 ring-white/10 backdrop-blur-md">
                 <div className="flex items-center gap-4">
                   <Icon size={44} strokeWidth={1.2} />
                   <div>
                     <p className="text-2xl font-semibold">{title}</p>
-                    {!url && <p className="text-sm text-white/70">{t("latest")}: {t("status")}</p>}
+                    <p className="text-sm text-white/70">{t("latest")}: {t("status")}</p>
                   </div>
                 </div>
                 <p className="mt-4 text-white/85">{sub}</p>
-                {/* Installer links live in src/lib/brand.ts; until then the button asks for early access by email. */}
-                {url ? (
-                  <a href={url} className="btn btn-logo mt-8 w-full justify-center"><Download /> {btn}</a>
-                ) : (
-                  <a href={mail(`MotherCAD early access: ${title}`)} className="btn btn-logo mt-8 w-full justify-center"><Mail /> {t("request")}</a>
-                )}
+                <DownloadButton platform={platform} label={btn} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className="bg-[#f4f6f9] py-16 text-ink">
+        <div className="container-k">
+          <h2 className="text-3xl font-semibold">{t("firstOpen")}</h2>
+          <p className="mt-3 max-w-2xl text-lg text-ink/75">{t("firstOpenIntro")}</p>
+          <div className="mt-8 grid gap-6 md:grid-cols-2">
+            {[{ h: t("macTitle"), steps: t.raw("firstOpenMac") as string[], Icon: Laptop },
+              { h: t("winTitle"), steps: t.raw("firstOpenWin") as string[], Icon: MonitorDown }].map(({ h, steps, Icon }) => (
+              <div key={h} className="rounded-xl bg-white p-7 ring-1 ring-black/10">
+                <div className="flex items-center gap-3"><Icon size={28} strokeWidth={1.4} /><h3 className="text-xl font-semibold">{h}</h3></div>
+                <ol className="mt-4 list-decimal space-y-2 pl-5 text-lg">{steps.map((x) => <li key={x}>{x}</li>)}</ol>
               </div>
             ))}
           </div>

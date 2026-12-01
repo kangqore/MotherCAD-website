@@ -169,7 +169,7 @@
   },
   "download": {
     "title": "Download MotherCAD",
-    "subtitle": "MotherCAD is in early access. Ask for an installer and start a 30-day trial with everything in Pro. No credit card.",
+    "subtitle": "MotherCAD is in early access. Download it and start a 30-day trial with everything in Pro. No credit card.",
     "latest": "Status",
     "windows": "Windows 10 / 11 (64-bit)",
     "button": "Download for Windows",
@@ -194,8 +194,22 @@
       "macOS 13 or later",
       "Apple Silicon (M1+) or Intel"
     ],
-    "status": "Early access",
-    "request": "Request early access"
+    "status": "Early access · v0.1.0",
+    "request": "Request early access",
+    "signInToDownload": "Log in to download",
+    "freeAccount": "A free MotherCAD account is all you need.",
+    "firstOpen": "First time opening MotherCAD?",
+    "firstOpenIntro": "MotherCAD is new and not yet signed with Apple and Microsoft, so your computer asks you to confirm the first time. This happens once.",
+    "firstOpenMac": [
+      "Open the downloaded file and drag MotherCAD into Applications.",
+      "Open MotherCAD. If macOS says it was “Not Opened”, click Done.",
+      "Go to System Settings → Privacy & Security, scroll down and click Open Anyway next to MotherCAD.app, then enter your password."
+    ],
+    "firstOpenWin": [
+      "Open the downloaded installer.",
+      "If you see “Windows protected your PC”, click More info.",
+      "Click Run anyway and follow the installer."
+    ]
   },
   "pricing": {
     "title": "Simple, perpetual licensing",
