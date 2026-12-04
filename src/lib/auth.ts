@@ -345,12 +345,15 @@ export type OrderRow = { id: string; plan_code: string; amount_paise: number; cu
   invoice?: { number: string; pdf_path: string | null } | null };
 
 /** the licences this person owns or holds a seat of, with their active computers */
-export async function myLicences(s: Session): Promise<{ licences: LicenceRow[]; seats: SeatRow[] }> {
-  const [licences, seats] = await Promise.all([
+export type ClaimedRow = { license_id: string; edition: string; claimed_at: string; expires: string | null };
+export async function myLicences(s: Session): Promise<{ licences: LicenceRow[]; seats: SeatRow[]; claimed: ClaimedRow[] }> {
+  const [licences, seats, claimed] = await Promise.all([
     call<LicenceRow[]>("GET", "/rest/v1/licenses?select=id,edition,seats,kind,ends_at,status,owner_user,created_at&order=created_at.desc", undefined, s.access_token).catch(() => [] as LicenceRow[]),
     call<SeatRow[]>("GET", "/rest/v1/activations?select=id,license_id,device_name,machine_code,vm,first_seen,last_seen,released_at,user_id&released_at=is.null&order=last_seen.desc", undefined, s.access_token).catch(() => [] as SeatRow[]),
+    // keys added in the app (Licence → enter key); older keys have no seats on the server
+    call<ClaimedRow[]>("GET", "/rest/v1/claimed_licenses?select=license_id,edition,claimed_at,expires&order=claimed_at.desc", undefined, s.access_token).catch(() => [] as ClaimedRow[]),
   ]);
-  return { licences, seats };
+  return { licences, seats, claimed: claimed.filter((c) => !licences.some((l) => l.id === c.license_id)) };
 }
 
 /** frees a computer's seat (the licence's owner, or that computer's own user) */
