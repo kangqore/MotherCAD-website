@@ -10,6 +10,7 @@ import SoundFab from "@/components/SoundFab";
 import EmailLinkHandler from "@/components/EmailLinkHandler";
 import Footer from "@/components/Footer";
 import EqoreAssistant from "@/components/EqoreAssistant";
+import HideOn from "@/components/HideOn";
 import { brand } from "@/lib/brand";
 import "../globals.css";
 
@@ -56,9 +57,9 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           <Navbar />
           <main className="pt-[62px]">{children}</main>
           <Footer />
-          <SoundFab />
+          <HideOn paths={["/approve"]}><SoundFab /></HideOn>
           <EmailLinkHandler />
-          <EqoreAssistant />
+          <HideOn paths={["/approve"]}><EqoreAssistant /></HideOn>
         </NextIntlClientProvider>
       </body>
     </html>

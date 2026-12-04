@@ -225,3 +225,38 @@ export async function installerLink(s: Session, platform: "windows" | "mac"): Pr
   if (!r.ok) throw new Error(d.error || `Something went wrong (${r.status}). Try again.`);
   return d as InstallerLink;
 }
+
+// ---------------------------------------------------------------- remote approvals (/approve)
+// A station asks (MotherCAD → create_approval_request); an owner/admin of that organisation decides here.
+// The server's rules decide who may see and decide (approval_requests RLS + decide_approval_request).
+export type Approval = {
+  id: string; org_id: string; station: string; record_id: string; part_code: string;
+  action: "scrap" | "void" | "confirm" | "reprint" | "setting_change" | "other";
+  reason: string; details: { operator?: string; state?: string }; status: "pending" | "approved" | "rejected" | "cancelled";
+  decided_by_name: string; decided_at: string | null; decision_note: string; created_at: string; requested_by: string | null;
+};
+const APPROVAL_COLS = "id,org_id,station,record_id,part_code,action,reason,details,status,decided_by_name,decided_at,decision_note,created_at,requested_by";
+
+/** waiting requests (oldest first) or the last 50 decided ones, for the organisations this person may see */
+export async function listApprovals(s: Session, waiting: boolean): Promise<Approval[]> {
+  const q = waiting ? "status=eq.pending&order=created_at.asc&limit=200" : "status=neq.pending&order=created_at.desc&limit=50";
+  return call<Approval[]>("GET", `/rest/v1/approval_requests?select=${APPROVAL_COLS}&${q}`, undefined, s.access_token);
+}
+
+export async function getApproval(s: Session, id: string): Promise<Approval | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const r = await call<Approval[]>("GET", `/rest/v1/approval_requests?select=${APPROVAL_COLS}&id=eq.${id}`, undefined, s.access_token);
+  return r[0] ?? null;
+}
+
+/** approve or reject; throws "already decided" if someone was quicker */
+export async function decideApproval(s: Session, id: string, approve: boolean, note: string): Promise<string> {
+  return call<string>("POST", "/rest/v1/rpc/decide_approval_request", { p_id: id, p_approve: approve, p_note: note.trim() }, s.access_token);
+}
+
+/** the organisations this person is an owner/admin of (only they can decide) */
+export async function myAdminOrgs(s: Session): Promise<{ id: string; name: string }[]> {
+  type Row = { org_id?: string; id?: string; name?: string; org_name?: string; role?: string };
+  const rows = await call<Row[]>("POST", "/rest/v1/rpc/my_organizations", {}, s.access_token).catch(() => [] as Row[]);
+  return rows.filter((r) => r.role === "owner" || r.role === "admin").map((r) => ({ id: String(r.org_id ?? r.id ?? ""), name: String(r.name ?? r.org_name ?? "") }));
+}
