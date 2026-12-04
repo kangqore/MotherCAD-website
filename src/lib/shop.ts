@@ -8,12 +8,12 @@ export type Plan = { code: string; kind: "single" | "company"; months: 1 | 6 | 1
 
 // cents / paise
 export const PLANS: Plan[] = [
-  { code: "pro-single-1m", kind: "single", months: 1, usd: 999, inr: 92907, offPct: 0 },
-  { code: "pro-single-6m", kind: "single", months: 6, usd: 5694, inr: 529570, offPct: 5 },
-  { code: "pro-single-12m", kind: "single", months: 12, usd: 10789, inr: 1003396, offPct: 10 },
-  { code: "pro-company-1m", kind: "company", months: 1, usd: 9990, inr: 929070, offPct: 0 },
-  { code: "pro-company-6m", kind: "company", months: 6, usd: 56943, inr: 5295699, offPct: 5 },
-  { code: "pro-company-12m", kind: "company", months: 12, usd: 107892, inr: 10033956, offPct: 10 },
+  { code: "pro-single-1m", kind: "single", months: 1, usd: 999, inr: 92900, offPct: 0 },
+  { code: "pro-single-6m", kind: "single", months: 6, usd: 5699, inr: 530000, offPct: 5 },
+  { code: "pro-single-12m", kind: "single", months: 12, usd: 10799, inr: 1004300, offPct: 10 },
+  { code: "pro-company-1m", kind: "company", months: 1, usd: 9990, inr: 929100, offPct: 0 },
+  { code: "pro-company-6m", kind: "company", months: 6, usd: 56990, inr: 5300100, offPct: 5 },
+  { code: "pro-company-12m", kind: "company", months: 12, usd: 107990, inr: 10043100, offPct: 10 },
 ];
 export const GST_PCT = 18;
 
