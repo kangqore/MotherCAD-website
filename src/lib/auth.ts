@@ -293,3 +293,30 @@ export async function approvalPushOn(): Promise<boolean> {
   const reg = await navigator.serviceWorker.getRegistration("/");
   return !!(await reg?.pushManager.getSubscription());
 }
+
+// ---------------------------------------------------------------- offline activation (/activate)
+export type OfflineRequest = { format: string; v: number; key: string; fingerprint: string; machine_code?: string; device_name?: string; vm?: boolean };
+export type OfflineResult = { lease: string; until: string; seat: number; seats: number; ends_at: string | null };
+
+/** reads a MotherCAD activation request file (.mcreq); throws a plain message when it isn't one */
+export function readActivationRequest(text: string): OfflineRequest {
+  let r: OfflineRequest;
+  try { r = JSON.parse(text); } catch { throw new Error("This is not a MotherCAD activation request file."); }
+  if (r?.format !== "mothercad-activation-request" || !r.key || !r.fingerprint) throw new Error("This is not a MotherCAD activation request file.");
+  return r;
+}
+
+/** takes a seat for the offline computer and returns its activation (the licence's owner only) */
+export async function activateOffline(s: Session, r: OfflineRequest): Promise<OfflineResult> {
+  const res = await fetch(AUTH_URL + "/functions/v1/activate", {
+    method: "POST",
+    headers: { apikey: AUTH_KEY, Authorization: `Bearer ${s.access_token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ key: r.key, fingerprint: r.fingerprint, machine_code: r.machine_code ?? "", device_name: r.device_name ?? "", vm: !!r.vm, offline: true }),
+  }).catch(() => { throw new Error("Can't reach the server. Check your internet connection and try again."); });
+  const d = await res.json().catch(() => ({}));
+  if (!res.ok || !d.lease) {
+    const inUse = Array.isArray(d.in_use) && d.in_use.length ? ` (${d.in_use.map((x: { device_name?: string }) => x.device_name || "a computer").join(", ")})` : "";
+    throw new Error((d.error ?? `Something went wrong (${res.status}).`) + inUse);
+  }
+  return d as OfflineResult;
+}
