@@ -1213,5 +1213,60 @@
     "download": "Save as file",
     "howToUse": "In MotherCAD on the offline computer, paste the key into the box and press Unlock, or choose Load from file… and pick the saved .mcunlock file (for example from a USB stick).",
     "another": "Make a key for another computer"
+  },
+  "approve": {
+    "title": "Approvals",
+    "intro": "Decide what your stations ask for. The part waits on hold; the line keeps going.",
+    "loginTitle": "Sign in to decide",
+    "loginSub": "Use your MotherCAD account (organization owner or admin).",
+    "email": "Email",
+    "password": "Password",
+    "login": "Sign in",
+    "working": "Working…",
+    "needLogin": "Enter your email and password.",
+    "forgot": "Forgot your password?",
+    "logout": "Sign out",
+    "back": "All requests",
+    "station": "Station",
+    "operator": "Operator",
+    "record": "Record",
+    "asked": "Asked",
+    "reason": "Reason",
+    "waitingFor": "asked {age} ago",
+    "notePlaceholder": "Note for the operator (needed when you say no)",
+    "noteForNo": "Say why in the note, so the operator knows what to do.",
+    "approve": "Approve",
+    "reject": "Reject",
+    "recorded": "Your name and the time are recorded with the decision.",
+    "approvedMsg": "Approved. The station carries it out within about 30 seconds.",
+    "rejectedMsg": "Rejected. The part stays on hold with your note.",
+    "alreadyDecided": "Someone else decided this one first.",
+    "ownRequest": "You asked for this one, so another supervisor must decide it.",
+    "notAdmin": "Only owners and admins of the organization can decide. You can still see your own requests.",
+    "notFound": "That request was not found, or you can't see it.",
+    "decidedBy": "Decided by {name} · {when}",
+    "someone": "a supervisor",
+    "refresh": "Refresh",
+    "autoRefresh": "Updates by itself every 20 seconds.",
+    "emptyWaiting": "Nothing is waiting. 👍",
+    "emptyDecided": "No decisions yet.",
+    "tab": {
+      "waiting": "Waiting",
+      "decided": "Decided"
+    },
+    "status": {
+      "pending": "Waiting",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "cancelled": "Taken back"
+    },
+    "action": {
+      "scrap": "Scrap a part",
+      "void": "Void a part",
+      "confirm": "Close as marked",
+      "reprint": "Reprint a label",
+      "setting_change": "Change a setting",
+      "other": "Approve a request"
+    }
   }
 }
