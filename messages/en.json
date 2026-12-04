@@ -1283,6 +1283,18 @@
     "howTitle": "How it works",
     "showPw": "Show password",
     "hidePw": "Hide password",
-    "secureNote": "Only your organization's requests are shown here."
+    "secureNote": "Only your organization's requests are shown here.",
+    "eyebrow": "For supervisors",
+    "heroA": "Approve from",
+    "heroB": "anywhere",
+    "previewNow": "now",
+    "previewTitle": "Station 3: Scrap a part",
+    "previewBody": "SN-10442 · Burnt mark on the logo",
+    "previewStation": "Station 3 · Ravi",
+    "statWaiting": "Waiting",
+    "statOldest": "Longest wait",
+    "statToday": "Decided today",
+    "tlAsked": "Asked · {when}",
+    "tlWaiting": "Waiting for a decision · {age}"
   }
 }
