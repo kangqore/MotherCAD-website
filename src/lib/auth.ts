@@ -320,3 +320,36 @@ export async function activateOffline(s: Session, r: OfflineRequest): Promise<Of
   }
   return d as OfflineResult;
 }
+
+// ---------------------------------------------------------------- licences, seats and orders (account page)
+export type LicenceRow = { id: string; edition: string; seats: number; kind: string; ends_at: string | null; status: string; owner_user: string | null; created_at: string };
+export type SeatRow = { id: string; license_id: string; device_name: string; machine_code: string; vm: boolean; first_seen: string; last_seen: string; released_at: string | null; user_id: string | null };
+export type OrderRow = { id: string; plan_code: string; amount_paise: number; currency: string; status: string; license_id: string | null; created_at: string;
+  invoice?: { number: string; pdf_path: string | null } | null };
+
+/** the licences this person owns or holds a seat of, with their active computers */
+export async function myLicences(s: Session): Promise<{ licences: LicenceRow[]; seats: SeatRow[] }> {
+  const [licences, seats] = await Promise.all([
+    call<LicenceRow[]>("GET", "/rest/v1/licenses?select=id,edition,seats,kind,ends_at,status,owner_user,created_at&order=created_at.desc", undefined, s.access_token).catch(() => [] as LicenceRow[]),
+    call<SeatRow[]>("GET", "/rest/v1/activations?select=id,license_id,device_name,machine_code,vm,first_seen,last_seen,released_at,user_id&released_at=is.null&order=last_seen.desc", undefined, s.access_token).catch(() => [] as SeatRow[]),
+  ]);
+  return { licences, seats };
+}
+
+/** frees a computer's seat (the licence's owner, or that computer's own user) */
+export async function releaseSeat(s: Session, activationId: string) {
+  await call("POST", "/rest/v1/rpc/release_seat", { p_activation: activationId }, s.access_token);
+}
+
+/** orders and their invoices; empty until the shop is open */
+export async function myOrders(s: Session): Promise<OrderRow[]> {
+  const orders = await call<OrderRow[]>("GET", "/rest/v1/orders?select=id,plan_code,amount_paise,currency,status,license_id,created_at,invoice:invoices(number,pdf_path)&order=created_at.desc&limit=50",
+    undefined, s.access_token).catch(() => [] as OrderRow[]);
+  return orders.map((o) => ({ ...o, invoice: Array.isArray(o.invoice) ? o.invoice[0] ?? null : o.invoice }));
+}
+
+/** a 10-minute link to one of this person's invoice PDFs */
+export async function invoiceUrl(s: Session, path: string): Promise<string | null> {
+  const r = await call<{ signedURL?: string }>("POST", `/storage/v1/object/sign/invoices/${path}`, { expiresIn: 600 }, s.access_token).catch(() => ({} as { signedURL?: string }));
+  return r.signedURL ? `${AUTH_URL}/storage/v1${r.signedURL}` : null;
+}
