@@ -57,9 +57,9 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           <Navbar />
           <main className="pt-[62px]">{children}</main>
           <Footer />
-          <HideOn paths={["/approve", "/activate"]}><SoundFab /></HideOn>
+          <HideOn paths={["/approve", "/activate", "/checkout"]}><SoundFab /></HideOn>
           <EmailLinkHandler />
-          <HideOn paths={["/approve", "/activate"]}><EqoreAssistant /></HideOn>
+          <HideOn paths={["/approve", "/activate", "/checkout"]}><EqoreAssistant /></HideOn>
         </NextIntlClientProvider>
       </body>
     </html>
