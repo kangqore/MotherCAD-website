@@ -1,10 +1,10 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Check, ChevronLeft, Clock, Inbox, LogOut, RefreshCw, ShieldCheck, X } from "lucide-react";
+import { Bell, BellRing, Check, ChevronLeft, Clock, Inbox, LogOut, RefreshCw, ShieldCheck, X } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import {
-  currentSession, decideApproval, getApproval, listApprovals, myAdminOrgs, signIn, signOut, userId,
+  approvalPhotoUrl, approvalPushOn, currentSession, decideApproval, enableApprovalPush, getApproval, listApprovals, myAdminOrgs, signIn, signOut, userId,
   type Approval, type Session,
 } from "@/lib/auth";
 
@@ -36,9 +36,24 @@ export default function ApprovePanel() {
   const [done, setDone] = useState("");
   const [isAdmin, setIsAdmin] = useState(true);
   const [now, setNow] = useState(() => Date.now());
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [push, setPush] = useState<"off" | "on" | "denied" | "unsupported" | "busy">("off");
   const me = useMemo(() => (session ? decodeURIComponent(userId(session)) : ""), [session]);
 
-  useEffect(() => { currentSession().then(setSession); }, []);
+  useEffect(() => { currentSession().then(setSession); approvalPushOn().then((on) => on && setPush("on")); }, []);
+
+  // the request's picture, if the station sent one (a 10-minute private link)
+  useEffect(() => {
+    setPhoto(null);
+    if (session && open?.photo_path) approvalPhotoUrl(session, open.photo_path).then(setPhoto);
+  }, [session, open?.id, open?.photo_path]);
+
+  async function turnOnPush() {
+    if (!session) return;
+    setPush("busy");
+    try { setPush(await enableApprovalPush(session)); }
+    catch (x) { setPush("off"); setErr((x as Error).message); }
+  }
 
   const load = useCallback(async (s: Session, which: "waiting" | "decided") => {
     try { setItems(await listApprovals(s, which === "waiting")); setNow(Date.now()); }
@@ -137,6 +152,12 @@ export default function ApprovePanel() {
                 {open.record_id && (<><dt className="text-white/45">{t("record")}</dt><dd className="font-mono">{open.record_id}</dd></>)}
                 <dt className="text-white/45">{t("asked")}</dt><dd>{new Date(open.created_at).toLocaleString()}</dd>
               </dl>
+              {photo && (
+                <a href={photo} target="_blank" rel="noreferrer" className="mt-5 block overflow-hidden rounded-2xl bg-white ring-1 ring-white/10">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={photo} alt={t("photoAlt")} className="max-h-[360px] w-full object-contain" />
+                </a>
+              )}
               <div className="mt-5 rounded-2xl bg-white/[.04] p-4">
                 <p className="text-[13px] uppercase tracking-wide text-white/40">{t("reason")}</p>
                 <p className="mt-1 whitespace-pre-wrap text-[16px] leading-relaxed">{open.reason}</p>
@@ -183,6 +204,18 @@ export default function ApprovePanel() {
                   className="ml-auto rounded-full p-2 text-white/50 hover:bg-white/10 hover:text-white"><RefreshCw size={18} /></button>
               </div>
               {!isAdmin && <p className="mt-4 rounded-xl bg-white/[.05] px-4 py-3 text-[14px] text-white/60">{t("notAdmin")}</p>}
+              {isAdmin && push !== "on" && (
+                <div className="mt-4 flex items-center gap-3 rounded-2xl bg-[#2e67f0]/10 px-4 py-3">
+                  <Bell size={20} className="shrink-0 text-[#7fc4ff]" />
+                  <p className="flex-1 text-[14px] text-white/75">
+                    {push === "denied" ? t("pushDenied") : push === "unsupported" ? t("pushUnsupported") : t("pushOffer")}
+                  </p>
+                  {(push === "off" || push === "busy") && (
+                    <button onClick={turnOnPush} disabled={push === "busy"} className="btn btn-logo shrink-0 px-4 py-2 text-[14px] disabled:opacity-50">{t("pushOn")}</button>
+                  )}
+                </div>
+              )}
+              {push === "on" && <p className="mt-4 inline-flex items-center gap-2 text-[13px] text-[#4ade80]"><BellRing size={16} /> {t("pushIsOn")}</p>}
               {err && <p role="alert" className="mt-4 rounded-xl bg-red-500/10 px-4 py-3 text-[15px] text-red-300">{err}</p>}
               {items === null ? (
                 <div className="mt-5 space-y-3">{[0, 1, 2].map((i) => <div key={i} className="h-20 animate-pulse rounded-2xl bg-white/[.04]" />)}</div>

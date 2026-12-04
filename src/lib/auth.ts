@@ -232,10 +232,10 @@ export async function installerLink(s: Session, platform: "windows" | "mac"): Pr
 export type Approval = {
   id: string; org_id: string; station: string; record_id: string; part_code: string;
   action: "scrap" | "void" | "confirm" | "reprint" | "setting_change" | "other";
-  reason: string; details: { operator?: string; state?: string }; status: "pending" | "approved" | "rejected" | "cancelled";
+  reason: string; details: { operator?: string; state?: string }; photo_path: string | null; status: "pending" | "approved" | "rejected" | "cancelled";
   decided_by_name: string; decided_at: string | null; decision_note: string; created_at: string; requested_by: string | null;
 };
-const APPROVAL_COLS = "id,org_id,station,record_id,part_code,action,reason,details,status,decided_by_name,decided_at,decision_note,created_at,requested_by";
+const APPROVAL_COLS = "id,org_id,station,record_id,part_code,action,reason,details,photo_path,status,decided_by_name,decided_at,decision_note,created_at,requested_by";
 
 /** waiting requests (oldest first) or the last 50 decided ones, for the organisations this person may see */
 export async function listApprovals(s: Session, waiting: boolean): Promise<Approval[]> {
@@ -259,4 +259,34 @@ export async function myAdminOrgs(s: Session): Promise<{ id: string; name: strin
   type Row = { org_id?: string; id?: string; name?: string; org_name?: string; role?: string };
   const rows = await call<Row[]>("POST", "/rest/v1/rpc/my_organizations", {}, s.access_token).catch(() => [] as Row[]);
   return rows.filter((r) => r.role === "owner" || r.role === "admin").map((r) => ({ id: String(r.org_id ?? r.id ?? ""), name: String(r.name ?? r.org_name ?? "") }));
+}
+
+/** a 10-minute link to a request's photo (the bucket is private) */
+export async function approvalPhotoUrl(s: Session, path: string): Promise<string | null> {
+  if (!/^[0-9a-f-]{36}\.(jpg|png)$/i.test(path)) return null;
+  const r = await call<{ signedURL?: string }>("POST", `/storage/v1/object/sign/approval-photos/${path}`, { expiresIn: 600 }, s.access_token).catch(() => ({} as { signedURL?: string }));
+  return r.signedURL ? `${AUTH_URL}/storage/v1${r.signedURL}` : null;
+}
+
+/** public half of the server's web-push key (the private half is a server secret) */
+export const PUSH_PUBLIC_KEY = "BJbKwgQduSo8JC5i6hWNCWYUnZtkOQKw6seeKY7Gjlrl9TjiPlkP4E4qNPK9B0B5nGOyAw2HhyhuI1ZV8EFFKto";
+
+/** turns on approval notifications in this browser: asks permission, subscribes, saves it on the server */
+export async function enableApprovalPush(s: Session): Promise<"on" | "denied" | "unsupported"> {
+  if (typeof window === "undefined" || !("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return "unsupported";
+  if ((await Notification.requestPermission()) !== "granted") return "denied";
+  const reg = await navigator.serviceWorker.register("/sw-approve.js", { scope: "/" });
+  await navigator.serviceWorker.ready;
+  const key = Uint8Array.from(atob(PUSH_PUBLIC_KEY.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (PUSH_PUBLIC_KEY.length % 4)) % 4)), (c) => c.charCodeAt(0));
+  const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }));
+  const j = sub.toJSON() as { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
+  await call("POST", "/rest/v1/rpc/save_push_subscription", { p_endpoint: j.endpoint, p_p256dh: j.keys?.p256dh, p_auth: j.keys?.auth }, s.access_token);
+  return "on";
+}
+
+/** whether this browser already gets approval notifications */
+export async function approvalPushOn(): Promise<boolean> {
+  if (typeof window === "undefined" || !("serviceWorker" in navigator) || !("Notification" in window) || Notification.permission !== "granted") return false;
+  const reg = await navigator.serviceWorker.getRegistration("/");
+  return !!(await reg?.pushManager.getSubscription());
 }
