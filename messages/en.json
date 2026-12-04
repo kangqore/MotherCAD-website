@@ -1295,6 +1295,8 @@
     "statOldest": "Longest wait",
     "statToday": "Decided today",
     "tlAsked": "Asked · {when}",
-    "tlWaiting": "Waiting for a decision · {age}"
+    "tlWaiting": "Waiting for a decision · {age}",
+    "needLicence": "Approvals are part of a MotherCAD licence. Add your organization's licence key to an account in it, and requests from your stations can be decided here.",
+    "seePlans": "See plans"
   }
 }

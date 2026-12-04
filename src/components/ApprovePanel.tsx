@@ -35,6 +35,7 @@ export default function ApprovePanel() {
   const [note, setNote] = useState("");
   const [done, setDone] = useState("");
   const [isAdmin, setIsAdmin] = useState(true);
+  const [licensed, setLicensed] = useState(true);
   const [now, setNow] = useState(() => Date.now());
   const [showPw, setShowPw] = useState(false);
   const [photo, setPhoto] = useState<string | null>(null);
@@ -71,7 +72,7 @@ export default function ApprovePanel() {
   // after sign-in: the request from the email link, the list, and whether this person may decide at all
   useEffect(() => {
     if (!session) return;
-    myAdminOrgs(session).then((o) => setIsAdmin(o.length > 0));
+    myAdminOrgs(session).then((o) => { setIsAdmin(o.length > 0); setLicensed(o.length === 0 || o.some((x) => x.licensed)); });
     const id = new URLSearchParams(window.location.search).get("id");
     if (id) getApproval(session, id).then((a) => { if (a) setOpen(a); else setErr(t("notFound")); }).catch((x) => setErr((x as Error).message));
     load(session, tab);
@@ -105,7 +106,7 @@ export default function ApprovePanel() {
       load(session, tab);
     } catch (x) {
       const m = (x as Error).message;
-      setErr(/already decided/i.test(m) ? t("alreadyDecided") : /own request/i.test(m) ? t("ownRequest") : m);
+      setErr(/already decided/i.test(m) ? t("alreadyDecided") : /own request/i.test(m) ? t("ownRequest") : /licen[cs]e/i.test(m) ? t("needLicence") : m);
       getApproval(session, open.id).then((a) => a && setOpen(a)).catch(() => {});
     } finally { setBusy(false); }
   }
@@ -130,7 +131,7 @@ export default function ApprovePanel() {
     return <span className={`flex ${box} shrink-0 items-center justify-center rounded-xl ring-1 ${TINT[a.action] ?? TINT.other}`}><I size={size} /></span>;
   };
   const closeRequest = () => { setOpen(null); setDone(""); setErr(""); window.history.replaceState(null, "", window.location.pathname); };
-  const canDecide = !!open && open.status === "pending" && open.requested_by !== me && isAdmin;
+  const canDecide = !!open && open.status === "pending" && open.requested_by !== me && isAdmin && licensed;
 
   /* ---------------------------------------------------------------- sign in */
   const signInCard = (
@@ -237,6 +238,7 @@ export default function ApprovePanel() {
         {done && <p className="mt-5 flex items-center gap-2 rounded-xl bg-[#16a34a]/10 px-4 py-3 font-semibold text-[#4ade80]"><CheckCircle2 size={18} /> {done}</p>}
         {open.status === "pending" && open.requested_by === me && <p className="mt-5 rounded-xl bg-white/[.05] px-4 py-3 text-white/60">{t("ownRequest")}</p>}
         {open.status === "pending" && open.requested_by !== me && !isAdmin && <p className="mt-5 rounded-xl bg-white/[.05] px-4 py-3 text-white/60">{t("notAdmin")}</p>}
+        {open.status === "pending" && isAdmin && !licensed && <p className="mt-5 rounded-xl bg-[#f59e0b]/10 px-4 py-3 text-[#fbbf24]">{t("needLicence")}</p>}
         {canDecide && (
           <textarea rows={2} maxLength={500} placeholder={t("notePlaceholder")} value={note} onChange={(e) => { setNote(e.target.value); setErr(""); }}
             className={`${field} mt-5 resize-none text-[16px]`} />
@@ -273,6 +275,13 @@ export default function ApprovePanel() {
           </div>
         ))}
       </div>
+      {isAdmin && !licensed && (
+        <div className="mt-4 flex items-start gap-3 rounded-2xl bg-[#f59e0b]/10 px-4 py-3.5 ring-1 ring-[#f59e0b]/25">
+          <Lock size={19} className="mt-0.5 shrink-0 text-[#fbbf24]" />
+          <p className="flex-1 text-[14px] leading-relaxed text-white/80">{t("needLicence")}</p>
+          <Link href="/pricing" className="btn btn-logo shrink-0 px-4 py-2 text-[14px]">{t("seePlans")}</Link>
+        </div>
+      )}
       {isAdmin && push !== "on" && (
         <div className="mt-4 flex items-center gap-3 rounded-2xl bg-gradient-to-r from-[#2e67f0]/15 to-[#62d4f5]/5 px-4 py-3 ring-1 ring-[#489ff1]/20">
           <Bell size={20} className="shrink-0 text-[#7fc4ff]" />
