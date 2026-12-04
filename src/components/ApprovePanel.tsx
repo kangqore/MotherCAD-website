@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Bell, BellRing, Check, ChevronLeft, Clock, Inbox, LogOut, RefreshCw, ShieldCheck, X } from "lucide-react";
+import { Bell, BellRing, Check, CheckCircle2, ChevronLeft, Clock, Eye, EyeOff, Inbox, Lock, LogOut, Mail, RefreshCw, ShieldCheck, Smartphone, X } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import {
   approvalPhotoUrl, approvalPushOn, currentSession, decideApproval, enableApprovalPush, getApproval, listApprovals, myAdminOrgs, signIn, signOut, userId,
@@ -36,6 +36,7 @@ export default function ApprovePanel() {
   const [done, setDone] = useState("");
   const [isAdmin, setIsAdmin] = useState(true);
   const [now, setNow] = useState(() => Date.now());
+  const [showPw, setShowPw] = useState(false);
   const [photo, setPhoto] = useState<string | null>(null);
   const [push, setPush] = useState<"off" | "on" | "denied" | "unsupported" | "busy">("off");
   const me = useMemo(() => (session ? decodeURIComponent(userId(session)) : ""), [session]);
@@ -107,10 +108,7 @@ export default function ApprovePanel() {
     a.status === "approved" ? "bg-[#4ade80]/15 text-[#4ade80]" : a.status === "rejected" ? "bg-red-500/15 text-red-300"
       : a.status === "cancelled" ? "bg-white/10 text-white/50" : "bg-[#f59e0b]/15 text-[#fbbf24]";
 
-  return (
-    <section className="relative overflow-hidden">
-      <div className="pointer-events-none absolute -top-40 left-1/2 h-[420px] w-[820px] -translate-x-1/2 rounded-full bg-[#2e67f0]/15 blur-[130px]" />
-      <div className="container-k relative mx-auto max-w-2xl py-10 sm:py-16">
+  const header = (
         <div className="flex items-center gap-4">
           <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2e67f0] to-[#62d4f5] shadow-[0_12px_40px_-12px_rgba(46,103,240,.9)]"><ShieldCheck size={24} /></span>
           <div className="min-w-0 flex-1">
@@ -122,19 +120,33 @@ export default function ApprovePanel() {
               className="rounded-full p-2 text-white/50 hover:bg-white/10 hover:text-white"><LogOut size={18} /></button>
           )}
         </div>
-
-        <div className="mt-8 rounded-3xl bg-[#121317] p-5 ring-1 ring-white/10 sm:p-8">
+  );
+  const card = (
+        <div className="rounded-3xl bg-[#121317] p-5 ring-1 ring-white/10 sm:p-8">
           {session === undefined ? (
             <div className="h-56 animate-pulse rounded-2xl bg-white/[.04]" />
           ) : !session ? (
             <form onSubmit={login} noValidate>
               <h2 className="text-2xl font-semibold">{t("loginTitle")}</h2>
               <p className="mt-1 text-white/55">{t("loginSub")}</p>
-              <input className={`${field} mt-5`} type="email" autoComplete="email" placeholder={t("email")} value={email} onChange={(e) => { setEmail(e.target.value); setErr(""); }} />
-              <input className={`${field} mt-3`} type="password" autoComplete="current-password" placeholder={t("password")} value={password} onChange={(e) => { setPassword(e.target.value); setErr(""); }} />
+              <label className="relative mt-6 block">
+                <Mail size={19} className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-white/40" />
+                <input className={field} style={{ paddingLeft: "3.25rem" }} type="email" inputMode="email" autoComplete="email" placeholder={t("email")}
+                  value={email} onChange={(e) => { setEmail(e.target.value); setErr(""); }} />
+              </label>
+              <label className="relative mt-3 block">
+                <Lock size={19} className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-white/40" />
+                <input className={field} style={{ paddingLeft: "3.25rem", paddingRight: "3.5rem" }} type={showPw ? "text" : "password"} autoComplete="current-password"
+                  placeholder={t("password")} value={password} onChange={(e) => { setPassword(e.target.value); setErr(""); }} />
+                <button type="button" onClick={() => setShowPw((v) => !v)} aria-label={showPw ? t("hidePw") : t("showPw")} title={showPw ? t("hidePw") : t("showPw")}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-2 text-white/45 hover:bg-white/10 hover:text-white">
+                  {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </label>
               {err && <p role="alert" className="mt-4 rounded-xl bg-red-500/10 px-4 py-3 text-[15px] text-red-300">{err}</p>}
               <button disabled={busy} className="btn btn-logo mt-5 w-full justify-center disabled:opacity-50">{busy ? t("working") : t("login")}</button>
               <p className="mt-4 text-center text-[14px] text-white/45"><Link href="/account" className="text-[#7fc4ff] hover:underline">{t("forgot")}</Link></p>
+              <p className="mt-5 flex items-center justify-center gap-1.5 border-t border-white/[.06] pt-4 text-[12.5px] text-white/35"><Lock size={13} /> {t("secureNote")}</p>
             </form>
           ) : open ? (
             /* one request */
@@ -246,7 +258,51 @@ export default function ApprovePanel() {
             </div>
           )}
         </div>
-      </div>
+  );
+  const signedOut = session === null;
+
+  return (
+    <section className="relative overflow-hidden">
+      <div className="pointer-events-none absolute -top-40 left-1/2 h-[420px] w-[820px] -translate-x-1/2 rounded-full bg-[#2e67f0]/15 blur-[130px]" />
+      {signedOut ? (
+        /* sign in: what this page is for on the left, the card on the right (stacked on a phone) */
+        <div className="container-k relative grid gap-8 py-10 sm:py-16 lg:grid-cols-[1fr_460px] lg:gap-x-16 lg:gap-y-0 lg:py-24">
+          <div className="lg:col-start-1 lg:row-start-1 lg:self-end">{header}</div>
+          {/* phone: title, then this card (people arrive from the email link to sign in), then how it works */}
+          <div className="rounded-[26px] bg-gradient-to-b from-[#489ff1]/45 via-white/10 to-white/[.04] p-px shadow-[0_30px_80px_-30px_rgba(46,103,240,.55)] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
+            {card}
+          </div>
+          <div className="lg:col-start-1 lg:row-start-2">
+            <p className="text-[13px] font-semibold uppercase lg:mt-8 tracking-[0.14em] text-white/40">{t("howTitle")}</p>
+            <ol className="mt-4">
+              {([Smartphone, Bell, CheckCircle2] as const).map((Icon, i) => (
+                <li key={i} className="relative flex gap-4 pb-6 last:pb-0">
+                  {i < 2 && <span className="absolute left-5 top-11 h-[calc(100%-2.75rem)] w-px bg-gradient-to-b from-[#489ff1]/50 to-white/5" />}
+                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 ${i === 2 ? "bg-[#16a34a]/15 text-[#4ade80] ring-[#4ade80]/25" : "bg-[#2e67f0]/15 text-[#7fc4ff] ring-[#489ff1]/25"}`}>
+                    <Icon size={19} />
+                  </span>
+                  <span className="pt-2 text-[15.5px] leading-relaxed text-white/75">{t(`step${i + 1}`)}</span>
+                </li>
+              ))}
+            </ol>
+            <ul className="mt-8 flex flex-wrap gap-2">
+              {[1, 2, 3].map((n) => (
+                <li key={n} className="inline-flex items-center gap-2 rounded-full bg-white/[.06] px-3.5 py-1.5 text-[13px] text-white/70 ring-1 ring-white/10">
+                  <Check size={14} className="text-[#4ade80]" /> {t(`trust${n}`)}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      ) : (
+        /* signed in (or checking): one comfortable column */
+        <div className="container-k relative py-10 sm:py-16">
+          <div className="mx-auto w-full max-w-3xl">
+            {header}
+            <div className="mt-8">{card}</div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
