@@ -309,7 +309,15 @@
       "Updates while subscribed",
       "Email support"
     ],
-    "gstNote": "Prices exclude GST. 18% GST and the final amount are shown at checkout, and on your GST invoice."
+    "gstNote": "Prices exclude GST. 18% GST and the final amount are shown at checkout, and on your GST invoice.",
+    "personalPlans": "Personal plans",
+    "businessPlans": "Business plans (10 seats)",
+    "signInTitle": "See your plans",
+    "signInText": "Sign in to see the plans for your use: personal or business.",
+    "signInBtn": "Sign in",
+    "confirmTitle": "Confirm how you use MotherCAD",
+    "confirmText": "Confirm personal or professional/company use once, and your plans appear here.",
+    "confirmBtn": "Confirm"
   },
   "story": {
     "rail": [
@@ -962,7 +970,11 @@
       "code2": "Alternate number country code",
       "needPhone2": "Check the alternate number: it needs 7 to 15 digits, or leave it empty.",
       "samePhone": "The alternate number is the same as your phone number. Enter a different one, or leave it empty.",
-      "needAddress": "Enter your address."
+      "needAddress": "Enter your address.",
+      "usageQ": "Will you use MotherCAD for…",
+      "usagePersonal": "Personal use",
+      "usageProfessional": "Professional / company use",
+      "needUsage": "Choose personal or professional/company use."
     },
     "reset": {
       "title": "Choose a new password",
@@ -1407,5 +1419,19 @@
     "thanksTitle": "Payment received — thank you!",
     "thanksText": "Your licence key and GST invoice are on their way to your email and will appear in your account in a minute. In MotherCAD: Licence → paste the key → Activate.",
     "download": "Download MotherCAD"
+  },
+  "usage": {
+    "title": "How will you use MotherCAD?",
+    "text": "Please confirm before downloading.",
+    "againTitle": "Please confirm once more",
+    "againText": "We ask twice so your account is set up with the right plans.",
+    "personal": "Personal use",
+    "professional": "Professional / company use",
+    "personalHint": "For yourself: learning, hobby or personal projects",
+    "professionalHint": "For work: a business, factory or client jobs",
+    "mismatchTitle": "Your answers don't match",
+    "mismatchText": "At sign-up you chose {before}; now you chose {now}. Which is correct?",
+    "recorded": "Your choice and any change are saved with the date.",
+    "close": "Close"
   }
 }

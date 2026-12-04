@@ -102,7 +102,8 @@ export async function loadAccount(s: Session) {
 /** version of public/legal/privacy.txt; the app has its own copy and kPrivacyVersion (app/account.hpp) */
 export const PRIVACY_VERSION = "v0.1.0";
 
-export type SignUp = { fullName: string; company?: string; address: string; altPhone?: string; email: string; employeeNumber: string; phone: string; password: string };
+export type Usage = "personal" | "professional";
+export type SignUp = { fullName: string; company?: string; address: string; altPhone?: string; email: string; employeeNumber: string; phone: string; password: string; usage: Usage };
 
 /** Creates the account. Returns a session when the server signs the user straight in, or null when it
  *  first sends a confirmation email. */
@@ -112,6 +113,7 @@ export async function signUp(p: SignUp): Promise<Session | null> {
     password: p.password,
     data: {
       full_name: p.fullName, employee_number: p.employeeNumber, phone: p.phone, privacy_version: PRIVACY_VERSION,
+      usage_type: p.usage,  // answer A of the usage check (recorded by the server when the account is made)
       // kept with the account (user metadata) until the profiles table has columns for them
       ...(p.company ? { company: p.company } : {}),
       address: p.address,
@@ -319,4 +321,19 @@ export async function activateOffline(s: Session, r: OfflineRequest): Promise<Of
     throw new Error((d.error ?? `Something went wrong (${res.status}).`) + inUse);
   }
   return d as OfflineResult;
+}
+
+// ---------------------------------------------------------------- personal / professional (User Classification & Verification)
+// A = the answer at signup, B = the answer before downloading; verified when they match (A ⇔ B). The server keeps
+// every answer and correction with its time.
+export type UsageState = { usage: Usage | null; verified: boolean; signup: Usage | null; last_download: Usage | null; match?: boolean | null; ask_again?: boolean };
+
+export async function myUsage(s: Session): Promise<UsageState> {
+  return call<UsageState>("POST", "/rest/v1/rpc/my_usage", {}, s.access_token);
+}
+export async function declareUsage(s: Session, stage: "signup" | "download", usage: Usage): Promise<UsageState> {
+  return call<UsageState>("POST", "/rest/v1/rpc/declare_usage", { p_stage: stage, p_usage: usage }, s.access_token);
+}
+export async function correctUsage(s: Session, usage: Usage, reason: string): Promise<UsageState> {
+  return call<UsageState>("POST", "/rest/v1/rpc/correct_usage", { p_usage: usage, p_reason: reason }, s.access_token);
 }

@@ -1,25 +1,39 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Check } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { beforeDiscount, money, PLANS, priceOf, type Currency } from "@/lib/shop";
+import { currentSession, myUsage, type Usage } from "@/lib/auth";
 
 /** The subscriptions: USD by default with an INR switch, single user or company (10 seats). Prices before GST. */
 export default function PricingPlans() {
   const t = useTranslations("pricing");
   const [cur, setCur] = useState<Currency>("USD");
-  const [kind, setKind] = useState<"single" | "company">("single");
+  // Personal (verified) → single-user plans; professional/company (verified) → company plans. No switch between them.
+  const [who, setWho] = useState<{ signedIn: boolean; usage: Usage | null; verified: boolean } | null>(null);
+  useEffect(() => {
+    currentSession().then(async (s) => {
+      if (!s) return setWho({ signedIn: false, usage: null, verified: false });
+      const u = await myUsage(s).catch(() => null);
+      setWho({ signedIn: true, usage: u?.usage ?? null, verified: !!u?.verified });
+    });
+  }, []);
+  const kind: "single" | "company" = who?.usage === "professional" ? "company" : "single";
   const plans = PLANS.filter((p) => p.kind === kind);
   const seg = (on: boolean) => `rounded-full px-4 py-1.5 text-[14.5px] transition ${on ? "bg-white font-semibold text-black" : "text-white/70 hover:text-white"}`;
 
   return (
     <div className="mt-12">
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex rounded-full bg-black/40 p-1 ring-1 ring-white/10" role="group" aria-label={t("planType")}>
-          <button onClick={() => setKind("single")} className={seg(kind === "single")}>{t("single")}</button>
-          <button onClick={() => setKind("company")} className={seg(kind === "company")}>{t("company")}</button>
+      {who === null ? <div className="h-[420px] animate-pulse rounded-xl bg-white/[.04]" /> : !who.verified ? (
+        <div className="max-w-xl rounded-2xl bg-black/50 p-7 ring-1 ring-white/15 backdrop-blur">
+          <h2 className="text-2xl font-semibold">{who.signedIn ? t("confirmTitle") : t("signInTitle")}</h2>
+          <p className="mt-2 text-white/70">{who.signedIn ? t("confirmText") : t("signInText")}</p>
+          <Link href={who.signedIn ? "/download" : "/account?next=/pricing"} className="btn btn-white mt-6">{who.signedIn ? t("confirmBtn") : t("signInBtn")}</Link>
         </div>
+      ) : (<>
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="rounded-full bg-black/40 px-4 py-2 text-[14.5px] font-semibold ring-1 ring-white/10">{kind === "company" ? t("businessPlans") : t("personalPlans")}</span>
         <div className="ml-auto flex rounded-full bg-black/40 p-1 ring-1 ring-white/10" role="group" aria-label={t("currency")}>
           <button onClick={() => setCur("USD")} className={seg(cur === "USD")}>USD $</button>
           <button onClick={() => setCur("INR")} className={seg(cur === "INR")}>INR ₹</button>
@@ -50,6 +64,7 @@ export default function PricingPlans() {
         })}
       </div>
       <p className="mt-4 text-[14px] text-white/60">{t("gstNote")}</p>
+      </>)}
     </div>
   );
 }

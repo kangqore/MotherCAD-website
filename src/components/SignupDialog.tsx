@@ -22,6 +22,7 @@ export default function SignupDialog({ initialEmail, onClose, onDone }: {
   const t = useTranslations("account.signup");
   const [f, setF] = useState({ name: "", company: "", email: initialEmail, emp: "", code: "+91", phone: "", code2: "+91", phone2: "", address: "", pw: "", pw2: "" });
   const [agree, setAgree] = useState(false);
+  const [usage, setUsage] = useState<"personal" | "professional" | "">("");
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -58,12 +59,13 @@ export default function SignupDialog({ initialEmail, onClose, onDone }: {
       : !f.address.trim() ? t("needAddress")
       : pwErr ? t(pwErr)
       : f.pw !== f.pw2 ? t("pwMatch")
+      : !usage ? t("needUsage")
       : !agree ? t("needAgree")
       : "";
     if (problem) return setErr(problem);
     setBusy(true); setErr("");
     try {
-      const s = await signUp({ fullName: f.name.replace(/\s+/g, " ").trim(), company: f.company.trim(), address: f.address.trim(), altPhone: phone2, email: f.email.trim(), employeeNumber: f.emp.trim(), phone, password: f.pw });
+      const s = await signUp({ fullName: f.name.replace(/\s+/g, " ").trim(), company: f.company.trim(), address: f.address.trim(), altPhone: phone2, email: f.email.trim(), employeeNumber: f.emp.trim(), phone, password: f.pw, usage: usage as "personal" | "professional" });
       onDone(s, f.email.trim());
     } catch (x) {
       setErr((x as Error).message);
@@ -119,6 +121,18 @@ export default function SignupDialog({ initialEmail, onClose, onDone }: {
               <input className={field} placeholder={t("pw2")} type={show ? "text" : "password"} autoComplete="new-password" value={f.pw2} onChange={set("pw2")} />
               <div className="sm:col-span-2"><PasswordMeter pw={f.pw} t={t} /></div>
             </div>
+
+            <fieldset className="mt-5">
+              <legend className="text-[15px] text-white/75">{t("usageQ")}</legend>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                {(["personal", "professional"] as const).map((u) => (
+                  <label key={u} className={`flex cursor-pointer items-center gap-2 rounded-xl px-4 py-3 text-[15px] ring-1 transition ${usage === u ? "bg-[#2e67f0]/15 ring-[#489ff1]" : "bg-white/[.04] ring-white/10 hover:ring-white/25"}`}>
+                    <input type="radio" name="usage" checked={usage === u} onChange={() => { setUsage(u); setErr(""); }} className="accent-[#489ff1]" />
+                    {t(u === "personal" ? "usagePersonal" : "usageProfessional")}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
 
             <label className="mt-5 flex cursor-pointer items-start gap-3 text-[15px] text-white/75">
               <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1 h-4 w-4 accent-[#489ff1]" />
