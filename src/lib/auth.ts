@@ -254,11 +254,14 @@ export async function decideApproval(s: Session, id: string, approve: boolean, n
   return call<string>("POST", "/rest/v1/rpc/decide_approval_request", { p_id: id, p_approve: approve, p_note: note.trim() }, s.access_token);
 }
 
-/** the organisations this person is an owner/admin of (only they can decide) */
-export async function myAdminOrgs(s: Session): Promise<{ id: string; name: string }[]> {
-  type Row = { org_id?: string; id?: string; name?: string; org_name?: string; role?: string };
-  const rows = await call<Row[]>("POST", "/rest/v1/rpc/my_organizations", {}, s.access_token).catch(() => [] as Row[]);
-  return rows.filter((r) => r.role === "owner" || r.role === "admin").map((r) => ({ id: String(r.org_id ?? r.id ?? ""), name: String(r.name ?? r.org_name ?? "") }));
+/** the organisations this person is an owner/admin of (only they can decide), and whether each has a licence */
+export async function myAdminOrgs(s: Session): Promise<{ id: string; name: string; licensed: boolean }[]> {
+  type Row = { org_id?: string; name?: string; role?: string; licensed?: boolean };
+  // my_approval_orgs knows about licences; my_organizations is the fallback before that server change
+  const rows = await call<Row[]>("POST", "/rest/v1/rpc/my_approval_orgs", {}, s.access_token)
+    .catch(() => call<Row[]>("POST", "/rest/v1/rpc/my_organizations", {}, s.access_token).catch(() => [] as Row[]));
+  return rows.filter((r) => r.role === "owner" || r.role === "admin")
+    .map((r) => ({ id: String(r.org_id ?? ""), name: String(r.name ?? ""), licensed: r.licensed !== false }));
 }
 
 /** a 10-minute link to a request's photo (the bucket is private) */
