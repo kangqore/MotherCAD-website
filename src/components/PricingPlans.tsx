@@ -40,7 +40,7 @@ export default function PricingPlans() {
                 <p className="text-4xl font-semibold tabular-nums">{money(price, cur)}</p>
                 <p className="mt-1 text-sm text-white/70">+ {t("gst")}</p>
               </div>
-              <p className="mt-3 text-sm text-white/60">{kind === "company" ? t("seats10") : t("seat1")} · {t(`billed${p.months}`)}</p>
+              <p className="mt-3 text-sm text-white/60">{t(`billed${p.months}`)}</p>
               <ul className="mt-6 flex-1 space-y-2.5 text-[15px]">
                 {(t.raw("subFeatures") as string[]).map((f) => <li key={f} className="flex gap-2"><Check size={18} className="mt-0.5 shrink-0" /> {f}</li>)}
               </ul>
