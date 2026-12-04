@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { FileText, KeyRound, Laptop, Loader2, Server, X } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { invoiceUrl, myLicences, myOrders, releaseSeat, userId, type LicenceRow, type OrderRow, type SeatRow, type Session } from "@/lib/auth";
+import { invoiceUrl, myLicences, myOrders, releaseSeat, userId, type ClaimedRow, type LicenceRow, type OrderRow, type SeatRow, type Session } from "@/lib/auth";
 
 const day = (iso: string | null) => (iso ? new Date(iso.length === 10 ? iso + "T00:00:00" : iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "");
 const ago = (iso: string) => {
@@ -18,7 +18,7 @@ const money = (minor: number, cur: string) => cur === "USD"
 /** Account → My licences & seats: each licence with its plan, dates and seats; each active computer with Release; orders and invoices. */
 export default function LicencesPanel({ session }: { session: Session }) {
   const t = useTranslations("licences");
-  const [data, setData] = useState<{ licences: LicenceRow[]; seats: SeatRow[] } | null>(null);
+  const [data, setData] = useState<{ licences: LicenceRow[]; seats: SeatRow[]; claimed: ClaimedRow[] } | null>(null);
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [confirm, setConfirm] = useState<SeatRow | null>(null);
   const [busy, setBusy] = useState(false);
@@ -46,7 +46,7 @@ export default function LicencesPanel({ session }: { session: Session }) {
     <div className="mt-10">
       <h3 className="text-[13px] font-medium uppercase tracking-[0.2em] text-white/50">{t("title")}</h3>
       {msg && <p role="status" className="mt-3 rounded-xl bg-[#489ff1]/10 px-4 py-3 text-[14px] text-[#9bd3ff]">{msg}</p>}
-      {data.licences.length === 0 ? (
+      {data.licences.length === 0 && data.claimed.length === 0 ? (
         <div className="mt-3 rounded-2xl bg-white/[.04] p-5 text-white/65">
           <p>{t("none")}</p>
           <Link href="/pricing" className="mt-3 inline-block text-[#7fc4ff] hover:underline">{t("seePlans")}</Link>
@@ -85,6 +85,23 @@ export default function LicencesPanel({ session }: { session: Session }) {
                     ))}
                   </ul>
                 )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {data.claimed.length > 0 && (
+        <ul className="mt-3 space-y-3">
+          {data.claimed.map((c) => {
+            const ended = c.expires && new Date(c.expires + "T23:59:59") < new Date();
+            return (
+              <li key={c.license_id} className="flex items-start gap-3 rounded-2xl bg-white/[.04] p-4 ring-1 ring-white/[.06]">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white/70 ring-1 ring-white/15"><KeyRound size={18} /></span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold">MotherCAD{c.edition && c.edition !== "pro" ? " " + c.edition[0].toUpperCase() + c.edition.slice(1) : ""} · {t("keyInApp")}</p>
+                  <p className="text-[13px] text-white/50"><span className="font-mono">{c.license_id}</span> · {c.expires ? (ended ? t("ended", { d: day(c.expires) }) : t("until", { d: day(c.expires) })) : t("noEnd")}</p>
+                </div>
+                <span className={`shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold ${ended ? "bg-red-500/15 text-red-300" : "bg-white/10 text-white/70"}`}>{ended ? t("statusEnded") : t("oneComputer")}</span>
               </li>
             );
           })}
