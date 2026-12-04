@@ -211,8 +211,8 @@
     ]
   },
   "pricing": {
-    "title": "Simple, perpetual licensing",
-    "subtitle": "Buy once, use forever. One license per machine, with free updates for the first year.",
+    "title": "Simple subscriptions",
+    "subtitle": "Pay monthly, every 6 months or yearly. A single-user licence is one computer; a company licence is 10.",
     "popular": "Most popular",
     "perpetual": "one-time",
     "contact": "Contact sales",
@@ -273,8 +273,8 @@
         "a": "Yes. 3 days with everything in Pro, and no credit card."
       },
       {
-        "q": "Is the licence perpetual?",
-        "a": "Yes. You own the version you buy for good. Updates are free for the first year, then optional."
+        "q": "How does the subscription work?",
+        "a": "You pay for 1 month, 6 months (5% off) or 1 year (10% off). Updates are included while you are subscribed. GST (18%) is added at checkout and shown on your invoice."
       },
       {
         "q": "Do I still need EZCAD?",
@@ -286,9 +286,30 @@
       },
       {
         "q": "Can I move my licence to another PC?",
-        "a": "Yes. A licence is tied to one machine; email us and we will move it."
+        "a": "Yes, any time. Remove the licence on the old computer (that frees its seat) and activate it on the new one."
       }
-    ]
+    ],
+    "planType": "Plan type",
+    "currency": "Currency",
+    "single": "Single user",
+    "company": "Company (10 seats)",
+    "months1": "1 month",
+    "months6": "6 months",
+    "months12": "1 year",
+    "off": "{pct}% OFF",
+    "gst": "GST (18%)",
+    "seat1": "1 seat",
+    "seats10": "10 seats",
+    "billed1": "billed monthly",
+    "billed6": "billed every 6 months",
+    "billed12": "billed yearly",
+    "subFeatures": [
+      "Everything in MotherCAD Pro",
+      "All supported controllers",
+      "Updates while subscribed",
+      "Email support"
+    ],
+    "gstNote": "Prices exclude GST. 18% GST and the final amount are shown at checkout, and on your GST invoice."
   },
   "story": {
     "rail": [
@@ -1343,5 +1364,48 @@
     "stepShort1": "On the computer: Licence → Save activation request.",
     "stepShort2": "Here: sign in and upload it.",
     "stepShort3": "Load the activation file back on the computer."
+  },
+  "checkout": {
+    "title": "Checkout",
+    "intro": "Your licence key and GST invoice arrive by email and in your account right after payment.",
+    "order": "Your order",
+    "single": "Single user (1 seat)",
+    "company": "Company (10 seats)",
+    "m1": "1 month",
+    "m6": "6 months",
+    "m12": "1 year",
+    "off": "{pct}% OFF included",
+    "subscription": "Subscription",
+    "cgstSgst": "GST 18% (CGST + SGST)",
+    "igst": "GST 18% (IGST)",
+    "gstAbroad": "GST 18% (IGST)",
+    "total": "Total",
+    "taxNote": "Prices exclude GST; 18% is added here. Your invoice shows the exact tax for your country and state.",
+    "signIn": "Sign in to buy",
+    "signInSub": "The licence goes to this MotherCAD account.",
+    "email": "Email",
+    "password": "Password",
+    "signInBtn": "Sign in",
+    "working": "Working…",
+    "needLogin": "Enter your email and password.",
+    "noAccount": "No account yet?",
+    "create": "Create one",
+    "billing": "Billing details",
+    "billingSub": "For the invoice · signed in as {email}",
+    "name": "Full name",
+    "companyOpt": "Company (optional)",
+    "address": "Address",
+    "country": "Country",
+    "state": "State",
+    "region": "State / region (optional)",
+    "gstinOpt": "GSTIN (optional, for business invoices)",
+    "fillBilling": "Fill in your name, address and country (and state in India).",
+    "badGstin": "The GSTIN should be 15 characters, e.g. 20AAMCK2024M1ZP.",
+    "pay": "Pay {amount}",
+    "secure": "Payments are handled securely by Razorpay. MotherCAD never sees your card.",
+    "payFailed": "The payment did not go through. Nothing was charged; try again or use another method.",
+    "thanksTitle": "Payment received — thank you!",
+    "thanksText": "Your licence key and GST invoice are on their way to your email and will appear in your account in a minute. In MotherCAD: Licence → paste the key → Activate.",
+    "download": "Download MotherCAD"
   }
 }
