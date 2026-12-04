@@ -62,7 +62,7 @@ export default function LicencesPanel({ session }: { session: Session }) {
                 <div className="flex items-start gap-3">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#2e67f0]/15 text-[#7fc4ff] ring-1 ring-[#489ff1]/25"><KeyRound size={18} /></span>
                   <div className="min-w-0 flex-1">
-                    <p className="font-semibold">MotherCAD {l.edition[0].toUpperCase() + l.edition.slice(1)} · {l.kind === "company" ? t("business") : t("personal")}</p>
+                    <p className="font-semibold">MotherCAD · {l.kind === "company" ? t("business") : t("personal")}</p>
                     <p className="text-[13px] text-white/50"><span className="font-mono">{l.id}</span> · {l.ends_at ? (ended ? t("ended", { d: day(l.ends_at) }) : t("until", { d: day(l.ends_at) })) : t("noEnd")}</p>
                   </div>
                   <span className={`shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold ${l.status !== "active" || ended ? "bg-red-500/15 text-red-300" : "bg-[#16a34a]/15 text-[#4ade80]"}`}>
