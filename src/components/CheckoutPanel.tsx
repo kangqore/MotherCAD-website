@@ -75,7 +75,7 @@ export default function CheckoutPanel() {
   const summary = (
     <div className="rounded-2xl bg-white/[.04] p-5 ring-1 ring-white/10">
       <p className="text-[13px] uppercase tracking-[0.14em] text-white/40">{t("order")}</p>
-      <p className="mt-2 text-lg font-semibold">MotherCAD Pro · {t(plan.kind)} · {t(`m${plan.months}`)}</p>
+      <p className="mt-2 text-lg font-semibold">MotherCAD · {t(plan.kind)} · {t(`m${plan.months}`)}</p>
       {plan.offPct > 0 && <p className="text-[13px] text-[#7fe8fb]">{t("off", { pct: plan.offPct })}</p>}
       <div className="mt-4 space-y-2 text-[15px]">
         <div className="flex justify-between"><span className="text-white/60">{t("subscription")}</span><span className="tabular-nums">{money(sub, cur)}</span></div>
