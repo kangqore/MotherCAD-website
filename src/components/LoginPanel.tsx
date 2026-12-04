@@ -7,6 +7,7 @@ import { mail } from "@/lib/brand";
 import Logo from "./Logo";
 import ShowcaseStack from "./ShowcaseStack";
 import SignupDialog from "./SignupDialog";
+import LicencesPanel from "./LicencesPanel";
 import { currentSession, loadAccount, resetPassword, signIn, signOut, type Device, type Profile, type Session } from "@/lib/auth";
 
 /** "rahul.sharma_92@x.com" → "Rahul Sharma" */
@@ -167,6 +168,8 @@ export default function LoginPanel() {
                 ))}
               </ul>
               <p className="mt-3 text-[14px] text-white/45">{t("manageInApp")}</p>
+
+              <LicencesPanel session={session} />
 
               <div className="mt-10 flex flex-col gap-3">
                 <Link href="/download" className="btn btn-logo justify-center">{t("download")}</Link>
