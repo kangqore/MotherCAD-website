@@ -1267,6 +1267,12 @@
       "reprint": "Reprint a label",
       "setting_change": "Change a setting",
       "other": "Approve a request"
-    }
+    },
+    "photoAlt": "Picture sent by the station",
+    "pushOffer": "Get a notification on this phone when a station asks.",
+    "pushOn": "Turn on",
+    "pushIsOn": "Notifications are on for this phone.",
+    "pushDenied": "Notifications are blocked for this site. Allow them in the browser settings.",
+    "pushUnsupported": "This browser can't show notifications. On iPhone: tap Share → Add to Home Screen, then open it from there."
   }
 }
