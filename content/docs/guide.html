@@ -1,0 +1,370 @@
+<html>
+<head><meta charset="utf-8"><title>MotherCAD User Guide</title></head>
+<body style="font-family: Helvetica, Arial, sans-serif; font-size: 14px; color: #1f2933;">
+
+<a name="top"></a>
+<h1 style="font-size: 26px; color: #0f172a;">MotherCAD User Guide</h1>
+<p style="color: #52606d;">Design a job and mark it, from one window</p>
+
+<table width="100%" cellpadding="10" style="background-color: #eef4fb; border: 1px solid #c8d8ea;">
+<tr><td>
+<b>In one sentence:</b> draw the design, set the laser on each layer, press <b>Frame</b> to check the position,
+then press <b>Mark</b> (F12).
+</td></tr></table>
+
+<h2 style="color: #0f172a;">Contents</h2>
+<ol>
+<li><a href="#screen">The MotherCAD window</a></li>
+<li><a href="#design">Making a job</a></li>
+<li><a href="#run">Marking a part</a></li>
+<li><a href="#trouble">When something goes wrong</a></li>
+<li><a href="#setup">Setting up the laser</a></li>
+<li><a href="#reference">Quick reference card</a></li>
+<li><a href="#glossary">Glossary</a></li>
+<li><a href="#timeline">Timeline: save points and branches</a></li>
+<li><a href="#eqore">eQORE AI, your assistant</a></li>
+<li><a href="#motherlpsc">MotherLPSC: the label printer</a></li>
+<li><a href="#pictures">Photos, logos and pictures</a></li>
+<li><a href="#import">Opening files from other programs</a></li>
+<li><a href="#station">Running a production line</a></li>
+<li><a href="#connect">Connecting MES, PLCs and your own programs</a></li>
+<li><a href="#licence">Licence and trial</a></li>
+</ol>
+
+<hr>
+
+<a name="screen"></a>
+<h2 style="color: #0f172a;">1. The MotherCAD window</h2>
+<p align="center"><img src="qrc:/help/design-studio.png" width="640"></p>
+<table width="100%" cellpadding="8" cellspacing="0" border="1" style="border-color: #d5dde5; border-collapse: collapse;">
+<tr style="background-color: #f3f6f9;"><th align="left">Area</th><th align="left">Use it to</th></tr>
+<tr><td>Toolbar (top)</td><td>New, open, import, save, undo; zoom; <b>Frame</b>, <b>Mark</b> and <b>Stop marking</b>; the Settings gear</td></tr>
+<tr><td>Number bar</td><td>Set exact position, size and rotation of the selection</td></tr>
+<tr><td>Tool palette (left)</td><td>Draw shapes, text, serial numbers and codes (QR, DataMatrix, Code 128); edit points; combine shapes; arrays; trace images</td></tr>
+<tr><td>Properties</td><td>Text, font, code type and image settings of the selected object</td></tr>
+<tr><td>Layers</td><td>Laser settings per layer: power, speed, frequency, passes, hatch, output, tabs; materials</td></tr>
+<tr><td>Laser panel</td><td>Frame, Mark, Stop; the laser in use; marking time; job placement</td></tr>
+<tr><td>Problems</td><td>Anything that stops the job being marked &mdash; fix these first</td></tr>
+<tr><td>Camera / photo</td><td>A live camera or a photo of the part under the design, to line the design up</td></tr>
+</table>
+<p align="right"><a href="#top">Back to contents</a></p>
+
+<a name="design"></a>
+<h2 style="color: #0f172a;">2. Making a job</h2>
+<ol>
+<li><b>Draw or import</b> the artwork (File &rarr; Import artwork: SVG, DXF, PNG, JPG).</li>
+<li><b>Put each object on a layer.</b> The layer holds the laser settings: power, speed, frequency, passes and hatch.</li>
+<li><b>Use fields</b> such as <b>{serial}</b>, <b>{date}</b>, <b>{part}</b> in text and codes if you need them.
+They are filled with the sample values shown on the canvas.</li>
+<li><b>Turn on Toolpath preview</b> (Ctrl+T) to see exactly what the laser will mark and how long it takes.</li>
+<li><b>Check Problems</b> says &ldquo;No problems: ready to mark&rdquo;, then save the job (Ctrl+S).</li>
+</ol>
+<p align="right"><a href="#top">Back to contents</a></p>
+
+<a name="run"></a>
+<h2 style="color: #0f172a;">3. Marking a part</h2>
+<ol>
+<li><b>Place the part</b> in the fixture.</li>
+<li><b>Press Frame</b> (F11). The guide light traces the outline so you can check the position. Frame marks nothing.</li>
+<li><b>Press Mark</b> (F12). The status bar shows &ldquo;Marking&hellip;&rdquo;. Do not touch the part.</li>
+<li><b>Wait for &ldquo;Mark complete&rdquo;</b> in the status bar, then take the part.</li>
+</ol>
+<table width="100%" cellpadding="10" style="background-color: #fff8e6; border: 1px solid #f0d58a;">
+<tr><td><b>Good to know.</b> Pressing Mark again while marking does nothing. If the job is an array
+(for example 3 &times; 3 tags), one Mark marks every copy.</td></tr></table>
+<h3 style="color: #0f172a;">Marking many parts: the run controls</h3>
+<p>Under Frame / Mark / Stop on the Laser panel:</p>
+<table width="100%" cellpadding="8" cellspacing="0" border="1" style="border-color: #d5dde5; border-collapse: collapse;">
+<tr style="background-color: #f3f6f9;"><th align="left" width="28%">Control</th><th align="left">What it does</th></tr>
+<tr><td><b>Total num</b></td><td>How many parts to mark in this run (0 = no limit). To mark the same job 100 times, set Total num to 100 and turn on <b>Continuous</b>.</td></tr>
+<tr><td><b>Continuous</b></td><td>After each part, Mark starts again by itself, until Stop or until Part reaches Total num. With a foot switch or an input set in <b>I/O</b>, it waits for the signal before each part instead.</td></tr>
+<tr><td><b>Part</b> and <b>R</b></td><td>Part counts the parts marked so far (you can type a number to carry on from it). <b>R</b> resets the count and the timers.</td></tr>
+<tr><td><b>Continue mode</b></td><td>If you press Stop part-way, the next Mark finishes the same part from the line it stopped at, instead of starting again.</td></tr>
+<tr><td><b>Mark Select</b></td><td>Marks only the selected objects.</td></tr>
+<tr><td><b>Show contour</b></td><td>Frame (F11) traces the real outlines instead of the bounding box.</td></tr>
+<tr><td><b>Last mark &middot; Total</b></td><td>How long the last part took, and the total marking time since R.</td></tr>
+</table>
+<p align="right"><a href="#top">Back to contents</a></p>
+
+<a name="trouble"></a>
+<h2 style="color: #0f172a;">4. When something goes wrong</h2>
+<table width="100%" cellpadding="8" cellspacing="0" border="1" style="border-color: #d5dde5; border-collapse: collapse;">
+<tr style="background-color: #f3f6f9;"><th align="left">You see</th><th align="left">What it means</th><th align="left">Do this</th></tr>
+<tr><td><b>Cannot mark this job</b></td><td>The design has a problem, is outside the laser's field, or uses a setting this laser cannot do. Nothing was marked.</td><td>Read the list in the message and in Problems, fix the job, mark again.</td></tr>
+<tr><td><b>Mark not completed</b></td><td>The laser reported a fault, or Stop was pressed.</td><td>Inspect the part before marking it again.</td></tr>
+<tr><td><b>The laser did not start</b></td><td>The laser could not begin the job.</td><td>Check the laser is on and connected, then try again.</td></tr>
+</table>
+<p><b>Stop marking</b> (F10) aborts a running mark at once. Use it when the part moves, the wrong part is in the fixture, or anything looks unsafe.</p>
+<p align="right"><a href="#top">Back to contents</a></p>
+
+<a name="setup"></a>
+<h2 style="color: #0f172a;">5. Setting up the laser</h2>
+<p><b>Laser &rarr; Laser device&hellip;</b> describes your laser. Jobs are checked against it before every Frame and Mark.</p>
+<table width="100%" cellpadding="8" cellspacing="0" border="1" style="border-color: #d5dde5; border-collapse: collapse;">
+<tr style="background-color: #f3f6f9;"><th align="left">Section</th><th align="left">What you set</th></tr>
+<tr><td>Source</td><td>Type (fiber, MOPA, UV, CO2), rated power, frequency and pulse-width range</td></tr>
+<tr><td>Field and mounting</td><td>Lens field size, origin offset, rotation, mirroring</td></tr>
+<tr><td>Rotary</td><td>Chuck or roller, part diameter, band marked per turn</td></tr>
+<tr><td>Galvo correction</td><td>Scale, barrel, trapezoid and parallelogram, measured from a marked test square (diagonals for the parallelogram); grid calibration (Tools &gt; Galvo lens calibration &gt; Grid calibration) marks a grid of crosses, reads your measurements or a flatbed scan, and builds a full correction file, with a report (average, deviation and maximum error for X and Y, vector plot, heat map, 3D surface, before and after, saved as a PDF); Laser device &gt; View / edit shows any .cor file and lets you change its points</td></tr>
+</table>
+<p>Laser &rarr; Material test grid and Interval test help you find the right settings for a new material.</p>
+<p align="right"><a href="#top">Back to contents</a></p>
+
+<a name="reference"></a>
+<h2 style="color: #0f172a;">6. Quick reference card</h2>
+<p>Print this page (Print button below) and keep it at the laser.</p>
+<table width="100%" cellpadding="8" cellspacing="0" border="1" style="border-color: #d5dde5; border-collapse: collapse;">
+<tr style="background-color: #f3f6f9;"><th align="left">Key</th><th align="left">Does</th></tr>
+<tr><td>F11</td><td>Frame &mdash; trace the outline, marks nothing</td></tr>
+<tr><td>F12</td><td>Mark the job</td></tr>
+<tr><td>F10</td><td>Stop marking</td></tr>
+<tr><td>Ctrl+T</td><td>Toolpath preview</td></tr>
+<tr><td>Ctrl+S</td><td>Save the job</td></tr>
+<tr><td>Ctrl+I</td><td>Import artwork</td></tr>
+<tr><td>Ctrl+0 / Ctrl+Shift+0</td><td>Zoom to field / to selection</td></tr>
+<tr><td>F1</td><td>This guide</td></tr>
+</table>
+<p align="right"><a href="#top">Back to contents</a></p>
+
+<a name="glossary"></a>
+<h2 style="color: #0f172a;">7. Glossary</h2>
+<table width="100%" cellpadding="8" cellspacing="0" border="1" style="border-color: #d5dde5; border-collapse: collapse;">
+<tr><td width="28%"><b>Job</b></td><td>A saved design with its laser settings (.mcad file).</td></tr>
+<tr><td><b>Layer</b></td><td>A group of objects marked with the same laser settings.</td></tr>
+<tr><td><b>Field</b></td><td>The area the laser's lens can reach.</td></tr>
+<tr><td><b>Toolpath</b></td><td>The exact lines the laser follows, including hatch fill.</td></tr>
+<tr><td><b>Frame</b></td><td>Trace the job's outline with the guide light, without marking.</td></tr>
+<tr><td><b>Hatch</b></td><td>Parallel lines that fill a shape.</td></tr>
+<tr><td><b>Fill spacing</b></td><td>The distance between hatch lines, in mm. Smaller is darker and slower (0.02&ndash;0.05 mm is usual). It is never 0.</td></tr>
+<tr><td><b>Red light preview (Red, F11)</b></td><td>The laser head shines its harmless visible red guide light along the job's outline on the real part, so you can line the part up before you press Mark. It is not a simulation on the screen.</td></tr>
+<tr><td><b>Pass</b></td><td>One run of the laser over the job. 2 passes repeats the same marking again, for a deeper or darker mark.</td></tr>
+<tr><td><b>Power</b></td><td>How much of the laser's energy is used, in %. More power marks darker and deeper, and heats more.</td></tr>
+<tr><td><b>Speed</b></td><td>How fast the beam moves, in mm/s. Slower puts more energy into each spot.</td></tr>
+<tr><td><b>Frequency</b></td><td>How many laser pulses per second, in kHz. On fiber lasers higher frequency spreads the energy (smoother, darker annealing on steel); lower gives stronger single pulses (deeper engraving).</td></tr>
+<tr><td><b>Units</b></td><td>mm or inches: <b>Settings&hellip; &rarr; Units</b>. Every size box follows it.</td></tr>
+<tr><td><b>Weld (text)</b></td><td>Merges overlapping letters into one outline, so script fonts mark without double-burned overlaps. Select the text, then turn on <b>Weld</b> in the text bar.</td></tr>
+<tr><td><b>Rotary</b></td><td>A turning axis for round parts (glasses, bottles, pens, rings): the part turns while the laser marks, so the design wraps around it and stays in focus. Set it up in <b>Laser device&hellip;</b>.</td></tr>
+<tr><td><b>Material library</b></td><td>Saved, tested layer settings by name (Materials &#9662; on the Layers panel). <b>Save layer as material&hellip;</b> keeps the selected layer's settings.</td></tr>
+<tr><td><b>Quiet zone</b></td><td>The blank margin a QR code or barcode needs around it to scan.</td></tr>
+</table>
+
+<a name="timeline"></a>
+<h2 style="color: #0f172a;">8. Timeline: save points and branches</h2>
+<p>The Timeline keeps every version of your design. You can always go back. Nothing is ever lost.</p>
+<table width="100%" cellpadding="8" cellspacing="0" border="1" style="border-color: #d5dde5; border-collapse: collapse;">
+<tr style="background-color: #f3f6f9;"><th align="left" width="28%">Button</th><th align="left">What it does</th></tr>
+<tr><td><b>Commit</b> (Ctrl+Alt+S)</td><td>A save point, like in a game. Write a short <b>Commit message</b>: what did you change?</td></tr>
+<tr><td><b>Timeline</b></td><td>All your Commits in a line, with pictures. Newest at the top.</td></tr>
+<tr><td><b>Branch</b></td><td>A copy where you can try an idea. The <b>Main branch</b> (the real drawing) stays safe.</td></tr>
+<tr><td><b>Merge</b></td><td>Put the good ideas from a branch back into the branch you are on.</td></tr>
+</table>
+<h3>Trying an idea</h3>
+<ol>
+<li>Press <b>Commit</b>. Now you have a save point.</li>
+<li>Press <b>Branch</b> and give it a name, like <i>Bigger text</i>.</li>
+<li>Change anything you like. Press <b>Commit</b> again.</li>
+<li>Like it? Go back to the Main branch (Branch &rarr; Go To) and press <b>Merge</b>.</li>
+<li>Don&rsquo;t like it? Just Go To the Main branch. It is the same as before.</li>
+</ol>
+<h3>Merge conflict</h3>
+<p>Sometimes both branches changed <i>the same thing</i>, for example the same text. MotherCAD then shows a <b>Merge conflict</b> card. Pick <b>Keep this one</b>, <b>Keep that one</b> or <b>Keep both</b>. Everything else is put together for you.</p>
+<h3>More buttons in the Timeline</h3>
+<table width="100%" cellpadding="8" cellspacing="0" border="1" style="border-color: #d5dde5; border-collapse: collapse;">
+<tr><td width="28%"><b>Spot the Difference</b></td><td>Green = new, red = gone, yellow = changed. Slide between before and after.</td></tr>
+<tr><td><b>Open as copy</b></td><td>Look at an old Commit in a new tab. Your design does not change.</td></tr>
+<tr><td><b>Make this the newest</b></td><td>Bring an old design back. It becomes a new Commit on top.</td></tr>
+<tr><td><b>Undo Commit</b></td><td>Take back the change of one Commit, keep everything after it.</td></tr>
+<tr><td><b>Put Aside / Bring back</b></td><td>Keep unfinished work in a pocket, and get it back later.</td></tr>
+<tr><td><b>Sticker</b></td><td>A label on a Commit, like <i>Customer OK</i>. Every finished mark gets a <b>Burned</b> sticker by itself.</td></tr>
+<tr><td><b>Recycle bin</b></td><td>A deleted branch waits here for 30 days (Branch &rarr; Recycle bin).</td></tr>
+</table>
+<p>The Timeline is kept next to your design, in a file ending in <i>.mcad-history</i>. Copy both files together.</p>
+<h3>Sharing with a friend (no internet needed)</h3>
+<ol>
+<li><b>File &rarr; Share with Timeline</b> makes one <i>.mcadpack</i> file: the design and every Commit. Send it by USB or e-mail.</li>
+<li>Your friend uses <b>File &rarr; Open a pack</b>. They get the design and its whole Timeline.</li>
+<li>They make changes, Commit, and share a pack back.</li>
+<li>You use <b>File &rarr; Merge from a pack</b>. Their work shows up as a branch like <i>Main branch (from Ravi)</i>. Merge it like any branch.</li>
+</ol>
+<h3>The cloud (needs internet and your account)</h3>
+<ol>
+<li><b>File &rarr; Cloud &rarr; Send to Cloud</b> puts your Commits in the cloud. Only you can see them.</li>
+<li><b>Share in the cloud</b> lets a friend look at it, or change it too.</li>
+<li>Your friend uses <b>Get a Copy from Cloud</b>. Later, both of you use <b>Get from Cloud</b> to get new work.</li>
+<li>If two people changed the same branch, MotherCAD asks you to <b>Merge</b> first. Nobody&rsquo;s work is ever lost.</li>
+</ol>
+<p>Nothing goes to the cloud unless you press Send to Cloud. Without internet, everything else still works.</p>
+<p><b>File &rarr; Clean up Timeline</b> makes the Timeline file smaller. It removes old pictures and things no branch can reach. Your Commits stay.</p>
+<p align="right"><a href="#top">Back to contents</a></p>
+
+<a name="eqore"></a>
+<h2 style="color: #0f172a;">9. eQORE AI, your assistant</h2>
+<p>eQORE AI is the chat box under the Objects list. Type what you want in plain words, in English, Hindi or Hinglish. It answers, finds the right button, and can change the design for you. Every change shows first with <b>Apply</b> (or happens straight away in <b>Auto</b> mode), and <b>Undo</b> always puts it back. eQORE AI never presses <b>Mark</b> for you.</p>
+<table width="100%" cellpadding="8" cellspacing="0" border="1" style="border-color: #d5dde5; border-collapse: collapse;">
+<tr style="background-color: #f3f6f9;"><th align="left" width="28%">Try</th><th align="left">What happens</th></tr>
+<tr><td>make a 30 mm circle</td><td>Adds the circle. Also: add text Hello, power 70%, rotate 45, 2 passes, make it bigger.</td></tr>
+<tr><td>create a glass design for "Asha"</td><td>Lays out a whole design for the product (glass, mug, pen, keychain, plaque, label, card…) and groups it.</td></tr>
+<tr><td>make a rabbit / create a couple of lions</td><td>Draws from the built-in line art (animals, nature, everyday things). Ask "what can you draw?" for the list. For anything else, use <b>Import artwork…</b> and then <b>Trace</b>.</td></tr>
+<tr><td>best settings for stainless steel</td><td>Starting settings for your laser type and watts, scaled to your machine. Warns about unsafe materials such as PVC.</td></tr>
+<tr><td>the mark is too light</td><td>Checks your job (power, speed, fill spacing, laser connected) and suggests fixes you can apply.</td></tr>
+<tr><td>what should I do next?</td><td>Looks at your job and gives the next steps.</td></tr>
+</table>
+<p><b>Built-in AI.</b> Open questions ("what is annealing?", "should I fill a logo?") are answered by an AI model that runs on your own computer, with no internet. Download it once (about 2.5 GB) in <b>Settings&hellip; &rarr; eQORE AI&hellip;</b>. It needs 8 GB of memory. Downloads pause and carry on, and the file is checked before use. Its answers are marked &ldquo;Built-in AI &middot; on this computer&rdquo;. Press <b>Stop</b> to end an answer early.</p>
+<p><b>Learning.</b> eQORE AI remembers the settings you mark with and your usual fonts and sizes, so its answers fit the way you work. When you repeat the same steps three times, it offers to save them as a <b>skill</b>: type the skill's name to do it all again. It keeps kinds and sizes only, never the text in your designs, file names or pictures, and it stays on this computer, separate for each account. See or delete everything in <b>+ &rarr; What I've learned&hellip;</b>, or switch learning off in <b>eQORE AI settings</b>.</p>
+<p align="right"><a href="#top">Back to contents</a></p>
+
+<a name="motherlpsc"></a>
+<h2 style="color: #0f172a;">10. MotherLPSC: the label printer</h2>
+<p><b>MotherLPSC</b> (Mother + Label Printer integrated with Software Code) prints the part's label after each mark. It works with
+<b>MotherLMC</b>, the laser board driver: MotherLMC marks the part, MotherLPSC prints its label, and MotherCAD keeps the record.</p>
+<p align="center"><img src="qrc:/help/motherlpsc-system.png" width="760"></p>
+
+<h3>One press, step by step</h3>
+<p align="center"><img src="qrc:/help/motherlpsc-steps.png" width="760"></p>
+<ol>
+<li><b>Check.</b> MotherCAD makes sure it is safe to start (see the table below).</li>
+<li><b>Record.</b> The part gets its record before the laser fires: serial number, part, revision, work order and QR data. Even after a power cut, the record shows this part was started.</li>
+<li><b>Mark.</b> MotherLMC sends the job to the laser board and the fiber laser marks the part (about 5 seconds). A mark that fails, is stopped or loses power is recorded as <i>not marked</i>, its serial number is voided, and <b>no label is printed</b>.</li>
+<li><b>Label.</b> Only when the laser board confirms the mark is finished does MotherLPSC ask the printer if it is ready, then print the 100 &times; 50 mm label: same company, invoice date, part number, revision and QR code as the part. No dialog box, no clicks.</li>
+<li><b>Done.</b> The record is closed in the tamper-proof log and a row is added to the Excel CSV. Press again for the next part.</li>
+</ol>
+
+<h3>When a press does nothing</h3>
+<table width="100%" cellpadding="8" cellspacing="0" border="1" style="border-color: #d5dde5; border-collapse: collapse;">
+<tr style="background-color: #f3f6f9;"><th align="left">What happened</th><th align="left">What MotherCAD does</th><th align="left">What to do</th></tr>
+<tr><td>A part is still waiting for its label, or was cut off by a power cut</td><td><b>Blocks</b> the press and names the part</td><td>Open <b>Unfinished parts</b>: reprint its label, confirm it or void it (supervisor)</td></tr>
+<tr><td>Pressed again while a part is marking</td><td><b>Ignores</b> the press (it is logged); no second part is started</td><td>Nothing: wait for the cycle to finish</td></tr>
+<tr><td>The footswitch bounced (two signals within 0.3 s)</td><td>Ignores the second signal</td><td>Nothing</td></tr>
+</table>
+
+<h3>Do the laser and the printer work at the same time?</h3>
+<p>No, one after the other, on purpose: a label is printed only for a part the laser board says was marked properly, so a failed mark can never leave a label behind. There is <b>no fixed waiting time</b>: the label starts the moment the mark is confirmed and takes about one second. While it prints, the operator is already swapping the part, so the line runs at the laser's speed:</p>
+<table width="100%" cellpadding="8" cellspacing="0" border="1" style="border-color: #d5dde5; border-collapse: collapse;">
+<tr style="background-color: #f3f6f9;"><th align="left">Time</th><th align="left">Laser</th><th align="left">Label printer</th><th align="left">Operator</th></tr>
+<tr><td>0&ndash;5 s</td><td>Marks the part</td><td>Waits</td><td>Waits</td></tr>
+<tr><td>5&ndash;6 s</td><td>Done</td><td>Prints the label</td><td>Takes the part out</td></tr>
+<tr><td>6 s on</td><td>Ready</td><td>Ready</td><td>Sticks the label, loads the next part, presses</td></tr>
+</table>
+<p>One part, one label, in order: the label in the printer always belongs to the part just taken out.</p>
+
+
+<h3>Setting up the printer</h3>
+<p>Open <b>Laser &rarr; Label&hellip;</b>. In <b>MotherLPSC label printer (this computer)</b>:</p>
+<ol>
+<li><b>Printer model:</b> pick yours. It fills in the language, resolution, print width and top speed. An installed printer is often recognised from its name.</li>
+<li><b>Connection:</b> <i>Printer queue</i> (USB, through Windows or macOS), <i>Serial cable</i>, or <i>Network</i> (the printer's IP address, port 9100). Serial and network also report paper out, head open and ribbon out.</li>
+<li><b>Label roll:</b> labels with gaps, a black mark on the back, or continuous. Then the gap or the mark's height.</li>
+<li><b>Copies for each part</b>, and <b>After printing</b>: tear off, peel off or cutter.</li>
+<li>Press <b>Calibrate labels</b> after loading a new roll, then <b>Print a test label</b>.</li>
+</ol>
+
+<h3>Which language for my printer?</h3>
+<table width="100%" cellpadding="8" cellspacing="0" border="1" style="border-color: #d5dde5; border-collapse: collapse;">
+<tr style="background-color: #f3f6f9;"><th align="left">Send to</th><th align="left">Printers</th></tr>
+<tr><td>TSPL</td><td>TSC (TTP-244 Pro, TE244, TTP-345), TVS LP 46, Xprinter, Gprinter, HPRT, iDPRT and most others</td></tr>
+<tr><td>ZPL</td><td>Zebra (ZD220, ZD230, GK420t, ZT230, ZT411), Honeywell PC42t (set the printer to ZSim), Godex, Citizen</td></tr>
+<tr><td>EPL</td><td>Older Zebra, Argox (set PPLB in Argox Printer Tool)</td></tr>
+<tr><td>DPL</td><td>Datamax, Honeywell DPL, Argox (set PPLA)</td></tr>
+<tr><td>SBPL</td><td>SATO (CG408, CL4NX, WS408)</td></tr>
+<tr><td>Brother QL</td><td>Brother QL-800/810W/820NWB (62 mm) and QL-1100 (102 mm). Turn the green Editor Lite light off.</td></tr>
+<tr><td>ESC/POS (receipt)</td><td>Receipt printers: Epson TM-T82, TM-T88, TM-L90, TVS RP 3200, Xprinter and other 58/80 mm printers. They print at most 72 mm wide on 80 mm paper (48 mm on 58 mm paper), so make the label that wide or narrower; it is cut (or fed to the tear bar) after each label. On a network or serial cable they also report paper out and cover open.</td></tr>
+<tr><td>Through the printer's driver</td><td>Any other printer: office inkjet or laser printers (for example Epson EcoTank), Epson ColorWorks, LabelWorks</td></tr>
+</table>
+<p><b>Don't know the language?</b> Press <b>Identify language</b>. The printer gets one small test label in each language and prints only the one it understands; that label names the language to choose (for example a TVS LP 46 Neo or a new model).</p>
+<p><b>Use the printer's own fonts and codes</b> makes the job a few hundred bytes instead of a picture: quick even on a serial cable. On TSC printers that are not 203 dpi, text goes as exact pictures and the codes stay the printer's own.</p>
+
+<h3>When the label is wrong</h3>
+<table width="100%" cellpadding="8" cellspacing="0" border="1" style="border-color: #d5dde5; border-collapse: collapse;">
+<tr style="background-color: #f3f6f9;"><th align="left">You see</th><th align="left">Do this</th></tr>
+<tr><td>Label black with white letters</td><td>Tick <b>Invert</b> (TSPL, EPL, DPL, SBPL, ESC/POS)</td></tr>
+<tr><td>Print starts too high, too low or off to one side</td><td><b>Move the print</b>: down / right in mm</td></tr>
+<tr><td>Labels drift, or blank labels come out between</td><td><b>Calibrate labels</b>; check the roll type (gap or black mark)</td></tr>
+<tr><td>"receipt printer prints at most 72 mm wide"</td><td>Set the label to 72 mm wide (48 mm on a 58 mm printer) in <b>Laser &rarr; Label&hellip;</b></td></tr>
+<tr><td>"wider than this printer"</td><td>Make the label narrower, or pick the right printer model</td></tr>
+<tr><td>Zebra: "does not answer: check its paper, ribbon and head"</td><td>A Zebra goes silent when paper or ribbon is out or the head is open: fix it, then reprint from <b>Unfinished parts</b></td></tr>
+<tr><td>Label comes out blank on Windows</td><td>Nothing to do: MotherLPSC handles printers with the newer Windows drivers by itself</td></tr>
+</table>
+<p><b>With BarTender, ZebraDesigner or TSC Console.</b> They can stay installed. MotherLPSC sends its whole setup with every label and never saves anything into the printer, so it does not change what those programs use.</p>
+<p><b>The laser mark as a label.</b> <b>Set up your printer &rarr; MotherLPSC label printer (prints the laser mark after each part)</b> prints a picture of exactly what was marked; choose the printer language there too.</p>
+<p align="right"><a href="#top">Back to contents</a></p>
+
+<a name="pictures"></a>
+<h2 style="color: #0f172a;">11. Photos, logos and pictures</h2>
+<p>Import a picture (PNG, JPEG, BMP, GIF, TGA, PSD, TIFF, JPEG 2000) with <b>File &rarr; Import</b>, select it, and open <b>Tools &rarr; Adjust image&hellip;</b>.</p>
+<table width="100%" cellpadding="8" cellspacing="0" border="1" style="border-color: #d5dde5; border-collapse: collapse;">
+<tr style="background-color: #f3f6f9;"><th align="left">Mode</th><th align="left">Best for</th></tr>
+<tr><td>Threshold</td><td>Logos and text: pixels darker than the threshold are marked</td></tr>
+<tr><td>Floyd&ndash;Steinberg, Jarvis, Stucki, Sierra</td><td>Photos (error diffusion; Jarvis is smoothest, Stucki a little sharper)</td></tr>
+<tr><td>Atkinson</td><td>Photos on metal: lighter, keeps highlights</td></tr>
+<tr><td>Ordered (Bayer)</td><td>A regular pattern with no wandering &ldquo;worms&rdquo;</td></tr>
+<tr><td>Halftone</td><td>Round print-style dots; set the cell size and angle</td></tr>
+<tr><td>Grayscale</td><td>Each dot gets power from its darkness (MOPA and anodised aluminium)</td></tr>
+</table>
+<p><b>Getting it right on your material.</b> Press <b>Gray test&hellip;</b> to mark a strip of patches, then <b>Read the Gray test&hellip;</b>: pick the first patch that shows, the half-gray one and the first fully black one, and MotherCAD sets the power curve for you. <b>Offset test&hellip;</b> fixes the &ldquo;combed&rdquo; edges of back-and-forth scanning (start wide at 0.1 mm, then fine at 0.01 mm).</p>
+<p><b>Other settings:</b> brightness, contrast, gamma, invert, line spacing, scan direction or angle, one way or both ways, and drill mode (one pulse per dot). <b>Trace image&hellip;</b> turns a picture into outlines instead.</p>
+<p align="right"><a href="#top">Back to contents</a></p>
+
+<a name="import"></a>
+<h2 style="color: #0f172a;">12. Opening files from other programs</h2>
+<table width="100%" cellpadding="8" cellspacing="0" border="1" style="border-color: #d5dde5; border-collapse: collapse;">
+<tr style="background-color: #f3f6f9;"><th align="left">File</th><th align="left">What comes in</th></tr>
+<tr><td>Marking jobs (.ezd) from other marking software</td><td><b>File &rarr; Open</b>: objects, text, codes, pictures, pens (power, speed, frequency) and hatch. Anything that could not be carried over is listed after opening; check it before marking.</td></tr>
+<tr><td>DXF, SVG</td><td>Lines, arcs, curves and text, in their real size</td></tr>
+<tr><td>PDF and Illustrator (.ai)</td><td>The vector drawing of one page; Illustrator 8 and earlier files are read directly</td></tr>
+<tr><td>PLT / HPGL</td><td>Plotter files from CorelDRAW and sign software</td></tr>
+<tr><td>Pictures</td><td>See chapter 11</td></tr>
+<tr><td>3D models (STL, OBJ, PLY, 3MF)</td><td><b>File &rarr; Import 3D model&hellip;</b> as a relief or 2.5D layers</td></tr>
+</table>
+<p>Moving from another program? Open a few old jobs, compare power and speed with what your machine used, mark one test part, then save as .mcad.</p>
+<p align="right"><a href="#top">Back to contents</a></p>
+
+<a name="station"></a>
+<h2 style="color: #0f172a;">13. Running a production line</h2>
+<p><b>People and roles.</b> Each person signs in with their own PIN (<b>Edit &rarr; Switch user&hellip;</b>, Ctrl+Alt+U).</p>
+<table width="100%" cellpadding="8" cellspacing="0" border="1" style="border-color: #d5dde5; border-collapse: collapse;">
+<tr style="background-color: #f3f6f9;"><th align="left">Role</th><th align="left">May</th></tr>
+<tr><td>Operator</td><td>Open finished jobs, enter data and mark, in the <b>Shop-floor view</b>. Nothing else.</td></tr>
+<tr><td>Designer</td><td>Design, save, settings and marking; not machine settings or users</td></tr>
+<tr><td>Engineer</td><td>The machine (laser, calibration, signals) and the design; not users</td></tr>
+<tr><td>Administrator</td><td>Everything, including users and the approval rules</td></tr>
+</table>
+<p><b>Every part is recorded</b>: serial, data, who, when and how it ended, in a tamper-evident log. Search it in <b>Laser &rarr; Production records&hellip;</b>; any field can be searched, including heat or batch numbers. <b>Shift report&hellip;</b> there gives parts per shift and saves a CSV.</p>
+<p><b>When a part goes wrong</b>, open <b>Laser &rarr; Unfinished parts&hellip;</b>:</p>
+<table width="100%" cellpadding="8" cellspacing="0" border="1" style="border-color: #d5dde5; border-collapse: collapse;">
+<tr style="background-color: #f3f6f9;"><th align="left">Problem</th><th align="left">What happens</th></tr>
+<tr><td>The mark stopped before the laser fired, or the emergency stop was pressed</td><td>The part is voided and recorded by itself; press Mark again</td></tr>
+<tr><td>The label failed</td><td><b>Reprint label&hellip;</b>: the first reprints need no supervisor (2 by default)</td></tr>
+<tr><td>A part needs a decision</td><td><b>Put on hold</b>: up to 10 parts wait in the hold bin while the line keeps marking</td></tr>
+<tr><td>The supervisor is not near</td><td><b>Ask by phone&hellip;</b> (with a photo if useful): the supervisor gets an email and a phone notification, and decides at mothercad.com/approve. The answer arrives at the station within 30 seconds.</td></tr>
+<tr><td>Scrap or re-mark</td><td><b>Void</b>: needs the PIN of an administrator, designer or engineer; never the operator's own</td></tr>
+</table>
+<p><b>Laser &rarr; Approval rules&hellip;</b> (administrators): how many label reprints need no supervisor (0&ndash;5), and whether operators may put parts on hold or ask by phone. Every change is logged with the administrator's name. Asking by phone needs a paid licence for the organisation.</p>
+<p align="right"><a href="#top">Back to contents</a></p>
+
+<a name="connect"></a>
+<h2 style="color: #0f172a;">14. Connecting MES, PLCs and your own programs</h2>
+<table width="100%" cellpadding="8" cellspacing="0" border="1" style="border-color: #d5dde5; border-collapse: collapse;">
+<tr style="background-color: #f3f6f9;"><th align="left">Way</th><th align="left">Use it for</th></tr>
+<tr><td><b>Tools &rarr; REST API on localhost:8811</b></td><td>Simple HTTP from any program on this computer: <code>GET /status /job /problems /history</code>; <code>POST /frame /mark /stop /open?path= /text?id=&amp;value=</code></td></tr>
+<tr><td><b>Tools &rarr; OPC UA server&hellip;</b></td><td>PLCs and SCADA on opc.tcp port 4840. Set a user name and password before letting machines on the network connect.</td></tr>
+<tr><td>Modbus and input/output signals</td><td>Footswitch, part sensor, feeder and &ldquo;done&rdquo; lamp: <b>Laser &rarr; Input / output signals&hellip;</b></td></tr>
+<tr><td>Automation SDK (C and Python)</td><td>Run the whole line from your own software. Every trigger takes a fresh serial, writes the record and prints the label, exactly like pressing Mark. See the SDK folder for a ready example.</td></tr>
+</table>
+<p>Only one thing marks at a time: while a program is marking, the screen's Mark button waits, and the other way round.</p>
+<p align="right"><a href="#top">Back to contents</a></p>
+
+<a name="licence"></a>
+<h2 style="color: #0f172a;">15. Licence and trial</h2>
+<ul>
+<li><b>Trial:</b> 3 days, free, from the first start.</li>
+<li><b>Plans:</b> 1, 6 or 12 months; personal (1 computer) or business (10 computers). See mothercad.com/pricing.</li>
+<li><b>Activating:</b> <b>Help &rarr; License Management&hellip;</b>, paste the key, press Activate. A computer without internet: <b>Save activation request</b>, upload it at mothercad.com/activate from any phone or PC, and load the file you get back.</li>
+<li><b>Offline:</b> the licence keeps working for 7 days without internet, and renews by itself the next time it connects.</li>
+<li><b>New computer:</b> release the old one at mothercad.com/account (My licences &amp; seats), then activate on the new one. Virtual machines are allowed.</li>
+<li><b>Help &rarr; About &rarr; My Licence Key</b> shows your plan, dates and invoice.</li>
+</ul>
+<p align="right"><a href="#top">Back to contents</a></p>
+
+<p style="color: #7b8794; font-size: 12px;">MotherCAD User Guide &middot; English edition. A Hindi edition will follow once the Hindi terms are approved.</p>
+</body>
+</html>
