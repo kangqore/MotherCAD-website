@@ -541,7 +541,7 @@ function drawUI(c: Ctx, k: number, p: number, photos: HTMLCanvasElement[], markO
         after.push(() => {
           dialog(c, 520, 230, 1040, 640, "Laser device…");
           ["Connection", "Laser", "Field", "Rotary", "Device info"].forEach((t, j) => { c.font = "600 26px Arial"; rr(c, 548 + j * 200, 320, 190, 56, 8, j === ti ? C.acc : "#2a2a37"); tx(c, t, 643 + j * 200, 348, 24, "#ffffff", 600, "center"); });
-          const rows = [[["Controller", "JCZ LMC"], ["Port", "USB 9588:9899"], ["Also", "Ruida · Epilog · GRBL"]], [["Source", "Fiber"], ["Power", "20 W"], ["Red light", "✓ Frame"]], [["Field", "110 × 110 mm"], ["Lens correction", "✓ Calibrated"], ["Origin", "Centre"]], [["Rotary", "Chuck"], ["Part diameter", "25.0 mm"], ["Band height", "40.0 mm"]], [["Board", "LMC · USB"], ["Firmware", "read by lmc-info"], ["Machines", "Import / export"]]][ti];
+          const rows = [[["Controller", "USB galvo"], ["Port", "USB 9588:9899"], ["Also", "Ruida · Epilog · GRBL"]], [["Source", "Fiber"], ["Power", "20 W"], ["Red light", "✓ Frame"]], [["Field", "110 × 110 mm"], ["Lens correction", "✓ Calibrated"], ["Origin", "Centre"]], [["Rotary", "Chuck"], ["Part diameter", "25.0 mm"], ["Band height", "40.0 mm"]], [["Board", "Galvo · USB"], ["Firmware", "read from the board"], ["Machines", "Import / export"]]][ti];
           rows.forEach(([kk, vv], j) => { tx(c, kk, 580, 450 + j * 100, 30, C.dim); rr(c, 960, 418 + j * 100, 520, 64, 8, C.ws, C.line); tx(c, vv, 990, 450 + j * 100, 30, "#ffffff", 700); });
           toast(c, "Laser → Laser device… · machine setup");
         });

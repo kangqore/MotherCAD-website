@@ -61,7 +61,7 @@
         "Marks it; poll /status until done"
       ],
       "hardware": [
-        "Finds JCZ boards, reads serial and firmware",
+        "Finds the galvo board, reads its serial and firmware",
         "Mark, label and log ten parts",
         "Checks the tamper-evident audit chain"
       ]
@@ -85,7 +85,7 @@
   },
   "pipeline": {
     "title": "One software.\nEvery laser.",
-    "body": "Design once, then send the job to a JCZ LMC galvo board over USB (fiber, MOPA, UV or CO₂) or to a Ruida, Epilog or GRBL machine. The same workflow on Windows and macOS.",
+    "body": "Design once, then send the job to a USB galvo marking board (fiber, MOPA, UV or CO₂) or to a Ruida, Epilog or GRBL machine. The same workflow on Windows and macOS.",
     "cta": "See system requirements",
     "core": "MotherCAD Design",
     "engine": "Galvo Motion Engine",
@@ -183,7 +183,7 @@
       "OpenGL 3.3 / Metal compatible graphics"
     ],
     "drivers": "Controller drivers",
-    "driversBody": "macOS needs no driver. On Windows, switch your JCZ LMC board to the WinUSB driver with Zadig (switch back to use the software that came with your laser). Ruida, Epilog and GRBL machines connect over the network.",
+    "driversBody": "macOS needs no driver. On Windows, switch your galvo marking board to the WinUSB driver with Zadig (switch back to use the software that came with your laser). Ruida, Epilog and GRBL machines connect over the network.",
     "archive": "Ask a question",
     "mac": "macOS 13 Ventura or later (Apple Silicon & Intel)",
     "buttonMac": "Download for macOS",
@@ -280,11 +280,11 @@
       },
       {
         "q": "Do I still need the software that came with my laser?",
-        "a": "No. MotherCAD talks to JCZ LMC boards directly over USB. On Windows you switch the board to the WinUSB driver with Zadig; on macOS no driver is needed."
+        "a": "No. MotherCAD talks to your galvo marking board directly over USB. On Windows you switch the board to the WinUSB driver with Zadig; on macOS no driver is needed."
       },
       {
         "q": "Which controllers are supported?",
-        "a": "JCZ LMC galvo boards (fiber, MOPA, UV and CO₂), Ruida DSP, Epilog and GRBL machines."
+        "a": "USB galvo marking boards (fiber, MOPA, UV and CO₂) that show as USB ID 9588:9899 in Windows Device Manager, plus Ruida DSP, Epilog and GRBL machines."
       },
       {
         "q": "Can I move my licence to another PC?",
@@ -466,7 +466,7 @@
           "Lens calibration"
         ],
         "details": [
-          "MotherCAD drives JCZ LMC galvo boards over USB. The board steers two fast galvo mirrors across the field and switches the laser on and off in microseconds.",
+          "MotherCAD drives USB galvo marking boards. The board steers two fast galvo mirrors across the field and switches the laser on and off in microseconds.",
           "Text, shapes, QR and barcodes, imported vectors (SVG, DXF, PLT, AI) and images (PNG, JPG, BMP), saved as an open .mcad job file.",
           "Each colour is a layer with its own power, speed, frequency, pulse width (on MOPA lasers), passes and fill. Save settings that work to your material library.",
           "Fills shapes with line patterns at set angles and spacing — this decides how deep the engraving goes, how dark or bright it looks, and even its colour.",
@@ -904,7 +904,7 @@
     "q_hardware": "Which machines are supported?",
     "a_pricing": "Core is ₹14,999 and Pro ₹29,999, both one-time; Enterprise is quoted. Every plan starts with a free 3-day trial with everything in Pro. Details are on the Pricing page.",
     "a_download": "MotherCAD for Windows and macOS is in early access. Use the Download page to ask for an installer.",
-    "a_hardware": "MotherCAD drives JCZ LMC galvo boards over USB (fiber, MOPA, UV and CO₂), plus Ruida, Epilog and GRBL machines.",
+    "a_hardware": "MotherCAD drives USB galvo marking boards (fiber, MOPA, UV and CO₂), plus Ruida, Epilog and GRBL machines.",
     "a_news": "The latest releases and updates are on the News page.",
     "a_fallback": "I can help with pricing, downloads, supported hardware and news. For anything else, email support@mothercad.com.",
     "a_contact": "Write to us at support@mothercad.com and a person from the MotherCAD team will reply."
@@ -1479,7 +1479,7 @@
     "intro": "MotherCAD is laser marking software made in India by Kangqore. It designs the job, drives the laser and records every part, on Windows and macOS.",
     "familyTitle": "The MotherCAD family",
     "mothercad": "Design and mark: text, serial numbers, QR and DataMatrix codes, logos and photos, on fiber, MOPA, UV and CO₂ lasers.",
-    "motherlmc": "The laser board driver inside MotherCAD. It talks to JCZ LMC galvo boards directly over USB.",
+    "motherlmc": "The laser board driver inside MotherCAD. It talks to galvo marking boards directly over USB.",
     "motherlpsc": "Label printing linked to the mark: a label for each part, on TSC, Zebra, Honeywell, Brother and receipt printers.",
     "strengthsTitle": "Built for the factory floor",
     "records": "Every part is recorded: serial, data, operator and time, with a shift report.",
