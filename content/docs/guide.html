@@ -107,6 +107,15 @@ They are filled with the sample values shown on the canvas.</li>
 <tr><td>Rotary</td><td>Chuck or roller, part diameter, band marked per turn</td></tr>
 <tr><td>Galvo correction</td><td>Scale, barrel, trapezoid and parallelogram, measured from a marked test square (diagonals for the parallelogram); grid calibration (Tools &gt; Galvo lens calibration &gt; Grid calibration) marks a grid of crosses, reads your measurements or a flatbed scan, and builds a full correction file, with a report (average, deviation and maximum error for X and Y, vector plot, heat map, 3D surface, before and after, saved as a PDF); Laser device &gt; View / edit shows any .cor file and lets you change its points</td></tr>
 </table>
+<h3>First time on a new machine: Laser &rarr; Hardware check&hellip;</h3>
+<p>Run this once before marking anything real. It goes step by step and nothing fires until you agree:</p>
+<ol>
+<li><b>Find the board</b>: MotherCAD identifies the laser board. The beam stays off.</li>
+<li><b>Check the power</b>: the power, frequency and pulse settings the board will get, in plain numbers. Compare them with your machine's label and tick that they match.</li>
+<li><b>Red light</b>: the outline of a small square with the beam off. Check it lands where you expect.</li>
+<li><b>Test square</b>: after a short safety checklist (scrap material at focus height; enclosure closed or safety glasses on; nothing flammable near; emergency stop in reach), one small square at low power (1&ndash;30%).</li>
+</ol>
+<p>Every answer is saved as a report in <b>Documents/MotherCAD hardware checks</b>. Send it to support if anything looks wrong. The same tool tests a label printer with one test label.</p>
 <p>Laser &rarr; Material test grid and Interval test help you find the right settings for a new material.</p>
 <p align="right"><a href="#top">Back to contents</a></p>
 
