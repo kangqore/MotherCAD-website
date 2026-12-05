@@ -24,6 +24,7 @@ export default function Navbar() {
   const account = signedIn ? <><User size={17} /> {t("profile")}</> : t("login");
 
   const items = [
+    { label: t("about"), href: "/about" },
     { label: t("features"), href: "/#story" },
     { label: t("pricing"), href: "/pricing" },
     { label: t("docs"), href: "/docs" },
@@ -46,7 +47,7 @@ export default function Navbar() {
             <Globe size={18} /> {other === "hi" ? "हिन्दी" : "English"}
           </Link>
           <Link href="/account" className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/25 px-5 py-[7px] text-[16px] text-white/85 transition hover:border-white/50 hover:text-white">{account}</Link>
-          <Link href="/download" className="btn btn-logo whitespace-nowrap !px-5 xl:!px-8 !py-[9px] !text-[16px] xl:!text-[17px]">{t("getStarted")}</Link>
+          <Link href="/download" className="btn btn-logo whitespace-nowrap !px-5 !py-[8px] !text-[16px]">{t("getStarted")}</Link>
         </nav>
 
         <div className="flex items-center gap-3 xl:hidden">

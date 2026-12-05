@@ -1,12 +1,13 @@
 {
   "nav": {
+    "about": "About",
     "features": "Features",
     "hardware": "Hardware",
     "pricing": "Pricing",
     "download": "Download",
     "news": "News",
     "contact": "Contact",
-    "getStarted": "Get started",
+    "getStarted": "Download Now",
     "menu": "Menu",
     "language": "Change language",
     "login": "Log in",
@@ -16,7 +17,7 @@
   },
   "hero": {
     "tagline": "Easy. Powerful. Effortless.",
-    "cta": "Download free trial",
+    "cta": "Download Now",
     "cards": {
       "marking": "Laser Marking",
       "engraving": "3D & Deep Engraving",
@@ -98,7 +99,7 @@
   },
   "cta": {
     "title": "Mark your first part\nwith MotherCAD.",
-    "button": "Get started",
+    "button": "Download Now",
     "eyebrow": "Ready when you are",
     "sub": "Try everything in Pro free for 3 days, on Windows or macOS.",
     "platforms": "Windows · macOS · 3-day trial"
@@ -1471,5 +1472,20 @@
     "intro": "Design a job and mark it, run a production line, print labels and connect your systems: everything in one guide.",
     "contents": "Contents",
     "englishOnly": "The guide is in English for now; a Hindi edition will follow."
+  },
+  "about": {
+    "eyebrow": "About",
+    "title": "About MotherCAD",
+    "intro": "MotherCAD is laser marking software made in India by Kangqore. It designs the job, drives the laser and records every part, on Windows and macOS.",
+    "familyTitle": "The MotherCAD family",
+    "mothercad": "Design and mark: text, serial numbers, QR and DataMatrix codes, logos and photos, on fiber, MOPA, UV and CO₂ lasers.",
+    "motherlmc": "The laser board driver inside MotherCAD. It talks to JCZ LMC galvo boards directly over USB.",
+    "motherlpsc": "Label printing linked to the mark: a label for each part, on TSC, Zebra, Honeywell, Brother and receipt printers.",
+    "strengthsTitle": "Built for the factory floor",
+    "records": "Every part is recorded: serial, data, operator and time, with a shift report.",
+    "approvals": "Supervisors approve held parts from their phone.",
+    "connect": "Connects to your MES and PLCs: REST API, OPC UA and a Python SDK.",
+    "makerTitle": "Who makes it",
+    "place": "Jamshedpur, Jharkhand, India"
   }
 }
