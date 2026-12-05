@@ -45,7 +45,7 @@ then press <b>Mark</b> (F12).
 <tr><td>Layers</td><td>Laser settings per layer: power, speed, frequency, passes, hatch, output, tabs; materials</td></tr>
 <tr><td>Laser panel</td><td>Frame, Mark, Stop; the laser in use; marking time; job placement</td></tr>
 <tr><td>Problems</td><td>Anything that stops the job being marked &mdash; fix these first</td></tr>
-<tr><td>Camera / photo</td><td>A live camera or a photo of the part under the design, to line the design up</td></tr>
+<tr><td>Camera / photo</td><td>A live camera or a photo of the part under the design, to line the design up (see <a href="#camera">Camera: true across the whole bed</a>)</td></tr>
 </table>
 <p align="right"><a href="#top">Back to contents</a></p>
 
@@ -105,18 +105,30 @@ They are filled with the sample values shown on the canvas.</li>
 <tr><td>Source</td><td>Type (fiber, MOPA, UV, CO2), rated power, frequency and pulse-width range</td></tr>
 <tr><td>Field and mounting</td><td>Lens field size, origin offset, rotation, mirroring</td></tr>
 <tr><td>Rotary</td><td>Chuck or roller, part diameter, band marked per turn</td></tr>
-<tr><td>Galvo correction</td><td>Scale, barrel, trapezoid and parallelogram, measured from a marked test square (diagonals for the parallelogram); grid calibration (Tools &gt; Galvo lens calibration &gt; Grid calibration) marks a grid of crosses, reads your measurements or a flatbed scan, and builds a full correction file, with a report (average, deviation and maximum error for X and Y, vector plot, heat map, 3D surface, before and after, saved as a PDF); Laser device &gt; View / edit shows any .cor file and lets you change its points</td></tr>
+<tr><td>Galvo correction</td><td>Scale, barrel, trapezoid and parallelogram, measured from a marked test square (diagonals for the parallelogram); grid calibration (Tools &gt; Galvo lens calibration &gt; Grid calibration) marks a grid of crosses, reads your measurements, a flatbed scan or the calibrated camera's picture (a small bar beside the top-left cross tells it which way round the picture is), and builds a full correction file, with a report (average, deviation and maximum error for X and Y, vector plot, heat map, 3D surface, before and after, saved as a PDF); Laser device &gt; View / edit shows any .cor file and lets you change its points</td></tr>
 </table>
 <h3>First time on a new machine: Laser &rarr; Hardware check&hellip;</h3>
 <p>Run this once before marking anything real. It goes step by step and nothing fires until you agree:</p>
 <ol>
-<li><b>Find the board</b>: MotherCAD identifies the laser board. The beam stays off.</li>
+<li><b>Find the board</b>: MotherCAD identifies the laser board and shows what the board reports about itself: its firmware, the laser make it is set up for, and the functions it allows (a Lite board is named, so you test flying marking, Z and the extend axis before promising them). The beam stays off.</li>
 <li><b>Check the power</b>: the power, frequency and pulse settings the board will get, in plain numbers. Compare them with your machine's label and tick that they match.</li>
 <li><b>Red light</b>: the outline of a small square with the beam off. Check it lands where you expect.</li>
 <li><b>Test square</b>: after a short safety checklist (scrap material at focus height; enclosure closed or safety glasses on; nothing flammable near; emergency stop in reach), one small square at low power (1&ndash;30%).</li>
 </ol>
 <p>Every answer is saved as a report in <b>Documents/MotherCAD hardware checks</b>. Send it to support if anything looks wrong. The same tool tests a label printer with one test label.</p>
 <p>Laser &rarr; Material test grid and Interval test help you find the right settings for a new material.</p>
+<p><b>Same marks as the software that came with your laser?</b> Record its USB traffic once while it marks a test job (USBPcap on Windows), mark the same job with MotherCAD, and open <b>Laser &rarr; Compare with the original software&hellip;</b>: it compares the moves, the marks and the power, speed and frequency, and says MATCH or names each difference. The report is saved beside the hardware checks.</p>
+
+<a name="camera"></a>
+<h3>Camera: true across the whole bed</h3>
+<p>A camera above the bed bends straight lines (its lens) and looks at the bed at a slight angle. One photo of a printed checkerboard measures both, so the picture under your design is true everywhere, not only near the two points you line it up with:</p>
+<ol>
+<li>In the <b>Camera / photo</b> panel press <b>Add camera&hellip;</b> (or <b>Edit camera&hellip;</b>), choose <b>Overhead</b>, then <b>Calibrate from a checkerboard&hellip;</b>.</li>
+<li><b>Save a checkerboard to print (PDF)&hellip;</b>, print it at 100&nbsp;% and check the 100&nbsp;mm line with a ruler. Type the square size you measure.</li>
+<li>Lay it flat on the bed where the camera sees all of it: the more of the picture it fills, the better. Start the live picture and press <b>Use the live picture</b> (or open a photo this camera took). MotherCAD shows the corners it found and the error in mm.</li>
+<li>Save, then line the picture up once with two known points (<b>Calibrate photo (2 points)</b>). The camera remembers it.</li>
+</ol>
+<p><b>Galvo grid calibration with the camera.</b> Mark the test grid, leave the plate where it is, and press <b>Read from camera&hellip;</b> in the grid calibration window. The crosses are read through the camera's calibration, and a turned or mirrored picture is read the right way round. A flatbed scan is still the most exact; the camera saves the trip to the scanner.</p>
 <p align="right"><a href="#top">Back to contents</a></p>
 
 <a name="reference"></a>
