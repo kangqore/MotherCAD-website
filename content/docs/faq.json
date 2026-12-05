@@ -1,0 +1,126 @@
+[
+{"section": "Getting started", "items": [
+ ["What do I need to install MotherCAD on Windows or a Mac?", "A Windows or macOS computer and the installer from mothercad.com/download (sign in first). On Windows your laser board needs the WinUSB driver; a Mac needs no driver."],
+ ["How do I connect my laser for the first time?", "Plug in the USB cable, open Laser → Laser device… (F3), choose your controller and laser source (fiber, MOPA, UV or CO₂) and your lens field size. The Laser panel shows Ready when MotherCAD is connected."],
+ ["Does my laser's board work with MotherCAD?", "MotherCAD drives USB galvo marking boards that show as USB ID 9588:9899 in Windows Device Manager, plus Ruida, Epilog and GRBL machines. Laser → Hardware check… finds the board and tells you."],
+ ["Do I need to remove my old marking software first?", "No. It can stay installed. On Windows you switch the board's driver to WinUSB for MotherCAD, and switch it back if you want to use the old software again."],
+ ["How do I switch the board to the WinUSB driver on Windows?", "Run Zadig, choose your laser board in the list, pick WinUSB and press Replace Driver. Switching back uses the driver that came with your laser's original software."],
+ ["Why does the Laser panel say \"No controller connected\"?", "MotherCAD can't see the board: check the USB cable and power, that the right controller is chosen in Laser device…, and on Windows that the board uses the WinUSB driver. Until then marking is only simulated."],
+ ["How do I run the Hardware check safely on a new machine?", "Laser → Hardware check… goes step by step: find the board, check the power settings it will get, show the red outline with the beam off, then one small test square at low power after a safety checklist. Every answer is saved in a report."],
+ ["What does the 3-day trial include?", "Everything in MotherCAD for 3 days from the first start, on Windows or macOS. No card is needed."],
+ ["How do I activate my licence key?", "Help → License Management…, paste the key and press Activate. Help → About → My Licence Key then shows your plan and dates."],
+ ["Can I use MotherCAD on a computer with no internet?", "Yes. Use Save activation request, upload the file at mothercad.com/activate from any phone or PC, and load the file you get back. An active licence also keeps working offline for 7 days."]
+]},
+{"section": "The window and making a job", "items": [
+ ["What is each part of the MotherCAD window for?", "The toolbar (open, save, Frame, Mark), the number bar (exact position and size), the tool palette on the left (draw shapes, text and codes), Properties, Layers (laser settings) and the Laser panel. Chapter 1 of the guide shows them all."],
+ ["How do I add text to a design?", "Choose the Text tool in the palette, click on the canvas and type. Font, size and spacing are in the text bar and in Properties."],
+ ["How do I change the font, size or spacing of text?", "Select the text and use the text bar or Properties: font, height, letter and line spacing, bold, alignment, single-line fonts and dot-matrix text."],
+ ["How do I put text around a circle, for a ring or a watch?", "Use Circular text: the letters follow a circle. Diameter, start angle and reading side are in Properties."],
+ ["How do I add a QR code or a DataMatrix code?", "Use the code tool in the palette (press and hold to choose another code type), place it, and type its content in Properties."],
+ ["Which barcode types does MotherCAD support?", "QR, DataMatrix, Code 128 and many more 1D and 2D codes, including PDF417 and MaxiCode. Codes stay live, so their content can come from serial numbers or data files."],
+ ["How do I add a serial number that counts up after every part?", "Draw → Serial number text adds text that goes up by one (or a step you set) after every mark. It never repeats a number, even after Undo."],
+ ["Can the serial number include the date or a prefix?", "Yes: a serial number can have a prefix, a fixed number of digits and the date."],
+ ["How do I import my company logo?", "File → Import accepts SVG, DXF, PDF, Illustrator (.ai), PLT and pictures such as PNG or JPEG. Vector files keep their real size."],
+ ["How do I align and centre objects exactly?", "Select the objects and use the Arrange menu: align left, right, top, bottom or centres, distribute, and move the selection to the centre of the field."],
+ ["How do I set an exact size and position in mm?", "Type the values in the number bar at the top: X, Y, width, height and rotation of the selection."],
+ ["What is a layer, and why would I use more than one?", "A layer is a group of objects marked with the same laser settings. Use different layers to mark parts of one job differently, for example a filled logo and an outlined border."],
+ ["How do I save a design as a template for reuse?", "File → Save as template…, then start new jobs with File → New from template."],
+ ["Can I undo a change after saving?", "Yes. Undo still works, and the Timeline keeps every version you save, so you can always go back."],
+ ["How do I get back an older version of my design?", "Open the Timeline: each save point (Commit) is listed with its message. Pick one to go back, or make a branch to try an idea while the Main branch stays safe."]
+]},
+{"section": "Laser settings", "items": [
+ ["What power, speed and frequency should I use for stainless steel?", "Start from the built-in material library or eQORE AI's suggestion, then mark a Material test grid on a scrap piece and pick the best square. Every machine and lens differs, so your own tested settings are the reliable ones."],
+ ["How do I get a black mark on steel?", "Use a fiber or MOPA laser with slower speed, higher frequency and tight fill spacing: the heat grows a thin dark oxide layer (annealing) without removing metal."],
+ ["How do I mark anodized aluminium white?", "Use low power: the laser removes or bleaches the dyed layer and shows the light oxide underneath. Too much power burns through to grey metal."],
+ ["What settings work for brass and copper?", "They reflect a lot of light: use full power, slow speed and careful focus, and test on a scrap first."],
+ ["Can I mark plastic, and which laser is best for it?", "Yes. A UV laser gives the cleanest marks on plastic; on a fiber laser keep power low so it doesn't melt. Never laser PVC or vinyl: they give off chlorine gas."],
+ ["Can a fibre laser mark glass?", "No. Use a UV laser (best) or CO₂. On CO₂, put wet paper on the glass to stop chipping."],
+ ["What is fill spacing, and what value should I use?", "The distance between the hatch lines that fill a shape. Smaller marks darker and takes longer; 0.02–0.05 mm is usual on metal."],
+ ["What is hatch angle, and why add a cross fill?", "The direction of the fill lines. Changing it, or adding a second fill at 90°, makes the fill more even."],
+ ["When should I use an outline instead of a fill?", "Outlines suit line art and thin strokes; logos and text usually look best filled. Many jobs use a fill plus one outline pass for a crisp edge."],
+ ["What is the difference between passes and slower speed?", "Both put in more energy. Slower speed works on each spot longer in one run; extra passes repeat the whole job on top. Passes are better for depth, slower speed for darker marks."],
+ ["What does pulse width do on a MOPA laser?", "It sets how long each pulse lasts. Short pulses give fine, cool marks and colours; long pulses give more heat and depth. Only MOPA lasers can change it."],
+ ["How do I make colours on titanium with a MOPA?", "Change frequency and pulse width together; each combination gives a different oxide colour. Mark a Material test grid to find the colours on your material."],
+ ["How do I save settings that worked as a material?", "Select an object on that layer, then in the Layers panel open Materials ▾ → Save layer as material… and give it a name. Apply material… puts the same settings on any layer later."],
+ ["How do I use the Material test grid to find the best settings?", "Laser → Material test grid… marks small squares, each with a different power and speed (or frequency). Pick the best-looking square and save it as a material."],
+ ["What is wobble, and when should I use it?", "Wobble makes the beam circle in tiny loops as it moves, for a wider, smoother line: bold outlines, welding-style lines or deeper single-line engraving. It is a layer setting."]
+]},
+{"section": "Marking a part", "items": [
+ ["How do I check the position before marking?", "Press Red (F11): the visible red guide light traces the job's outline on the real part. Nothing is marked. Turn on Show contour to trace the real shapes instead of the box."],
+ ["What is the difference between Red, Frame and Mark?", "Red / Frame (F11) only shows the outline with the guide light; Mark (F12) fires the laser and marks the part."],
+ ["Why does my mark come out in the wrong place?", "Preview with Red (F11) and move the part or the design. If it is always off by the same amount, set the field offset in Laser device…"],
+ ["Why is the marked size different from the design?", "The lens field size in Laser device… probably doesn't match your lens. Mark a 50 mm square, measure it, and correct the field size or run Galvo lens calibration."],
+ ["How do I set the focus height correctly?", "Set the distance from the lens to the part surface to the lens's focal length (often written on the lens). A few mm out of focus makes marks weak and wide."],
+ ["Why is my mark too light?", "Raise power by 10–20%, lower the speed, add a pass, check focus, and use tighter fill spacing (try 0.03 mm)."],
+ ["Why is my mark burning or melting the part?", "Lower power by 10–20%, increase speed, use wider fill spacing, raise frequency on a fiber laser, or use one pass fewer."],
+ ["Why does my mark look blurry or uneven?", "Check the focus height, make sure the part is flat and level, and use the Rotary for round parts so the surface stays in focus."],
+ ["Why is marking so slow, and how do I speed it up?", "Raise speed and power together, widen the fill spacing (0.05 mm instead of 0.02 mm), use fewer passes, and fill only where needed: outlines mark much faster than fills."],
+ ["How long will this job take to mark?", "Turn on Toolpath preview (⌘T on Mac): it draws the laser's path and shows the marking time. After a real mark the Laser panel shows the last and total times."],
+ ["How do I stop a mark safely in the middle?", "Press Stop marking (F10). The part is recorded as voided, so its serial number is never reused, and you can mark again."],
+ ["What happens to the serial number if a mark fails?", "The part is recorded as voided with its serial; the next part gets the next number. Serial numbers never repeat."],
+ ["How do I mark many parts in a grid or array at once?", "Use Parts array (one serial per part)… to lay out copies in rows and columns; each copy gets its own serial number."],
+ ["Can I use a footswitch to start each part?", "Yes. Connect it to an input on the board and choose Wait for the footswitch; each press runs one part."],
+ ["How do I reset the part counter?", "Press R next to Part on the Laser panel, or use Laser → Reset part count and timers."]
+]},
+{"section": "Pictures and photos", "items": [
+ ["How do I mark a photo on metal?", "Import the picture, select it and open Tools → Adjust image…. Choose a dither mode such as Floyd–Steinberg or Atkinson, or Grayscale on a MOPA, then run the Gray test to match your material."],
+ ["Which picture mode should I use for a logo versus a photo?", "Threshold for logos and text (crisp black and white); a dither, halftone or grayscale mode for photos."],
+ ["What is the Gray test, and how do I use it?", "Gray test… marks a strip of patches; Read the Gray test… asks which patch first shows, which looks half gray and which is fully black, and sets the power curve for you."],
+ ["Why does my photo look stripy or \"combed\"?", "Back-and-forth scanning lines don't line up. Run the Offset test (wide steps first, then fine) and set the return-line offset, or scan in one direction."],
+ ["Which image file types can I import?", "PNG, JPEG, BMP, GIF, TGA, PSD, TIFF and JPEG 2000."]
+]},
+{"section": "Opening files from other programs", "items": [
+ ["Can I open jobs from my old marking software?", "Yes: File → Open reads marking jobs (.ezd). Anything that could not be carried over is listed after opening, so check it before marking."],
+ ["Do my old pens and settings come across when I open an old job?", "Yes. Every pen becomes a layer with its power, speed, frequency and timing, and objects keep their place, hatch, text and codes."],
+ ["Can I import DXF, SVG, PDF or Illustrator files?", "Yes, in their real size: lines, arcs, curves and text. Illustrator 8 and earlier files are read directly; newer .ai files are read as PDF."],
+ ["Can I import PLT files from CorelDRAW?", "Yes. PLT / HPGL plot files from CorelDRAW and sign software open with File → Import."],
+ ["Can I import 3D models for relief engraving?", "Yes. File → Import 3D model… reads STL, OBJ, PLY and 3MF as a relief or 2.5D layers."]
+]},
+{"section": "Setting up the laser", "items": [
+ ["How do I enter my lens's field size?", "Laser → Laser device… → field and mounting: enter the lens field (for example 110 × 110 mm), origin, rotation and mirroring."],
+ ["How do I calibrate my lens if squares come out wrong?", "Mark a test square, measure it and enter the errors (scale, barrel, trapezoid, parallelogram) in Laser device…. For the best result use Grid calibration."],
+ ["How does grid calibration work?", "Tools → Galvo lens calibration → Grid calibration marks a grid of crosses, reads your measurements or a flatbed scan, and builds a full correction file with a report."],
+ ["How do I set up a rotary for rings or bottles?", "In Laser device… set the rotary type (chuck or roller), the part diameter and the band marked per turn. The design then wraps around the part and stays in focus."],
+ ["Can I do deep engraving with many passes?", "Yes. Use many passes at high power with a step-down between them on the layer, so the focus follows the depth."],
+ ["How do I use input and output signals with my machine?", "Laser → Input / output signals… sets up a footswitch, part sensors, a feeder and lamps; objects can also wait for an input or switch an output before they mark."]
+]},
+{"section": "Running a production line", "items": [
+ ["How do I give each operator their own PIN?", "An administrator adds users with roles and PINs; each person signs in with Edit → Switch user… (Ctrl+Alt+U)."],
+ ["What can an operator do, and what can only an admin do?", "Operators open finished jobs, enter data and mark in the shop-floor view. Designers edit jobs, engineers set up the machine, and only administrators manage users and approval rules."],
+ ["What is the shop-floor view?", "Laser → Shop-floor view: a simple screen for operators with the job, the data to enter and one big button to run a part."],
+ ["Where can I see a record of every part marked?", "Laser → Production records…: serial, data, operator, time and how each part ended."],
+ ["Can I search records by serial, batch or heat number?", "Yes. The search looks through every field of every record."],
+ ["How do I get a shift report?", "In Production records… press Shift report… for parts per shift, and save it as a CSV."],
+ ["What happens when a part fails or the label doesn't print?", "Open Laser → Unfinished parts…: you can reprint the label, put the part on hold, ask a supervisor by phone, or void it."],
+ ["How do I reprint a label without a supervisor?", "Unfinished parts → Reprint label…. The first reprints need no supervisor (2 by default; an administrator can change it)."],
+ ["What does \"Put on hold\" do?", "It sets the part aside for a supervisor's decision while the line keeps marking. Up to 10 parts can be on hold."],
+ ["How does a supervisor approve a part from their phone?", "The operator presses Ask by phone…; the supervisor gets an email and a phone notification and decides at mothercad.com/approve. The answer reaches the station within about 30 seconds."],
+ ["Can I attach a photo when asking for approval?", "Yes: a picture of the job or a photo file goes with the request."],
+ ["How do I change the approval rules?", "Laser → Approval rules… (administrators): how many label reprints need no supervisor, and whether operators may put parts on hold or ask by phone. Every change is logged."],
+ ["How do I void or scrap a part?", "Unfinished parts → Void. It needs the PIN of an administrator, designer or engineer, never the operator's own."],
+ ["Is the production record tamper-proof for audits?", "Records are kept in a tamper-evident chain: any change breaks the chain, and Verify audit chain shows whether it is intact. You can export it as CSV for an auditor."]
+]},
+{"section": "Variable data and work orders", "items": [
+ ["How do I mark data from a CSV or Excel file, one row per part?", "Use Variable text data file (CSV)… and put {csv:…} fields in your text. Each part takes the next row."],
+ ["How do I use work orders with customer and quantity fields?", "Laser → Work order… loads the order; fields like {wo}, {wo:customer}, {wo:qty} and {wo:n} (this part's number in the order) can go on the mark and the label."],
+ ["Can each part get its own serial within a work order?", "Yes. Serial numbers keep counting per part, and the order fields are filled in for each one."]
+]},
+{"section": "Label printing (MotherLPSC)", "items": [
+ ["Which label printers work with MotherCAD?", "TSC and most TSPL printers, Zebra (ZPL and EPL), Honeywell, Datamax, Godex, Citizen, Brother QL, ESC/POS receipt printers, and any other printer through its Windows driver."],
+ ["How do I print a label automatically after each mark?", "Set up the printer and label in Laser → Label…; after each completed part MotherCAD prints its label with the same serial and data."],
+ ["My label prints blank or in the wrong place. What should I do?", "Use Move the print to shift it, Calibrate labels if labels drift, and Invert if it prints black. If unsure of the printer's language, press Identify language."],
+ ["Can I use my receipt printer for small labels?", "Yes. Receipt printers print up to 72 mm wide on 80 mm paper (48 mm on 58 mm paper), so keep the label that wide or narrower."]
+]},
+{"section": "Connecting other systems", "items": [
+ ["Can my MES start a mark automatically?", "Yes, through the REST API, OPC UA or the C / Python SDK. Every automatic mark takes a fresh serial, writes the record and prints the label, exactly like pressing Mark. Automation needs MotherCAD Enterprise."],
+ ["How do I use the REST API?", "Tools → REST API on localhost:8811. GET /status, /job, /problems, /history; POST /frame, /mark, /stop, /open?path= and /text?id=&value=."],
+ ["Can a PLC talk to MotherCAD over OPC UA?", "Yes. Tools → OPC UA server… starts a server on port 4840. Set a user name and password before letting machines on the network connect."],
+ ["Is there a Python SDK for automation?", "Yes. A plain C library with a ready Python binding lets your own program load jobs, set data, frame and mark, with an example workflow included."]
+]},
+{"section": "Licence, account and help", "items": [
+ ["How do I move my licence to a new computer?", "Release the old computer at mothercad.com/account (My licences & seats), then activate on the new one. Virtual machines are allowed."],
+ ["How long does the licence work offline?", "7 days without internet; it renews by itself the next time the computer connects."],
+ ["Where can I find the full user guide?", "Right here at mothercad.com/docs, in MotherCAD under Help → MotherCAD User Guide, or as a PDF from Help → PDF Documentation."],
+ ["What does eQORE AI do, and does it work without internet?", "eQORE AI is the assistant built into MotherCAD: it knows every button and setting, can create and change your design from plain sentences, and suggests laser settings. It works even with no internet."]
+]}
+]

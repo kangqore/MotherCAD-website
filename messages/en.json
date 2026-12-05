@@ -1471,7 +1471,8 @@
     "title": "MotherCAD User Guide",
     "intro": "Design a job and mark it, run a production line, print labels and connect your systems: everything in one guide.",
     "contents": "Contents",
-    "englishOnly": "The guide is in English for now; a Hindi edition will follow."
+    "englishOnly": "The guide is in English for now; a Hindi edition will follow.",
+    "faqLink": "Frequently asked questions →"
   },
   "about": {
     "eyebrow": "About",
@@ -1487,5 +1488,13 @@
     "connect": "Connects to your MES and PLCs: REST API, OPC UA and a Python SDK.",
     "makerTitle": "Who makes it",
     "place": "Jamshedpur, Jharkhand, India"
+  },
+  "faq": {
+    "title": "Frequently asked questions",
+    "intro": "{n} questions new users ask, answered from the MotherCAD User Guide.",
+    "back": "User guide",
+    "contents": "Topics",
+    "englishOnly": "The answers are in English for now.",
+    "more": "Didn't find your question? Write to"
   }
 }
