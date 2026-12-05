@@ -21,7 +21,7 @@ const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono-jb" });
 const deva = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--font-deva" });
 
 const description =
-  "Laser marking software for fiber, MOPA, UV and CO₂ lasers. Design, mark, print the matching label and log every part in one press. Drives JCZ LMC galvo boards, Ruida, Epilog and GRBL.";
+  "Laser marking software for fiber, MOPA, UV and CO₂ lasers. Design, mark, print the matching label and log every part in one press. Drives USB galvo marking boards, Ruida, Epilog and GRBL.";
 
 const base: Metadata = {
   metadataBase: new URL(brand.url),
