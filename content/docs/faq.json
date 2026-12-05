@@ -79,10 +79,11 @@
 {"section": "Setting up the laser", "items": [
  ["How do I enter my lens's field size?", "Laser → Laser device… → field and mounting: enter the lens field (for example 110 × 110 mm), origin, rotation and mirroring."],
  ["How do I calibrate my lens if squares come out wrong?", "Mark a test square, measure it and enter the errors (scale, barrel, trapezoid, parallelogram) in Laser device…. For the best result use Grid calibration."],
- ["How does grid calibration work?", "Tools → Galvo lens calibration → Grid calibration marks a grid of crosses, reads your measurements or a flatbed scan, and builds a full correction file with a report."],
+ ["How does grid calibration work?", "Tools → Galvo lens calibration → Grid calibration marks a grid of crosses, reads your measurements, a flatbed scan or a calibrated camera's picture, and builds a full correction file with a report. A small bar beside the top-left cross tells it which way round a scan or picture is."],
  ["How do I set up a rotary for rings or bottles?", "In Laser device… set the rotary type (chuck or roller), the part diameter and the band marked per turn. The design then wraps around the part and stays in focus."],
  ["Can I do deep engraving with many passes?", "Yes. Use many passes at high power with a step-down between them on the layer, so the focus follows the depth."],
- ["How do I use input and output signals with my machine?", "Laser → Input / output signals… sets up a footswitch, part sensors, a feeder and lamps; objects can also wait for an input or switch an output before they mark."]
+ ["How do I use input and output signals with my machine?", "Laser → Input / output signals… sets up a footswitch, part sensors, a feeder and lamps; objects can also wait for an input or switch an output before they mark."],
+ ["How do I make the camera picture line up across the whole bed?", "In the Camera / photo panel press Add camera… (or Edit camera…), choose Overhead, then Calibrate from a checkerboard…. Print the checkerboard it saves (at 100 %, check the 100 mm line), lay it flat on the bed and use the live picture: one photo measures the lens's bending and the camera's angle. Then line the picture up once with Calibrate photo (2 points)."]
 ]},
 {"section": "Running a production line", "items": [
  ["How do I give each operator their own PIN?", "An administrator adds users with roles and PINs; each person signs in with Edit → Switch user… (Ctrl+Alt+U)."],

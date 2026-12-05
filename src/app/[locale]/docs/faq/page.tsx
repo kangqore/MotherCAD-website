@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: t("title"), description: t("intro"), alternates: alternatesFor(locale, "/docs/faq") };
 }
 
-/** mothercad.com/docs/faq: 100 common questions, answered from the user guide. */
+/** mothercad.com/docs/faq: common questions, answered from the user guide. */
 export default async function FaqPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
