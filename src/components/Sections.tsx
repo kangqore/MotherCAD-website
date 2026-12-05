@@ -195,7 +195,7 @@ export function CtaBand() {
         <GlobeStage className="absolute inset-0" />
       </div>
       <div className="container-k relative">
-        <p className="flex items-center gap-3 text-[12px] font-medium uppercase tracking-[0.42em]">
+        <p className="flex items-center gap-3 text-[12px] font-medium uppercase tracking-[0.42em] [:lang(hi)_&]:tracking-normal">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#489ff1] shadow-[0_0_12px_#489ff1]" />
           <span className="bg-[linear-gradient(to_right,#2e67f0,#489ff1,#62d4f5)] bg-clip-text text-transparent">{t("eyebrow")}</span>
         </p>
