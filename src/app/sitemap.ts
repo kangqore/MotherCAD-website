@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 // Every page once (English and Hindi share each address).
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = ["", "/download", "/pricing", "/news", "/community", ...getAllNews("en").map((n) => `/news/${n.slug}`)];
+  const pages = ["", "/download", "/pricing", "/docs", "/news", "/community", ...getAllNews("en").map((n) => `/news/${n.slug}`)];
   const news = new Map(getAllNews("en").map((n) => [`/news/${n.slug}`, n.date]));
   // one address per page; the language is chosen by the visitor, not the URL
   return pages.map((page) => ({

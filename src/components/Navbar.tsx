@@ -26,6 +26,7 @@ export default function Navbar() {
   const items = [
     { label: t("features"), href: "/#story" },
     { label: t("pricing"), href: "/pricing" },
+    { label: t("docs"), href: "/docs" },
     { label: t("news"), href: "/news" },
     { label: t("community"), href: "/community" },
   ];

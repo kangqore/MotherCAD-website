@@ -147,3 +147,23 @@ h1, h2, .font-display {
 @keyframes chip-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 .chip-float { animation: chip-float 4.5s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .chip-float { animation: none; } }
+
+/* mothercad.com/docs: the user guide on the dark site */
+.docs-prose { font-size: 16.5px; line-height: 1.7; color: rgb(255 255 255 / .78); }
+.docs-prose .docs-anchor { display: block; scroll-margin-top: 90px; }
+.docs-prose h2 { margin: 3.2rem 0 1rem; font-size: 1.75rem; font-weight: 600; color: #fff; letter-spacing: -.01em; }
+.docs-prose h3 { margin: 2rem 0 .6rem; font-size: 1.2rem; font-weight: 600; color: #fff; }
+.docs-prose p, .docs-prose ul, .docs-prose ol { margin: .8rem 0; }
+.docs-prose ul { list-style: disc; padding-left: 1.4rem; }
+.docs-prose ol { list-style: decimal; padding-left: 1.4rem; }
+.docs-prose b, .docs-prose strong { color: #fff; font-weight: 600; }
+.docs-prose a { color: #7fc4ff; }
+.docs-prose a:hover { text-decoration: underline; }
+.docs-prose code { font-size: .9em; background: rgb(255 255 255 / .08); padding: .1em .35em; border-radius: 6px; }
+.docs-prose img { max-width: 100%; height: auto; margin: 1.5rem auto; border-radius: 12px; }
+.docs-prose hr { border-color: rgb(255 255 255 / .1); margin: 2rem 0; }
+.docs-prose table { width: 100%; margin: 1.2rem 0; border-collapse: collapse; font-size: 15px; display: block; overflow-x: auto; }
+.docs-prose th, .docs-prose td { border: 1px solid rgb(255 255 255 / .1); padding: .6rem .8rem; text-align: left; vertical-align: top; }
+.docs-prose th { background: rgb(255 255 255 / .06); color: #fff; font-weight: 600; }
+.docs-prose td { background: rgb(0 0 0 / .25); }
+.docs-prose > table:first-child, .docs-prose > p:first-child + table { background: rgb(46 103 240 / .12); }

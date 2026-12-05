@@ -11,7 +11,8 @@
     "language": "Change language",
     "login": "Log in",
     "community": "Community",
-    "profile": "Profile"
+    "profile": "Profile",
+    "docs": "Docs"
   },
   "hero": {
     "tagline": "Easy. Powerful. Effortless.",
@@ -1464,5 +1465,11 @@
     "order_failed": "Failed",
     "keyInApp": "key added in the app",
     "oneComputer": "1 computer"
+  },
+  "docs": {
+    "title": "MotherCAD User Guide",
+    "intro": "Design a job and mark it, run a production line, print labels and connect your systems: everything in one guide.",
+    "contents": "Contents",
+    "englishOnly": "The guide is in English for now; a Hindi edition will follow."
   }
 }
