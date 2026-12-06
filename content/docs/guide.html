@@ -28,6 +28,7 @@ then press <b>Mark</b> (F12).
 <li><a href="#import">Opening files from other programs</a></li>
 <li><a href="#station">Running a production line</a></li>
 <li><a href="#connect">Connecting MES, PLCs and your own programs</a></li>
+<li><a href="#more">More tools, and where to find them</a></li>
 <li><a href="#licence">Licence and trial</a></li>
 </ol>
 
@@ -40,7 +41,7 @@ then press <b>Mark</b> (F12).
 <tr style="background-color: #f3f6f9;"><th align="left">Area</th><th align="left">Use it to</th></tr>
 <tr><td>Toolbar (top)</td><td>New, open, import, save, undo; zoom; <b>Frame</b>, <b>Mark</b> and <b>Stop marking</b>; the Settings gear</td></tr>
 <tr><td>Number bar</td><td>Set exact position, size and rotation of the selection</td></tr>
-<tr><td>Tool palette (left)</td><td>Draw shapes, text, serial numbers and codes (QR, DataMatrix, Code 128); edit points; combine shapes; arrays; trace images</td></tr>
+<tr><td>Tool palette (left)</td><td>Draw shapes, text, serial numbers and codes (53 kinds: QR, DataMatrix, Code 128, DotCode, GS1 DataBar, HIBC for medical parts, postal codes and more); edit points; combine shapes; arrays; trace images</td></tr>
 <tr><td>Properties</td><td>Text, font, code type and image settings of the selected object</td></tr>
 <tr><td>Layers</td><td>Laser settings per layer: power, speed, frequency, passes, hatch, output, tabs; materials</td></tr>
 <tr><td>Laser panel</td><td>Frame, Mark, Stop; the laser in use; marking time; job placement</td></tr>
@@ -84,6 +85,7 @@ They are filled with the sample values shown on the canvas.</li>
 <tr><td><b>Show contour</b></td><td>Frame (F11) traces the real outlines instead of the bounding box.</td></tr>
 <tr><td><b>Last mark &middot; Total</b></td><td>How long the last part took, and the total marking time since R.</td></tr>
 </table>
+<p>Two more ways to frame are in the <b>Laser</b> menu. <b>Guide light traces a tight outline around the job (not the box)</b> follows the shape around the whole job, like a rubber band, so you see the space a round or angled part really needs. <b>Guide light keeps tracing (until Stop)</b> traces again and again, each time from the job as it is now, so you can move the part or the design until it lines up; Stop, Esc, Mark or Red ends it.</p>
 <p align="right"><a href="#top">Back to contents</a></p>
 
 <a name="trouble"></a>
@@ -116,7 +118,7 @@ They are filled with the sample values shown on the canvas.</li>
 <li><b>Test square</b>: after a short safety checklist (scrap material at focus height; enclosure closed or safety glasses on; nothing flammable near; emergency stop in reach), one small square at low power (1&ndash;30%).</li>
 </ol>
 <p>Every answer is saved as a report in <b>Documents/MotherCAD hardware checks</b>. Send it to support if anything looks wrong. The same tool tests a label printer with one test label.</p>
-<p>Laser &rarr; Material test grid and Interval test help you find the right settings for a new material.</p>
+<p>Laser &rarr; Material test grid and Interval test help you find the right settings for a new material. The grid can vary any two of power, speed, frequency, <b>pulse width</b> (MOPA), passes and fill spacing. Frequency across and pulse width down makes a <b>MOPA colour chart</b> on stainless steel: pick a colour and save that square's settings as a material.</p>
 <p><b>Same marks as the software that came with your laser?</b> Record its USB traffic once while it marks a test job (USBPcap on Windows), mark the same job with MotherCAD, and open <b>Laser &rarr; Compare with the original software&hellip;</b>: it compares the moves, the marks and the power, speed and frequency, and says MATCH or names each difference. The report is saved beside the hardware checks.</p>
 <p><b>No original software, or no machine at hand?</b> <b>Laser &rarr; Virtual board (what the board receives)&hellip;</b> reads back the exact commands MotherCAD would send for the job open now: every mark drawn where it lands on the part, with the power, frequency, pulse width, speed and delays the board gets (as finely as the board takes them), the marking time, and MATCHES THE DESIGN or each difference ringed in red. Nothing is sent to the laser. It proves the commands; how a particular laser and lens respond is still the test square.</p>
 
@@ -127,9 +129,23 @@ They are filled with the sample values shown on the canvas.</li>
 <li>In the <b>Camera / photo</b> panel press <b>Add camera&hellip;</b> (or <b>Edit camera&hellip;</b>), choose <b>Overhead</b>, then <b>Calibrate from a checkerboard&hellip;</b>.</li>
 <li><b>Save a checkerboard to print (PDF)&hellip;</b>, print it at 100&nbsp;% and check the 100&nbsp;mm line with a ruler. Type the square size you measure.</li>
 <li>Lay it flat on the bed where the camera sees all of it: the more of the picture it fills, the better. Start the live picture and press <b>Use the live picture</b> (or open a photo this camera took). MotherCAD shows the corners it found and the error in mm.</li>
-<li>Save, then line the picture up once with two known points (<b>Calibrate photo (2 points)</b>). The camera remembers it.</li>
+<li>For the corners of the picture, move the board and add more photos (the middle and each corner): each one joins the calibration. The <b>score</b> is how far the corners found are from the calibration, in pixels; under 0.5 px is very good. A photo that does not fit with the others (the board was lifted, or the camera moved) is left out. <b>Start again</b> forgets the photos taken so far.</li>
+<li>Save, then line the picture up with the laser. On a galvo laser, the quickest way is <b>Line up with the laser&hellip;</b> in the same window: mark the test grid under the camera, read it, and the camera is lined up across the whole picture with no clicking. Later, <b>Check the line-up&hellip;</b> reads the same marked grid and shows how true the line-up still is, in mm, without changing it: do it after the camera or its lens was touched. Otherwise use two known points (<b>Calibrate photo (2 points)</b>). The camera remembers it.</li>
 </ol>
+<p><b>Print &amp; Cut.</b> To cut or mark around something printed: <b>Tools &rarr; Print &amp; Cut &rarr; Add registration marks</b> puts 2, 3 or 4 targets beside the design (the laser never marks them). <b>Save the design with its marks to print (PDF)&hellip;</b> and print it at 100&nbsp;%. Then line it up:</p>
+<ul>
+<li><b>With the camera:</b> lay the print under the camera and choose <b>Line up with the printed marks (camera)</b>. It finds every target, on a galvo or a gantry machine.</li>
+<li><b>By hand, with no camera:</b> choose <b>Line up by hand</b>, move the laser head or the red light over each mark, and type where it is.</li>
+</ul>
+<p>The design is moved, turned and scaled onto the print. <b>Fit</b> chooses how:</p>
+<ul>
+<li><b>Keep size</b> only turns and moves the design.</li>
+<li><b>Resize evenly</b> also scales it.</li>
+<li><b>Resize and stretch</b> also follows a print that came out stretched; it needs 3 or more marks.</li>
+</ul>
+<p>The status bar says how closely the marks agree. If one is more than 1&nbsp;mm off, MotherCAD warns you.</p>
 <p><b>Any camera.</b> In the same window: <b>Resolution</b> keeps the camera at the picture size it was calibrated at; <b>Picture</b> turns it (so the far side of the bed is at the top) or mirrors it; and <b>Network camera (address below)</b> takes an IP camera's stream address (rtsp://&hellip; or an http MJPEG address from its manual; a video file works too, to try things out).</p>
+<p><b>Network cameras that drop</b> (the camera restarted, or the Wi-Fi had a gap) are tried again by themselves until the picture is back; the status bar says when. <b>Tools &rarr; Camera wall (every camera live)&hellip;</b> shows every camera at once, side by side, to watch several machines or angles together. It only shows the pictures: the camera that lines up the job is still the one chosen in the panel. For a bed bigger than one camera sees, <b>Put the calibrated cameras together under the design</b> straightens every camera that is calibrated from a checkerboard and lined up with the laser, and places each where it looks, all in one picture of the bed under the design; <b>Keep it up to date</b> refreshes it every 2 seconds. Starting or stopping the live camera in the panel goes back to that one camera.</p>
 <p><b>How true is it?</b> <b>Check with a paper grid&hellip;</b> saves a grid of crosses to print. Lay it under the camera and read it: MotherCAD shows how far each cross is from where it is printed, in mm, and whether the size reads right. No laser is needed.</p>
 <p><b>Galvo grid calibration with the camera.</b> Mark the test grid, leave the plate where it is, and press <b>Read from camera&hellip;</b> in the grid calibration window. The crosses are read through the camera's calibration, and a turned or mirrored picture is read the right way round. A flatbed scan is still the most exact; the camera saves the trip to the scanner.</p>
 <p align="right"><a href="#top">Back to contents</a></p>
@@ -167,6 +183,9 @@ They are filled with the sample values shown on the canvas.</li>
 <tr><td><b>Frequency</b></td><td>How many laser pulses per second, in kHz. On fiber lasers higher frequency spreads the energy (smoother, darker annealing on steel); lower gives stronger single pulses (deeper engraving).</td></tr>
 <tr><td><b>Units</b></td><td>mm or inches: <b>Settings&hellip; &rarr; Units</b>. Every size box follows it.</td></tr>
 <tr><td><b>Weld (text)</b></td><td>Merges overlapping letters into one outline, so script fonts mark without double-burned overlaps. Select the text, then turn on <b>Weld</b> in the text bar.</td></tr>
+<tr><td><b>Edit points</b> (double-click a path)</td><td>Drag points and handles. Right-click shows every point action with its key: smooth (S), symmetric (Y), sharp corner (C), <b>round this corner</b> (R), cut the corner (K), line up (A), break (B), delete (D), add a point (I) or one in the middle (M), make a curve straight (L), trim to the crossings (T), extend an end (E), type a point's position (P).</td></tr>
+<tr><td><b>Check the design&hellip;</b> (Tools)</td><td>Finds what would mark wrongly or slowly before it reaches the laser: open shapes on a filling layer, objects lying exactly on another, specks, empty texts, objects past the field, filled outlines that cross themselves, paths with too many points, texts in a font this computer does not have. <b>Select them</b> shows where; <b>Fix</b> closes, deletes the copies or specks, or simplifies, where that is safe.</td></tr>
+<tr><td><b>Fonts&hellip;</b> (Tools, or the Fonts&hellip; button by the text settings)</td><td>Every font in one place: installed fonts, single-line and dot-matrix fonts, and fonts added to MotherCAD only. Search, pick a category (favourites, recently used, hidden &hellip;), see each name in its own font and your own text in the preview. <b>Make favourite</b> puts a font first in the font lists; <b>Hide from the font lists</b> leaves it out. <b>Add a font file (TTF, OTF)&hellip;</b> adds a font to MotherCAD without installing it on the computer. <b>Use for the selected text</b> changes the selected texts at once.</td></tr>
 <tr><td><b>Rotary</b></td><td>A turning axis for round parts (glasses, bottles, pens, rings): the part turns while the laser marks, so the design wraps around it and stays in focus. Set it up in <b>Laser device&hellip;</b>.</td></tr>
 <tr><td><b>Material library</b></td><td>Saved, tested layer settings by name (Materials &#9662; on the Layers panel). <b>Save layer as material&hellip;</b> keeps the selected layer's settings.</td></tr>
 <tr><td><b>Quiet zone</b></td><td>The blank margin a QR code or barcode needs around it to scan.</td></tr>
@@ -320,12 +339,22 @@ They are filled with the sample values shown on the canvas.</li>
 <tr><td>Threshold</td><td>Logos and text: pixels darker than the threshold are marked</td></tr>
 <tr><td>Floyd&ndash;Steinberg, Jarvis, Stucki, Sierra</td><td>Photos (error diffusion; Jarvis is smoothest, Stucki a little sharper)</td></tr>
 <tr><td>Atkinson</td><td>Photos on metal: lighter, keeps highlights</td></tr>
+<tr><td>Burkes, Two-row Sierra, Sierra Lite</td><td>Photos: three more error-diffusion dithers, each with its own grain</td></tr>
 <tr><td>Ordered (Bayer)</td><td>A regular pattern with no wandering &ldquo;worms&rdquo;</td></tr>
+<tr><td>Blue noise</td><td>Photos with even, grain-free dots: no worms and no pattern</td></tr>
 <tr><td>Halftone</td><td>Round print-style dots; set the cell size and angle</td></tr>
+<tr><td>Newsprint</td><td>Parallel lines that thicken where the picture is dark; set the spacing and angle</td></tr>
+<tr><td>Sketch</td><td>Only the edges in the picture, like a pencil drawing</td></tr>
 <tr><td>Grayscale</td><td>Each dot gets power from its darkness (MOPA and anodised aluminium)</td></tr>
 </table>
 <p><b>Getting it right on your material.</b> Press <b>Gray test&hellip;</b> to mark a strip of patches, then <b>Read the Gray test&hellip;</b>: pick the first patch that shows, the half-gray one and the first fully black one, and MotherCAD sets the power curve for you. <b>Offset test&hellip;</b> fixes the &ldquo;combed&rdquo; edges of back-and-forth scanning (start wide at 0.1 mm, then fine at 0.01 mm).</p>
 <p><b>Other settings:</b> brightness, contrast, gamma, invert, line spacing, scan direction or angle, one way or both ways, and drill mode (one pulse per dot). <b>Trace image&hellip;</b> turns a picture into outlines instead.</p>
+<p><b>Trace image&hellip;</b> (Tools) shows the result over the picture as you change the settings. Drag on the picture to trace only part of it. It traces in three ways:</p>
+<ul>
+<li><b>Outlines</b>, to fill or cut: pixels darker than the <b>Threshold</b>. Set <b>From grey</b> to trace only one band of greys. <b>Sketch</b> compares each pixel with the pixels around it, for a photo of a drawing taken in uneven light. <b>Trace the edge of the transparency</b> follows the opaque part of a picture with a transparent background.</li>
+<li><b>Centre lines</b>: one stroke down the middle of each line, for drawings, handwriting and single-line logos. A ring comes out as one closed line. Side branches shorter than <b>Leave out branches under</b> are left out.</li>
+<li><b>Colours, each into a layer of its own</b>: the picture's main colours (2 to 12), each traced onto a new layer in its colour, darkest first. Give each layer its own settings, for example MOPA colours or different depths. <b>Leave out the lightest colour</b> drops the background.</li>
+</ul>
 <p align="right"><a href="#top">Back to contents</a></p>
 
 <a name="import"></a>
@@ -333,12 +362,28 @@ They are filled with the sample values shown on the canvas.</li>
 <table width="100%" cellpadding="8" cellspacing="0" border="1" style="border-color: #d5dde5; border-collapse: collapse;">
 <tr style="background-color: #f3f6f9;"><th align="left">File</th><th align="left">What comes in</th></tr>
 <tr><td>Marking jobs (.ezd) from other marking software</td><td><b>File &rarr; Open</b>: objects, text, codes, pictures, pens (power, speed, frequency) and hatch. Anything that could not be carried over is listed after opening; check it before marking.</td></tr>
+<tr><td>LightBurn projects (.lbrn2, .lbrn) and templates (.lbt)</td><td><b>File &rarr; Open</b>: each cut setting becomes a layer (name, power, speed, passes, frequency, Q-pulse width; a Scan layer fills with its interval and angle), with the shapes, groups, pictures and text. Text saved without its outline is placed from its height: check it before marking.</td></tr>
+<tr><td>Ruida jobs (.rd) from RDWorks or LightBurn</td><td><b>File &rarr; Open</b>: the cuts of each layer, with the layer's speed, power and colour, centred on the field. A job made for a machine whose origin is at the right comes in mirrored: flip it horizontally.</td></tr>
 <tr><td>DXF, SVG</td><td>Lines, arcs, curves and text, in their real size</td></tr>
 <tr><td>PDF and Illustrator (.ai)</td><td>The vector drawing of one page; Illustrator 8 and earlier files are read directly</td></tr>
 <tr><td>PLT / HPGL</td><td>Plotter files from CorelDRAW and sign software</td></tr>
+<tr><td>Embroidery (.dst)</td><td>The stitches as lines, in their real size</td></tr>
+<tr><td>Circuit boards: Gerber (.gbr, .gtl, .gbl &hellip;) and drill files</td><td>The copper as filled shapes, each track at its real width, and the drill holes as circles: for etching boards or marking a PCB pattern</td></tr>
+<tr><td>G-code / NC (.nc, .gcode, .tap &hellip;)</td><td>The toolpath of another machine as lines</td></tr>
 <tr><td>Pictures</td><td>See chapter 11</td></tr>
-<tr><td>3D models (STL, OBJ, PLY, 3MF)</td><td><b>File &rarr; Import 3D model&hellip;</b> as a relief or 2.5D layers</td></tr>
+<tr><td>3D models (STL, OBJ, PLY, 3MF, AMF, OFF)</td><td><b>File &rarr; Import 3D model&hellip;</b> as a relief or 2.5D layers. With 2.5D layers, <b>Clean edges</b> marks each slice's outline once more at its own depth at the end, so the walls of the steps come out crisp</td></tr>
+<tr><td>Depth maps (8 or 16-bit PNG, TIFF)</td><td><b>File &rarr; Import depth map&hellip;</b> as a relief or 2.5D layers. A 16-bit map has 65,536 height levels, so even 1000 slices are each different</td></tr>
 </table>
+<h3>Nesting, marking order and pages</h3>
+<p><b>Modify &rarr; Nest&hellip;</b> packs the selected parts by their real outlines on a sheet, inside a selected shape (its holes are kept clear), or in the marking field. Turns go from 90&deg; down to 1&deg;. You can add copies, fill the sheet, and read the share of the sheet used. <b>Keep objects inside a part with that part</b> moves text and marks on a plate together with the plate. <b>Keep trying for</b> a few seconds tries more part orders and keeps the tightest result. <b>Put what does not fit on new pages</b> carries on onto new pages, each with a copy of the sheet.</p>
+<p><b>Laser &rarr; Cut planner&hellip;</b> (also the Optimization settings button) shows the job in marking order, blue first and red last, with every jump dashed, each object numbered where it starts, and the time. As you change the settings the drawing follows:</p>
+<ul>
+<li>nearest shape next, inner shapes first, and the best starting point;</li>
+<li><b>Remove overlapping lines</b> within a distance, so an edge shared by two nested parts is cut once;</li>
+<li><b>Keep groups together</b>;</li>
+<li><b>Order by cut priority</b>: press <b>Set the order by clicking</b> and click the shapes in the order to mark them.</li>
+</ul>
+<p><b>Pages</b> hold several layouts in one job, marked one page at a time. You can add, duplicate, rename, move and delete pages, and <b>Window &rarr; Pages &rarr; All pages&hellip;</b> lists them with what is on each. <b>Laser &rarr; Mark every page in turn&hellip;</b> marks page 1, then asks you to load the plate for page 2 and marks it, and so on to the last page; each page is an ordinary mark, with its records and serial numbers. Stop, or Cancel at the question, ends it.</p>
 <p>Moving from another program? Open a few old jobs, compare power and speed with what your machine used, mark one test part, then save as .mcad.</p>
 <p align="right"><a href="#top">Back to contents</a></p>
 
@@ -377,8 +422,52 @@ They are filled with the sample values shown on the canvas.</li>
 <p>Only one thing marks at a time: while a program is marking, the screen's Mark button waits, and the other way round.</p>
 <p align="right"><a href="#top">Back to contents</a></p>
 
+<a name="more"></a>
+<h2 style="color: #0f172a;">15. More tools, and where to find them</h2>
+<p>Tools that are easy to miss, by what you want to do.</p>
+<h3>Your machine</h3>
+<table width="100%" cellpadding="8" cellspacing="0" border="1" style="border-color: #d5dde5; border-collapse: collapse;">
+<tr style="background-color: #f3f6f9;"><th align="left">Tool</th><th align="left">Where</th><th align="left">What it does</th></tr>
+<tr><td>Other boards and machines</td><td><b>Laser &rarr; Laser device&hellip;</b>, Connection, <b>Controller</b></td><td>Besides USB galvo marking boards (driven by MotherLMC): Ruida (most CO2 machines), Epilog, and G-code machines (GRBL, FluidNC, Smoothieware, Marlin, xTool, Duet). A Duet gets the whole job as a file over its web interface and runs it from its own card: the progress shows while it marks, and Cancel sends an emergency stop and a restart. BSL / SeaCAD boards are listed too, but have not been tested on a real board yet. <b>Laser &rarr; Jog the head (G-code and Ruida lasers)&hellip;</b> moves the head.</td></tr>
+<tr><td>MOPA make</td><td><b>Laser device&hellip;</b>, Connection, <b>MOPA make</b></td><td>JPT, Raycus and most others; JPT on a newer board (one JPT command); or IPG YLPM. Choose yours so the pulse width reaches the laser the way it expects.</td></tr>
+<tr><td>Red light in the wrong place</td><td><b>Laser device&hellip;</b>, Connection, <b>Red light offset (X, Y)</b> and <b>Red light speed</b></td><td>If the red light shows the outline beside where the beam marks, type the difference: Frame then shows the real position.</td></tr>
+</table>
+<h3>Cleaner lines</h3>
+<table width="100%" cellpadding="8" cellspacing="0" border="1" style="border-color: #d5dde5; border-collapse: collapse;">
+<tr style="background-color: #f3f6f9;"><th align="left">Tool</th><th align="left">Where</th><th align="left">What it does</th></tr>
+<tr><td>Lead-in and Lead-out</td><td>Layers panel, <b>Selected layer</b></td><td>Each closed cut starts and ends a little away from the part, on the waste side, so the start mark is not on the finished edge.</td></tr>
+<tr><td>Acceleration and deceleration distance</td><td>Layers panel, <b>Advanced&hellip;</b></td><td>The mirrors get up to speed before each line with the beam off, so lines have no dark, burnt start or end (USB galvo marking boards).</td></tr>
+<tr><td>Skywriting corners</td><td>Layers panel, <b>Advanced&hellip;</b>, <b>Skywriting corners above</b></td><td>Sharp corners are marked at full speed too, instead of burning darker. Needs an acceleration or deceleration distance; try 30&deg;.</td></tr>
+<tr><td>Several hatches and fill patterns</td><td>Layers panel, <b>Advanced&hellip;</b>, <b>Hatch settings&hellip;</b></td><td>Up to 8 hatches on one layer, each with its own angle, spacing and pattern: back and forth, bow (joined into one path), one way, ring (follows the outline) or spiral. <b>Cross-hatch</b> adds a second set at 90&deg;.</td></tr>
+</table>
+<h3>Round and large parts</h3>
+<table width="100%" cellpadding="8" cellspacing="0" border="1" style="border-color: #d5dde5; border-collapse: collapse;">
+<tr style="background-color: #f3f6f9;"><th align="left">Tool</th><th align="left">Where</th><th align="left">What it does</th></tr>
+<tr><td>Cylinder, cone and ball</td><td><b>Cylinder correction&hellip;</b> on the canvas toolbar</td><td>Marks a curved part without stretched letters at the edges. <b>Taper: far-end diameter</b> is for cones such as cups and tapered handles; <b>Sphere (ball, dome, globe)</b> lays the design on a ball.</td></tr>
+<tr><td>Rings</td><td><b>Laser device&hellip;</b>, General, beside <b>Part diameter</b>: <b>Ring size&hellip;</b></td><td>Type the ring size (US / Canada, UK / Australia or ISO / Europe) and the diameter is filled in. <b>Letter by letter</b> marks each letter whole at the top of the ring.</td></tr>
+<tr><td>Bigger than the lens field</td><td><b>Laser &rarr; Split marking into tiles&hellip;</b></td><td>The design is marked in tiles, each in the middle of the field. The part is moved between tiles by hand (MotherCAD asks before each one) or by the extend axis. If the seams step sideways when the stage moves the part, set <b>Table shear</b>: mark a straight line across a seam, measure the step, and type it for each 100 mm the stage moved.</td></tr>
+</table>
+<h3>Text</h3>
+<table width="100%" cellpadding="8" cellspacing="0" border="1" style="border-color: #d5dde5; border-collapse: collapse;">
+<tr style="background-color: #f3f6f9;"><th align="left">Tool</th><th align="left">Where</th><th align="left">What it does</th></tr>
+<tr><td>Spacing and kerning</td><td>Select the text, then <b>Edit &rarr; Text spacing and kerning&hellip;</b></td><td>Letters spaced by their own width, at a fixed distance from centre to centre, or all the same width (monospace). <b>Kerning</b> adds space after a letter or a pair of letters, in mm: <b>AV:-0.3</b> brings A and V closer. For installed (TrueType) fonts.</td></tr>
+<tr><td>Your own letters</td><td><b>Fonts&hellip;</b> (text properties), <b>Edit letters&hellip;</b></td><td>Change or draw letters. A font that is not your own is copied first; the original stays as it is.</td></tr>
+<tr><td>Dates in the Persian calendar</td><td>Any text or code: <b>{date:JJJJ-JM-JD}</b></td><td>JJJJ or JJ is the Persian (Solar Hijri) year, JM the month and JD the day. The same field also gives the day of the year (DDD), the week (WW), and month and day codes (MC, DC).</td></tr>
+</table>
+<h3>Saving for other programs</h3>
+<table width="100%" cellpadding="8" cellspacing="0" border="1" style="border-color: #d5dde5; border-collapse: collapse;">
+<tr style="background-color: #f3f6f9;"><th align="left">Tool</th><th align="left">Where</th><th align="left">What it does</th></tr>
+<tr><td>Drawings and pictures</td><td><b>File &rarr; Export SVG / DXF / PLT / PNG&hellip;</b> (Ctrl+Shift+E)</td><td>The design for other drawing programs, or as a picture.</td></tr>
+<tr><td>Gantry lasers</td><td><b>File &rarr; Export G-code (gantry lasers)&hellip;</b></td><td>A G-code file for GRBL, Marlin and similar machines, for example to run from an SD card.</td></tr>
+<tr><td>Epilog</td><td><b>File &rarr; Export Epilog job (.prn)&hellip;</b></td><td>A job file to send to an Epilog laser.</td></tr>
+<tr><td>Trocen / TopWisdom</td><td><b>File &rarr; Export for Trocen / TopWisdom (DXF + layer sheet)&hellip;</b></td><td>A DXF with a sheet of each layer&rsquo;s settings, for those controllers&rsquo; own software.</td></tr>
+</table>
+<h3>Plug-ins</h3>
+<p><b>Plug-ins&hellip;</b>, under the <b>Plug-ins</b> button on the left rail, lists small programs and scripts that work on your job, with Install, Disable and Uninstall. A plug-in is a small JSON file in the plug-ins folder (<b>Open plug-ins folder</b>) that names the program to run. MotherCAD asks before a plug-in runs for the first time.</p>
+<p align="right"><a href="#top">Back to contents</a></p>
+
 <a name="licence"></a>
-<h2 style="color: #0f172a;">15. Licence and trial</h2>
+<h2 style="color: #0f172a;">16. Licence and trial</h2>
 <ul>
 <li><b>Trial:</b> 3 days, free, from the first start.</li>
 <li><b>Plans:</b> 1, 6 or 12 months; personal (1 computer) or business (10 computers). See mothercad.com/pricing.</li>
