@@ -118,6 +118,7 @@ They are filled with the sample values shown on the canvas.</li>
 <p>Every answer is saved as a report in <b>Documents/MotherCAD hardware checks</b>. Send it to support if anything looks wrong. The same tool tests a label printer with one test label.</p>
 <p>Laser &rarr; Material test grid and Interval test help you find the right settings for a new material.</p>
 <p><b>Same marks as the software that came with your laser?</b> Record its USB traffic once while it marks a test job (USBPcap on Windows), mark the same job with MotherCAD, and open <b>Laser &rarr; Compare with the original software&hellip;</b>: it compares the moves, the marks and the power, speed and frequency, and says MATCH or names each difference. The report is saved beside the hardware checks.</p>
+<p><b>No original software, or no machine at hand?</b> <b>Laser &rarr; Virtual board (what the board receives)&hellip;</b> reads back the exact commands MotherCAD would send for the job open now: every mark drawn where it lands on the part, with the power, frequency, pulse width, speed and delays the board gets (as finely as the board takes them), the marking time, and MATCHES THE DESIGN or each difference ringed in red. Nothing is sent to the laser. It proves the commands; how a particular laser and lens respond is still the test square.</p>
 
 <a name="camera"></a>
 <h3>Camera: true across the whole bed</h3>
@@ -128,6 +129,8 @@ They are filled with the sample values shown on the canvas.</li>
 <li>Lay it flat on the bed where the camera sees all of it: the more of the picture it fills, the better. Start the live picture and press <b>Use the live picture</b> (or open a photo this camera took). MotherCAD shows the corners it found and the error in mm.</li>
 <li>Save, then line the picture up once with two known points (<b>Calibrate photo (2 points)</b>). The camera remembers it.</li>
 </ol>
+<p><b>Any camera.</b> In the same window: <b>Resolution</b> keeps the camera at the picture size it was calibrated at; <b>Picture</b> turns it (so the far side of the bed is at the top) or mirrors it; and <b>Network camera (address below)</b> takes an IP camera's stream address (rtsp://&hellip; or an http MJPEG address from its manual; a video file works too, to try things out).</p>
+<p><b>How true is it?</b> <b>Check with a paper grid&hellip;</b> saves a grid of crosses to print. Lay it under the camera and read it: MotherCAD shows how far each cross is from where it is printed, in mm, and whether the size reads right. No laser is needed.</p>
 <p><b>Galvo grid calibration with the camera.</b> Mark the test grid, leave the plate where it is, and press <b>Read from camera&hellip;</b> in the grid calibration window. The crosses are read through the camera's calibration, and a turned or mirrored picture is read the right way round. A flatbed scan is still the most exact; the camera saves the trip to the scanner.</p>
 <p align="right"><a href="#top">Back to contents</a></p>
 
