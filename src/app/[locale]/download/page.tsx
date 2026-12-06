@@ -1,7 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import { alternatesFor } from "@/lib/paths";
-import { Check, Laptop, MonitorDown } from "lucide-react";
+import { Check, Laptop, MonitorDown, Terminal } from "lucide-react";
 import DownloadButton from "@/components/DownloadButton";
 import HeroArt from "@/components/HeroArt";
 import { CtaBand } from "@/components/Sections";
@@ -20,6 +20,7 @@ export default async function DownloadPage({ params }: { params: Promise<{ local
   const req = t.raw("req") as string[];
   const reqWin = t.raw("reqWin") as string[];
   const reqMac = t.raw("reqMac") as string[];
+  const reqLinux = t.raw("reqLinux") as string[];
   return (
     <>
       <section className="relative overflow-hidden">
@@ -44,6 +45,20 @@ export default async function DownloadPage({ params }: { params: Promise<{ local
                 <DownloadButton platform={platform} label={btn} />
               </div>
             ))}
+            <div className="rounded-xl bg-black/40 p-8 ring-1 ring-white/10 backdrop-blur-md md:col-span-2">
+              <div className="flex items-center gap-4">
+                <Terminal size={44} strokeWidth={1.2} />
+                <div>
+                  <p className="text-2xl font-semibold">{t("linuxTitle")}</p>
+                  <p className="text-sm text-white/70">{t("latest")}: {t("status")}</p>
+                </div>
+              </div>
+              <p className="mt-4 text-white/85">{t("linux")}</p>
+              <div className="grid gap-x-6 md:grid-cols-2">
+                <div><DownloadButton platform="linux" label={t("buttonLinux")} note={t("linuxPc")} /></div>
+                <div><DownloadButton platform="linux-arm64" label={t("buttonPi")} note={t("linuxPi")} /></div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -52,9 +67,10 @@ export default async function DownloadPage({ params }: { params: Promise<{ local
           <h2 className="text-3xl font-semibold">{t("firstOpen")}</h2>
           <p className="mt-3 max-w-2xl text-lg text-ink/75">{t("firstOpenIntro")}</p>
           <div className="mt-8 grid gap-6 md:grid-cols-2">
-            {[{ h: t("macTitle"), steps: t.raw("firstOpenMac") as string[], Icon: Laptop },
-              { h: t("winTitle"), steps: t.raw("firstOpenWin") as string[], Icon: MonitorDown }].map(({ h, steps, Icon }) => (
-              <div key={h} className="rounded-xl bg-white p-7 ring-1 ring-black/10">
+            {[{ h: t("macTitle"), steps: t.raw("firstOpenMac") as string[], Icon: Laptop, wide: false },
+              { h: t("winTitle"), steps: t.raw("firstOpenWin") as string[], Icon: MonitorDown, wide: false },
+              { h: t("linuxTitle"), steps: t.raw("firstOpenLinux") as string[], Icon: Terminal, wide: true }].map(({ h, steps, Icon, wide }) => (
+              <div key={h} className={`rounded-xl bg-white p-7 ring-1 ring-black/10${wide ? " md:col-span-2" : ""}`}>
                 <div className="flex items-center gap-3"><Icon size={28} strokeWidth={1.4} /><h3 className="text-xl font-semibold">{h}</h3></div>
                 <ol className="mt-4 list-decimal space-y-2 pl-5 text-lg">{steps.map((x) => <li key={x}>{x}</li>)}</ol>
               </div>
@@ -66,7 +82,7 @@ export default async function DownloadPage({ params }: { params: Promise<{ local
         <div className="container-k grid gap-14 md:grid-cols-2">
           <div>
             <h2 className="text-3xl font-semibold">{t("requirements")}</h2>
-            {[{ h: t("winTitle"), list: reqWin }, { h: t("macTitle"), list: reqMac }, { h: "", list: req }].map(({ h, list }, i) => (
+            {[{ h: t("winTitle"), list: reqWin }, { h: t("macTitle"), list: reqMac }, { h: t("linuxTitle"), list: reqLinux }, { h: "", list: req }].map(({ h, list }, i) => (
               <div key={i} className="mt-6">
                 {h && <h3 className="text-lg font-semibold">{h}</h3>}
                 <ul className="mt-2 space-y-3 text-lg">
