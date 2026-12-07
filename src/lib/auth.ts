@@ -210,9 +210,11 @@ export async function updateMyName(s: Session, fullName: string) {
 }
 
 export type InstallerLink = { url: string; file_name: string; size: number | null; expires_in: number };
+/** the installers the download server hands out: linux is the x86-64 folder, linux-arm64 the Raspberry Pi one */
+export type Platform = "windows" | "mac" | "linux" | "linux-arm64";
 
 /** a 10-minute link to the newest installer; signed-in members only */
-export async function installerLink(s: Session, platform: "windows" | "mac"): Promise<InstallerLink> {
+export async function installerLink(s: Session, platform: Platform): Promise<InstallerLink> {
   let r: Response;
   try {
     r = await fetch(`${AUTH_URL}/functions/v1/download`, {

@@ -85,7 +85,7 @@
   },
   "pipeline": {
     "title": "One software.\nEvery laser.",
-    "body": "Design once, then send the job to a USB galvo marking board (fiber, MOPA, UV or CO₂) or to a Ruida, Epilog or GRBL machine. The same workflow on Windows and macOS.",
+    "body": "Design once, then send the job to a USB galvo marking board (fiber, MOPA, UV or CO₂) or to a Ruida, Epilog or GRBL machine. The same workflow on Windows, macOS and Linux.",
     "cta": "See system requirements",
     "core": "MotherCAD Design",
     "engine": "Galvo Motion Engine",
@@ -101,8 +101,8 @@
     "title": "Mark your first part\nwith MotherCAD.",
     "button": "Download Now",
     "eyebrow": "Ready when you are",
-    "sub": "Try everything in Pro free for 3 days, on Windows or macOS.",
-    "platforms": "Windows · macOS · 3-day trial"
+    "sub": "Try everything in Pro free for 3 days, on Windows, macOS or Linux.",
+    "platforms": "Windows · macOS · Linux · 3-day trial"
   },
   "footer": {
     "tagline": "Easy. Powerful. Effortless.",
@@ -183,10 +183,17 @@
       "OpenGL 3.3 / Metal compatible graphics"
     ],
     "drivers": "Controller drivers",
-    "driversBody": "macOS needs no driver. On Windows, switch your galvo marking board to the WinUSB driver with Zadig (switch back to use the software that came with your laser). Ruida, Epilog and GRBL machines connect over the network.",
+    "driversBody": "macOS needs no driver. On Windows, switch your galvo marking board to the WinUSB driver with Zadig (switch back to use the software that came with your laser). Ruida, Epilog and GRBL machines connect over the network. On Linux, install.sh in the folder adds the USB rule, so no driver is needed either.",
     "archive": "Ask a question",
     "mac": "macOS 13 Ventura or later (Apple Silicon & Intel)",
     "buttonMac": "Download for macOS",
+    "linuxTitle": "Linux",
+    "linux": "64-bit PCs (Ubuntu 22.04 or newer, Debian 12, Fedora) and Raspberry Pi 4 / 5",
+    "buttonLinux": "Download for Linux (PC)",
+    "soonLinux": "PC version coming soon",
+    "buttonPi": "Download for Raspberry Pi",
+    "linuxPc": "PC (64-bit, x86-64)",
+    "linuxPi": "Raspberry Pi 4 / 5 (64-bit ARM)",
     "winTitle": "Windows",
     "macTitle": "macOS",
     "reqWin": [
@@ -195,6 +202,10 @@
     "reqMac": [
       "macOS 13 or later",
       "Apple Silicon (M1+) or Intel"
+    ],
+    "reqLinux": [
+      "64-bit Linux: Ubuntu 22.04 or newer, Debian 12, Fedora; on a Raspberry Pi, 64-bit Raspberry Pi OS 13 (Trixie) or Ubuntu 24.04 and newer",
+      "Raspberry Pi 4 or 5 with 4 GB RAM or more"
     ],
     "status": "Early access · v0.1.0",
     "signInToDownload": "Log in to download",
@@ -210,6 +221,11 @@
       "Open the downloaded installer.",
       "If you see “Windows protected your PC”, click More info.",
       "Click Run anyway and follow the installer."
+    ],
+    "firstOpenLinux": [
+      "Unpack the downloaded folder, for example into your home folder.",
+      "Run ./install.sh in it once: MotherCAD goes into your applications menu and laser boards work over USB.",
+      "Start MotherCAD from the menu."
     ]
   },
   "pricing": {
@@ -903,7 +919,7 @@
     "q_download": "How do I download?",
     "q_hardware": "Which machines are supported?",
     "a_pricing": "Core is ₹14,999 and Pro ₹29,999, both one-time; Enterprise is quoted. Every plan starts with a free 3-day trial with everything in Pro. Details are on the Pricing page.",
-    "a_download": "MotherCAD for Windows and macOS is in early access. Use the Download page to ask for an installer.",
+    "a_download": "MotherCAD for Windows, macOS and Linux is in early access. Use the Download page to ask for an installer.",
     "a_hardware": "MotherCAD drives USB galvo marking boards (fiber, MOPA, UV and CO₂), plus Ruida, Epilog and GRBL machines.",
     "a_news": "The latest releases and updates are on the News page.",
     "a_fallback": "I can help with pricing, downloads, supported hardware and news. For anything else, email support@mothercad.com.",
@@ -1477,7 +1493,7 @@
   "about": {
     "eyebrow": "About",
     "title": "About MotherCAD",
-    "intro": "MotherCAD is laser marking software made in India by Kangqore. It designs the job, drives the laser and records every part, on Windows and macOS.",
+    "intro": "MotherCAD is laser marking software made in India by Kangqore. It designs the job, drives the laser and records every part, on Windows, macOS and Linux.",
     "familyTitle": "The MotherCAD family",
     "mothercad": "Design and mark: text, serial numbers, QR and DataMatrix codes, logos and photos, on fiber, MOPA, UV and CO₂ lasers.",
     "motherlmc": "The laser board driver inside MotherCAD. It talks to galvo marking boards directly over USB.",
