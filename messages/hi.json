@@ -203,7 +203,7 @@
       "Apple Silicon (M1+) या Intel"
     ],
     "reqLinux": [
-      "64-bit Linux: Ubuntu 22.04 या नया, Debian 12, Fedora, या Raspberry Pi OS (64-bit)",
+      "64-bit Linux: Ubuntu 22.04 या नया, Debian 12, Fedora; Raspberry Pi पर 64-bit Raspberry Pi OS 13 (Trixie) या Ubuntu 24.04 और नया",
       "Raspberry Pi 4 या 5, कम से कम 4 GB RAM के साथ"
     ],
     "status": "अर्ली एक्सेस · v0.1.0",

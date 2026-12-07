@@ -203,7 +203,7 @@
       "Apple Silicon (M1+) or Intel"
     ],
     "reqLinux": [
-      "64-bit Linux: Ubuntu 22.04 or newer, Debian 12, Fedora, or Raspberry Pi OS (64-bit)",
+      "64-bit Linux: Ubuntu 22.04 or newer, Debian 12, Fedora; on a Raspberry Pi, 64-bit Raspberry Pi OS 13 (Trixie) or Ubuntu 24.04 and newer",
       "Raspberry Pi 4 or 5 with 4 GB RAM or more"
     ],
     "status": "Early access · v0.1.0",
