@@ -55,7 +55,7 @@ export default async function DownloadPage({ params }: { params: Promise<{ local
               </div>
               <p className="mt-4 text-white/85">{t("linux")}</p>
               <div className="grid gap-x-6 md:grid-cols-2">
-                <div><DownloadButton platform="linux" label={t("buttonLinux")} note={t("linuxPc")} /></div>
+                <div><DownloadButton platform="linux" label={t("buttonLinux")} note={t("linuxPc")} soon={t("soonLinux")} /></div>
                 <div><DownloadButton platform="linux-arm64" label={t("buttonPi")} note={t("linuxPi")} /></div>
               </div>
             </div>

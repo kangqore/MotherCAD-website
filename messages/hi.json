@@ -190,6 +190,7 @@
     "linuxTitle": "Linux",
     "linux": "64-bit PC (Ubuntu 22.04 या नया, Debian 12, Fedora) और Raspberry Pi 4 / 5",
     "buttonLinux": "Linux (PC) के लिए डाउनलोड करें",
+    "soonLinux": "PC वर्शन जल्द आ रहा है",
     "buttonPi": "Raspberry Pi के लिए डाउनलोड करें",
     "linuxPc": "PC (64-bit, x86-64)",
     "linuxPi": "Raspberry Pi 4 / 5 (64-bit ARM)",
