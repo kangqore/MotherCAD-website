@@ -18,15 +18,6 @@ export default function HeroMachineLazy() {
       <div className="absolute inset-0">
         <HeroMachine />
       </div>
-      <div className="container-k relative">
-        <div className="absolute right-[490px] top-[660px] flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.3em] text-white/70">
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inset-0 animate-ping rounded-full bg-[#62d4f5] opacity-70" />
-            <span className="relative h-2 w-2 rounded-full bg-[#62d4f5]" />
-          </span>
-          Live · Watch MotherCAD mark
-        </div>
-      </div>
     </div>
   );
 }

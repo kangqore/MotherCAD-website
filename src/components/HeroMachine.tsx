@@ -1,6 +1,6 @@
 "use client";
 // Hero hologram: the MotherCAD galvo marker assembles itself, marks a plate on a loop,
-// and opens into an exploded view as you scroll ("Watch MotherCAD mark").
+// and opens into an exploded view as you scroll.
 import { useEffect, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
@@ -44,10 +44,10 @@ function Rig({ scroll }: { scroll: React.RefObject<number> }) {
 
 /**
  * The canvas spans the whole hero; this shifts the picture (without changing the perspective) so the machine
- * sits in the free area between the tagline and the cards, whatever the screen width. From 1208 px up the
- * hero content is a fixed 1208 px column, so that area is always centred 26 px left of the middle, 444 px down.
+ * sits in the free area between the tagline and the 300 px cards, whatever the screen width. From 1208 px up the
+ * hero content is a fixed 1208 px column, so that area is always centred 95 px right of the middle, 444 px down.
  */
-export const HERO_SPOT = { dx: -26, y: 444 };
+export const HERO_SPOT = { dx: 95, y: 444 };
 function Frame() {
   const { camera, size } = useThree();
   useEffect(() => {
