@@ -403,6 +403,8 @@
     "linuxPc": "PC (64-bit, x86-64)",
     "linuxOlder": "पुराना PC: Ubuntu 20.04, Debian 10 / 11, Mint 20, RHEL 8",
     "linuxPi": "Raspberry Pi 4 / 5 (64-bit ARM)",
+    "buttonPiFlatpak": "Raspberry Pi के लिए Flatpak डाउनलोड करें",
+    "linuxPiFlatpak": "Raspberry Pi OS 11 / 12, Ubuntu 22.04 (64-bit ARM)",
     "winTitle": "Windows",
     "macTitle": "macOS",
     "reqWin": [
@@ -413,8 +415,9 @@
       "Apple Silicon (M1+) या Intel"
     ],
     "reqLinux": [
-      "64-bit Linux: Ubuntu 22.04 या नया, Debian 12, Fedora, openSUSE, Arch; पुराने PC वाले डाउनलोड से: Ubuntu 20.04, Debian 10 और 11, Linux Mint 20, RHEL / AlmaLinux / Rocky Linux 8; Raspberry Pi पर 64-bit Raspberry Pi OS 13 (Trixie) या Ubuntu 24.04 और नया",
-      "Raspberry Pi 4 या 5: 1 GB RAM में चलता है, 2 GB या ज़्यादा बेहतर"
+      "64-bit Linux: Ubuntu 22.04 या नया, Debian 12, Fedora, openSUSE, Arch; पुराने PC वाले डाउनलोड से: Ubuntu 20.04, Debian 10 और 11, Linux Mint 20, RHEL / AlmaLinux / Rocky Linux 8; Raspberry Pi पर 64-bit Raspberry Pi OS 13 (Trixie) या Ubuntu 24.04 और नया; Flatpak से: Raspberry Pi OS 11 और 12, ARM पर Ubuntu 22.04",
+      "Raspberry Pi 4 या 5: 1 GB RAM में चलता है, 2 GB या ज़्यादा बेहतर",
+      "32-bit Raspberry Pi OS पर MotherCAD नहीं चलता: मुफ़्त 64-bit Raspberry Pi OS इंस्टॉल करें (Raspberry Pi 4 या 5)"
     ],
     "status": "अर्ली एक्सेस · v0.1.0",
     "signInToDownload": "डाउनलोड के लिए लॉग इन करें",
@@ -434,6 +437,13 @@
     "firstOpenLinux": [
       "डाउनलोड किया गया फ़ोल्डर अनपैक करें, जैसे अपने होम फ़ोल्डर में।",
       "उसमें ./install.sh एक बार चलाएँ: MotherCAD आपके ऐप्लिकेशन मेनू में आ जाता है और लेज़र बोर्ड USB पर काम करने लगते हैं।",
+      "मेनू से MotherCAD शुरू करें।"
+    ],
+    "flatpakTitle": "Raspberry Pi: Flatpak",
+    "firstOpenFlatpak": [
+      "Flatpak एक बार इंस्टॉल करें: sudo apt install flatpak, फिर Pi को दोबारा शुरू करें।",
+      "जिस फ़ोल्डर में डाउनलोड किया है, उसमें चलाएँ: flatpak install --user MotherCAD-*-linux-aarch64.flatpak (पहली बार यह Flathub से साझा लाइब्रेरी भी लाता है: लगभग 900 MB डाउनलोड, कार्ड पर 2.6 GB)।",
+      "USB पर लेज़र बोर्ड के लिए USB नियम एक बार जोड़ें: गाइड में Linux and Raspberry Pi के नीचे वह लाइन है।",
       "मेनू से MotherCAD शुरू करें।"
     ]
   },
