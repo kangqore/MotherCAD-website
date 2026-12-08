@@ -33,6 +33,7 @@
     "title": "Why MotherCAD?",
     "earlierTabs": "Earlier tabs",
     "moreTabs": "More tabs",
+    "readout": "Marked · {lines, plural, one {# line} other {# lines}} · {secs} s",
     "tabs": {
       "boards": "Board support",
       "core": "Core marking",

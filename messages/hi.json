@@ -33,6 +33,7 @@
     "title": "MotherCAD क्यों?",
     "earlierTabs": "पिछले टैब",
     "moreTabs": "और टैब",
+    "readout": "मार्किंग पूरी · {lines, plural, one {# लाइन} other {# लाइनें}} · {secs} सेकंड",
     "tabs": {
       "boards": "बोर्ड सपोर्ट",
       "core": "कोर मार्किंग",
