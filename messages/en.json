@@ -395,7 +395,6 @@
     "linuxTitle": "Linux",
     "linux": "64-bit PCs (Ubuntu 22.04 or newer, Debian 12, Fedora) and Raspberry Pi 4 / 5",
     "buttonLinux": "Download for Linux (PC)",
-    "soonLinux": "PC version coming soon",
     "buttonPi": "Download for Raspberry Pi",
     "linuxPc": "PC (64-bit, x86-64)",
     "linuxPi": "Raspberry Pi 4 / 5 (64-bit ARM)",
