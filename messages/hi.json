@@ -390,7 +390,7 @@
     "drivers": "कंट्रोलर ड्राइवर",
     "driversBody": "macOS पर किसी ड्राइवर की ज़रूरत नहीं। Windows पर अपने गैल्वो मार्किंग बोर्ड को Zadig से WinUSB ड्राइवर पर करें (लेज़र के साथ आया सॉफ़्टवेयर इस्तेमाल करने के लिए वापस बदलें)। Ruida, Epilog और GRBL मशीनें नेटवर्क से जुड़ती हैं। Linux पर फ़ोल्डर का install.sh USB नियम जोड़ देता है, इसलिए वहाँ भी किसी ड्राइवर की ज़रूरत नहीं।",
     "archive": "सवाल पूछें",
-    "mac": "macOS 13 Ventura या नया (Apple Silicon और Intel)",
+    "mac": "macOS 13.3 Ventura या नया (Apple Silicon और Intel)",
     "buttonMac": "macOS के लिए डाउनलोड करें",
     "linuxTitle": "Linux",
     "linux": "64-bit PC (Ubuntu 22.04 या नया, Debian 12, Fedora) और Raspberry Pi 4 / 5",
@@ -404,7 +404,7 @@
       "Windows 10 या 11, 64-bit"
     ],
     "reqMac": [
-      "macOS 13 या नया",
+      "macOS 13.3 या नया",
       "Apple Silicon (M1+) या Intel"
     ],
     "reqLinux": [
