@@ -2,6 +2,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { hasWebGL } from "@/lib/webgl";
+import { HERO_SPOT } from "./heroSpot";
 
 // WebGL only runs in the browser — skip it during server rendering.
 const HeroMachine = dynamic(() => import("./HeroMachine"), { ssr: false });
@@ -19,7 +20,10 @@ export default function HeroMachineLazy() {
         <HeroMachine />
       </div>
       <div className="container-k relative">
-        <div className="absolute right-[490px] top-[660px] flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.3em] text-white/70">
+        <div
+          className="absolute top-[660px] flex -translate-x-1/2 items-center gap-2 whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.3em] text-white/70"
+          style={{ left: `calc(50% + ${HERO_SPOT.dx}px)` }}
+        >
           <span className="relative flex h-2 w-2">
             <span className="absolute inset-0 animate-ping rounded-full bg-[#62d4f5] opacity-70" />
             <span className="relative h-2 w-2 rounded-full bg-[#62d4f5]" />

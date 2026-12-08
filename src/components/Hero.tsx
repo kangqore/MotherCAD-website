@@ -31,8 +31,10 @@ export default function Hero() {
       </div>
 
       {/* Side by side, the first card's top lines up with the top of the "MotherCAD" letters: the title column's 0.5 rem
-          padding plus where Archivo's tallest letters start, 0.157 of the title size below its line top. */}
-      <div className="flex flex-col gap-2 lg:pt-[calc(0.5rem_+_0.157*var(--hero-title))]">
+          padding plus where Archivo's tallest letters start, 0.157 of the title size below its line top. From 1280 px,
+          where the 3D machine shows, the column keeps the hero 462 px tall so the machine and its "Live" label stay
+          clear of the box below. */}
+      <div className="flex flex-col gap-2 lg:pt-[calc(0.5rem_+_0.157*var(--hero-title))] xl:min-h-[462px]">
         {cards.map(({ k, icon: Icon, href }) => (
           <Link key={k} href={href} className="group flex items-center gap-4 rounded-xl bg-black/40 px-5 py-[16.4px] ring-1 ring-white/10 backdrop-blur-md transition hover:bg-black/55 hover:ring-white/25">
             <Icon size={36} strokeWidth={1.1} className="text-white/85" />
