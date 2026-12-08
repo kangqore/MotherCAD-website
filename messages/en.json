@@ -390,7 +390,7 @@
     "drivers": "Controller drivers",
     "driversBody": "macOS needs no driver. On Windows, switch your galvo marking board to the WinUSB driver with Zadig (switch back to use the software that came with your laser). Ruida, Epilog and GRBL machines connect over the network. On Linux, install.sh in the folder adds the USB rule, so no driver is needed either.",
     "archive": "Ask a question",
-    "mac": "macOS 13 Ventura or later (Apple Silicon & Intel)",
+    "mac": "macOS 13.3 Ventura or later (Apple Silicon & Intel)",
     "buttonMac": "Download for macOS",
     "linuxTitle": "Linux",
     "linux": "64-bit PCs (Ubuntu 22.04 or newer, Debian 12, Fedora) and Raspberry Pi 4 / 5",
@@ -404,7 +404,7 @@
       "Windows 10 or 11, 64-bit"
     ],
     "reqMac": [
-      "macOS 13 or later",
+      "macOS 13.3 or later",
       "Apple Silicon (M1+) or Intel"
     ],
     "reqLinux": [
