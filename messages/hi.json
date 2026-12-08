@@ -31,6 +31,8 @@
   },
   "why": {
     "title": "MotherCAD क्यों?",
+    "earlierTabs": "पिछले टैब",
+    "moreTabs": "और टैब",
     "tabs": {
       "boards": "बोर्ड सपोर्ट",
       "core": "कोर मार्किंग",

@@ -1,7 +1,7 @@
 "use client";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Check } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 
 // What MotherCAD can do, one area per tab. The words are in messages: why.caps (one per tab) and
@@ -48,13 +48,36 @@ export default function WhyMotherCAD() {
   const nav = useTranslations("nav");
   const [active, setActive] = useState<(typeof tabs)[number]>("boards");
   const [sub, setSub] = useState<(typeof more)[number]>("heads");
+  // All tabs stay on one row; when they are wider than the box the row scrolls sideways, with an arrow
+  // and a fade at each end that still has tabs out of view.
+  const bar = useRef<HTMLDivElement>(null);
+  const [ends, setEnds] = useState({ left: false, right: false });
+  const measure = useCallback(() => {
+    const el = bar.current;
+    if (el) setEnds({ left: el.scrollLeft > 4, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
+  }, []);
+  useEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [measure]);
+  const slide = (dir: number) => bar.current?.scrollBy({ left: dir * bar.current.clientWidth * 0.7, behavior: "smooth" });
 
   return (
     <section id="why" className="container-k pb-24">
       <h2 className="mb-7 text-[clamp(2rem,3.2vw,2.75rem)]">{t("title")}</h2>
       <div className="overflow-hidden rounded-lg bg-panel">
-        <div className="border-b border-white/10 px-4">
-          <div className="flex flex-wrap" role="tablist" aria-label={t("title")}>
+        <div className="relative">
+          <div
+            ref={bar}
+            onScroll={measure}
+            className="flex scroll-px-16 overflow-x-auto pl-4 shadow-[inset_0_-1px_0_rgba(255,255,255,0.1)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            role="tablist"
+            aria-label={t("title")}
+          >
             {tabs.map((k) => (
               <button
                 key={k}
@@ -62,13 +85,27 @@ export default function WhyMotherCAD() {
                 role="tab"
                 aria-selected={active === k}
                 aria-controls="why-panel"
-                onClick={() => setActive(k)}
-                className={`-mb-px whitespace-nowrap border-b-2 px-3 pb-2.5 pt-3 text-[15px] transition md:px-3.5 md:pb-3.5 md:pt-5 md:text-[16px] ${active === k ? "border-white text-white" : "border-transparent text-white/75 hover:text-white"}`}
+                onClick={(e) => {
+                  setActive(k);
+                  e.currentTarget.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+                }}
+                className={`shrink-0 whitespace-nowrap border-b-2 px-3 pb-3 pt-4 text-[15px] transition md:px-3.5 md:pb-3.5 md:pt-5 md:text-[16px] ${active === k ? "border-white text-white" : "border-transparent text-white/75 hover:text-white"}`}
               >
                 {t(`tabs.${k}`)}
               </button>
             ))}
+            <span className="w-4 shrink-0" aria-hidden />
           </div>
+          {ends.left && (
+            <button type="button" tabIndex={-1} aria-label={t("earlierTabs")} onClick={() => slide(-1)} className="absolute bottom-px left-0 top-0 flex w-16 items-center justify-start bg-gradient-to-r from-panel from-40% to-transparent pl-2 text-white/80 transition hover:text-white">
+              <ChevronLeft size={22} />
+            </button>
+          )}
+          {ends.right && (
+            <button type="button" tabIndex={-1} aria-label={t("moreTabs")} onClick={() => slide(1)} className="absolute bottom-px right-0 top-0 flex w-16 items-center justify-end bg-gradient-to-l from-panel from-40% to-transparent pr-2 text-white/80 transition hover:text-white">
+              <ChevronRight size={22} />
+            </button>
+          )}
         </div>
         <div id="why-panel" role="tabpanel" aria-labelledby={`why-tab-${active}`} className="min-h-[390px] px-5 pb-9 pt-8 md:px-8">
           {active === "more" ? (
