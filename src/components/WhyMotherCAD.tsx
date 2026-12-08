@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Check, Play } from "lucide-react";
+import { Check } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 
 // What MotherCAD can do, one area per tab. The words are in messages: why.caps (one per tab) and
@@ -53,8 +53,8 @@ export default function WhyMotherCAD() {
     <section id="why" className="container-k pb-24">
       <h2 className="mb-7 text-[clamp(2rem,3.2vw,2.75rem)]">{t("title")}</h2>
       <div className="overflow-hidden rounded-lg bg-panel">
-        <div className="flex items-start justify-between gap-4 border-b border-white/10 px-4">
-          <div className="flex flex-1 flex-wrap" role="tablist" aria-label={t("title")}>
+        <div className="border-b border-white/10 px-4">
+          <div className="flex flex-wrap" role="tablist" aria-label={t("title")}>
             {tabs.map((k) => (
               <button
                 key={k}
@@ -69,9 +69,6 @@ export default function WhyMotherCAD() {
               </button>
             ))}
           </div>
-          <Link href="/#story" className="hidden shrink-0 items-center gap-2 pr-4 pt-5 text-[17px] hover:text-brand-light md:flex">
-            <Play fill="currentColor" /> {t("open")}
-          </Link>
         </div>
         <div id="why-panel" role="tabpanel" aria-labelledby={`why-tab-${active}`} className="min-h-[390px] px-5 pb-9 pt-8 md:px-8">
           {active === "more" ? (

@@ -31,7 +31,6 @@
   },
   "why": {
     "title": "Why MotherCAD?",
-    "open": "Take the tour",
     "tabs": {
       "boards": "Board support",
       "core": "Core marking",
