@@ -33,38 +33,242 @@
     "title": "Why MotherCAD?",
     "open": "Take the tour",
     "tabs": {
-      "design": "Job file",
-      "mark": "Laser settings",
-      "serial": "Serial & batch",
-      "automation": "REST API",
-      "hardware": "Command line"
+      "boards": "Board support",
+      "core": "Core marking",
+      "threeD": "3D marking",
+      "io": "IO automation and flow",
+      "galvo": "Galvo correction",
+      "rotary": "Rotary, split, on-the-fly",
+      "ai": "AI assistant",
+      "sdk": "Automation SDK",
+      "data": "Variable data and codes",
+      "more": "More Capabilities +"
     },
-    "comments": {
-      "design": [
-        "Open, versioned JSON: diff it, generate it",
-        "The lens's marking field, in millimetres",
-        "Production fields, filled in at mark time"
-      ],
-      "mark": [
-        "Power and speed, set per layer",
-        "Pulse frequency and number of passes",
-        "Fill with hatch lines at your spacing"
-      ],
-      "serial": [
-        "Counts itself; a serial is never reused",
-        "Date and time at the moment of marking",
-        "Pulled row by row from a CSV file"
-      ],
-      "automation": [
-        "Your MES opens a job (Enterprise)",
-        "Sets the lot number on one object",
-        "Marks it; poll /status until done"
-      ],
-      "hardware": [
-        "Finds the galvo board, reads its serial and firmware",
-        "Mark, label and log ten parts",
-        "Checks the tamper-evident audit chain"
-      ]
+    "caps": {
+      "boards": {
+        "lead": "MotherCAD drives the marking board in your laser itself, with its own driver, MotherLMC.",
+        "points": [
+          "USB galvo marking boards for fiber, MOPA, UV and CO₂ lasers, including Lite and loader models",
+          "The earlier generation of these boards too, with nothing to install on a Mac or Linux",
+          "Shows what the board reports about itself: its firmware, the laser it is set up for and the functions it allows",
+          "Several boards on one computer, each kept to its own laser by its serial number",
+          "Find devices lists the lasers, boards, cameras, label printers, scanners and PLCs it sees, and adds them in one click",
+          "Virtual board shows the exact commands a job sends, before the beam is ever on"
+        ]
+      },
+      "core": {
+        "lead": "Clean, even marks, with every setting you need on each layer.",
+        "points": [
+          "Up to 8 hatches on one layer: back and forth, bow, one way, ring, spiral and cross-hatch, each with its own angle and spacing",
+          "Wobble for wider lines and stronger welds: circle, ellipse, sine, zigzag and figure 8, turning with the line",
+          "Power, speed, frequency, pulse width and passes per layer, with power and speed ramps",
+          "Every timing delay, with jump delays scaled to the length of the jump",
+          "Acceleration distance and skywriting corners, so lines start, end and turn without burning darker",
+          "Lead-in and lead-out keep the start mark off the finished edge; 256 pens"
+        ]
+      },
+      "threeD": {
+        "lead": "Engrave in depth, and mark on curved, domed and stepped parts.",
+        "points": [
+          "Opens 3D models in STL, OBJ, PLY, 3MF, AMF, OFF, STEP and IGES; STEP and IGES are read from their exact surfaces",
+          "2.5D engraving in layers with the motorised Z, with clean-edge passes for crisp walls",
+          "Depth maps up to 16-bit (65,536 height levels), as a relief or as layers",
+          "Mark on a 3D part: the design wrapped on its surface like a sticker, or projected straight down",
+          "Marked in Z focus bands, with more power on the slopes",
+          "Cylinder, cone and ball correction, so letters do not stretch at the edges"
+        ]
+      },
+      "io": {
+        "lead": "A whole production cycle, run without anyone at the keyboard.",
+        "points": [
+          "Inputs to wait for, outputs, pauses and axis turns before any object or layer; jobs chosen by PLC inputs",
+          "Footswitch, part sensor, feeder and lamps; on a Raspberry Pi, its own pins for the pedal, stop button, lamps, air and power",
+          "Job flow shows one part's whole cycle as blocks you click to change: waits, marks, camera check, label and serial numbers",
+          "Receive jobs from other programs: MotherCAD acts as a GRBL board or a Ruida controller, so LightBurn or RDWorks can send it jobs",
+          "A command language with values, variables, arithmetic and timers, in the console or over the REST API",
+          "A web page for phones and tablets to watch the station, with a big Stop button"
+        ],
+        "plan": "The REST API, Modbus, OPC UA, the phone page and receiving jobs from other programs come with Enterprise."
+      },
+      "galvo": {
+        "lead": "Straight lines and true sizes across the whole lens field.",
+        "points": [
+          "Grid calibration: mark a grid of crosses, then read it from your measurements, a flatbed scan or the camera",
+          "Smooth correction across the whole field, plus scale, barrel, trapezoid and parallelogram",
+          "Opens the lens files (.cor) you already have",
+          "Up to 64 calibration tables on one laser, for a second lens or a fixture at another height",
+          "The table is chosen by the job or by an input, each with its own field size and corrections",
+          "Red light offset, so Frame shows exactly where the beam will mark"
+        ]
+      },
+      "rotary": {
+        "lead": "Round parts, parts bigger than the lens, and parts on a moving line.",
+        "points": [
+          "Rotary with a chuck or rollers (with drive ratio), marked in bands or letter by letter",
+          "Ring sizes (US, UK or ISO) fill in the diameter for you",
+          "Split marking into tiles for designs bigger than the lens field",
+          "Tiles moved by hand, by the extend axis, or by an X-Y table on its own G-code controller",
+          "Flying marking on a moving line, with an encoder and a photo-eye"
+        ],
+        "plan": "Rotary marking comes with Pro and Enterprise."
+      },
+      "ai": {
+        "lead": "eQORE AI, the assistant built into MotherCAD.",
+        "points": [
+          "Ask in plain words, in English, Hindi or Hinglish, in the chat box under the Objects list",
+          "It changes the design for you: “make a 30 mm circle”, a whole layout for a glass, mug, pen, keychain or plaque, or line art such as “make a rabbit”",
+          "Every change shows first with Apply, and Undo always puts it back; it never presses Mark",
+          "Starting settings for your material, scaled to your laser type and watts, with warnings about unsafe materials such as PVC",
+          "“The mark is too light”: it checks your job and suggests fixes; “what should I do next?” gives the next steps",
+          "A built-in AI model answers open questions on your own computer, with no internet (one 2.5 GB download, 8 GB of memory)",
+          "It learns your settings, fonts and sizes on this computer only; see or delete what it learned at any time"
+        ]
+      },
+      "sdk": {
+        "lead": "Run the line from your own software.",
+        "points": [
+          "A C library you can call from C, C++, C#, Python, LabVIEW, Delphi, Go or Rust",
+          "Ready packages for Python and for C# / .NET, with examples",
+          "Every trigger takes a fresh serial, writes the record and prints the label, exactly like pressing Mark",
+          "Only one thing marks at a time: your program and the Mark button never mark over each other",
+          "A REST API, OPC UA and Modbus TCP for your MES, PLCs and SCADA",
+          "A command-line tool for scripts and checks"
+        ],
+        "plan": "Automated marking through the SDK, REST, OPC UA and Modbus comes with Enterprise."
+      },
+      "data": {
+        "lead": "Every part marked with its own data.",
+        "points": [
+          "Serial numbers in any base, never reused, that skip the numbers you never want (13, 100–199, or any number with a 4 in it)",
+          "Date and time at the moment of marking, with day of the year, week, month codes and Persian dates",
+          "Text typed by the operator, rows from CSV or Excel, SQL with write-back, a web service, a COM port, TCP, a PLC value or a work order",
+          "53 barcode types, including QR, Data Matrix, PDF417 and 1D codes",
+          "Codes can be marked as round dots",
+          "Every part is recorded with the data it was marked with"
+        ],
+        "plan": "Data from CSV and Excel files comes with Pro and Enterprise."
+      }
+    },
+    "more": {
+      "heads": {
+        "title": "Several heads at once",
+        "points": [
+          "As many lasers on one station as you have boards, each with its own lens, calibration and board",
+          "Each board found by its serial number, whatever USB port it is in",
+          "Share the work by layer, with all lasers marking at the same time, or let each mark its own part"
+        ]
+      },
+      "standalone": {
+        "title": "Stand-alone marking",
+        "points": [
+          "Station box: a Raspberry Pi 4 or 5 by the laser runs MotherCAD and nothing else, so no PC is needed",
+          "It starts at power-on in the shop-floor view, best with a touch screen",
+          "Jobs from USB sticks (or from the office with Enterprise), chosen by inputs",
+          "Records and labels are kept, and a page on your phone shows its status"
+        ]
+      },
+      "camera": {
+        "title": "Camera and vision",
+        "points": [
+          "A live camera picture under your design, true across the whole bed after one checkerboard calibration",
+          "Line the camera up with the laser in one step; print and cut by camera marks",
+          "Find parts anywhere on the bed by their outline, turned any way, and mark each one in place",
+          "Camera check of every QR and Data Matrix code, graded A to F, with bad parts held",
+          "Network cameras, camera presets and a camera wall with every camera live"
+        ],
+        "plan": "Camera features come with Pro and Enterprise."
+      },
+      "projector": {
+        "title": "Projector positioning",
+        "points": [
+          "A projector over the bed shows the job on the parts themselves: where each mark goes, each part's number and the jig outline",
+          "Codes turn green or red after the camera check",
+          "Lined up by the camera, or by hand"
+        ]
+      },
+      "fonts": {
+        "title": "Fonts",
+        "points": [
+          "Installed TrueType and OpenType fonts",
+          "Single-line fonts for fast engraving: SHX, JSF and Hershey",
+          "Dot-matrix fonts (DMF) and built-in dot grids",
+          "Draw or change your own letters, with spacing and kerning",
+          "A font manager with search, favourites and a preview of your own text"
+        ]
+      },
+      "operations": {
+        "title": "Operations layer",
+        "points": [
+          "Each person signs in with their own PIN, as operator, designer, engineer or administrator",
+          "Every part recorded in a tamper-evident log: serial, data, who, when and how it ended",
+          "Unfinished parts: reprint a label, put a part on hold, or ask a supervisor by phone",
+          "Work orders, shift reports and label printing in 7 printer languages (MotherLPSC)",
+          "Save points and branches for every job in the Timeline"
+        ]
+      },
+      "machines": {
+        "title": "Other machines",
+        "points": [
+          "Ruida (most CO₂ machines) and Epilog",
+          "G-code machines: GRBL, FluidNC, Smoothieware, Marlin, xTool and Duet; GRBL and FluidNC get lines sent ahead for faster jobs",
+          "K40 (M2 and M3 Nano boards), Moshiboard and Newly boards driven directly over USB, with raster modes for pictures",
+          "Exports for Epilog (.prn), Trocen / TopWisdom and G-code files"
+        ]
+      },
+      "computers": {
+        "title": "Computers",
+        "points": [
+          "Windows, Mac (Apple silicon and Intel), Linux PCs and Raspberry Pi 4 / 5",
+          "On Linux, an install script puts MotherCAD in your applications menu",
+          "A Raspberry Pi card image for a station box by the laser",
+          "A Flatpak for Linux and a Windows on ARM build will follow"
+        ]
+      },
+      "files": {
+        "title": "Files in",
+        "points": [
+          "Drawings: SVG, DXF, PDF, Illustrator (.ai), EPS, CorelDRAW and PLT / HPGL",
+          "Jobs from LightBurn, RDWorks (.rd), xTool Creative Space and other marking software",
+          "Pictures: PNG, JPEG, BMP, GIF, TIFF, PSD and JPEG 2000",
+          "3D models, depth maps, Gerber and drill files, G-code and K40 .egv files"
+        ]
+      },
+      "material": {
+        "title": "Material help",
+        "points": [
+          "A material library of your own tested settings, saved by name",
+          "Material test grid: any two of power, speed, frequency, pulse width, passes and fill spacing",
+          "MOPA colour charts on stainless steel",
+          "Kerf test for parts that fit together, and a gray test for pictures",
+          "eQORE AI suggests starting settings for your laser"
+        ]
+      },
+      "languages": {
+        "title": "Languages",
+        "points": [
+          "MotherCAD in English, Hindi, Chinese, German, Japanese and Russian",
+          "French and Korean in preview",
+          "eQORE AI understands English, Hindi and Hinglish"
+        ]
+      },
+      "scanner": {
+        "title": "Scanner input",
+        "points": [
+          "File → Scan… brings a drawing straight in from a scanner on Windows, Mac and Linux",
+          "Finds network scanners, and office printers with a scanner, by themselves",
+          "Use your phone's camera as a scanner through a QR code",
+          "Barcode scanners feed the marked text over a serial port or TCP/IP"
+        ]
+      },
+      "sources": {
+        "title": "Laser sources",
+        "points": [
+          "Fiber, MOPA, UV and CO₂ lasers, plus YAG and SPI",
+          "MOPA makes: JPT, Raycus and most others, or IPG YLPM, so the pulse width reaches the laser the way it expects",
+          "Analog power outputs and first-pulse suppression",
+          "Rated power, frequency and pulse-width range set for each laser"
+        ]
+      }
     }
   },
   "effect": {

@@ -1,98 +1,102 @@
 "use client";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Play } from "lucide-react";
+import { Check, Play } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 
-// Real MotherCAD: a .mcad job file, layer settings, production fields, the REST API and mothercad-cli.
-// "//n" at the end of a line attaches comment n from messages (why.comments).
-const code: Record<string, string[]> = {
-  design: [
-    "{",
-    '  "format": "mothercad-job", "version": 1,          //0',
-    '  "field": { "width": 110, "height": 110 },         //1',
-    '  "objects": [',
-    '    { "type": "text", "text": "S/N {serial}" },      //2',
-    '    { "type": "code", "code_type": "qr", "text": "{qr}" }',
-    "  ]",
-    "}",
-  ],
-  mark: [
-    '"layers": [{',
-    '  "name": "Logo fill",',
-    '  "power_pct": 80, "speed_mm_s": 800,               //0',
-    '  "frequency_khz": 40, "passes": 2,                 //1',
-    '  "hatch": true, "hatch_spacing_mm": 0.03           //2',
-    "}]",
-  ],
-  serial: [
-    '"text": "S/N {serial}"                              //0',
-    '"text": "{date:DD.MM.YYYY}  {time}"                 //1',
-    '"text": "{csv:Customer}"                            //2',
-    '"text": "REV {revision} · {part}"',
-    '"text": "{input:Operator}"',
-  ],
-  automation: [
-    'curl -X POST "127.0.0.1:8811/open?path=tag.mcad"   //0',
-    'curl -X POST "127.0.0.1:8811/text?id=O2&value=LOT-4471" //1',
-    "curl -X POST 127.0.0.1:8811/mark                   //2",
-    "curl 127.0.0.1:8811/status",
-  ],
-  hardware: [
-    "mothercad-cli lmc-info                             //0",
-    "mothercad-cli run --db line1.db --count 10         //1",
-    "mothercad-cli verify --db line1.db                 //2",
-    "mothercad-cli export --db line1.db --csv audit.csv",
-  ],
-};
+// What MotherCAD can do, one area per tab. The words are in messages: why.caps (one per tab) and
+// why.more (the areas under "More Capabilities +").
+const tabs = ["boards", "core", "threeD", "io", "galvo", "rotary", "ai", "sdk", "data", "more"] as const;
+const more = [
+  "heads",
+  "standalone",
+  "camera",
+  "projector",
+  "fonts",
+  "operations",
+  "machines",
+  "computers",
+  "files",
+  "material",
+  "languages",
+  "scanner",
+  "sources",
+] as const;
 
-const KW = /\b(curl|mothercad-cli|POST|true|false)\b/g;
+type Cap = { lead?: string; title?: string; points: string[]; plan?: string };
 
-function Line({ src, comment }: { src: string; comment?: string }) {
-  const parts = src.split(/("[^"]*")/g);
+function Points({ cap, heading, oneColumn }: { cap: Cap; heading?: string; oneColumn?: boolean }) {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-[minmax(0,500px)_1fr] md:gap-6">
-      <span className="whitespace-pre">
-        {parts.map((p, i) =>
-          p.startsWith('"') ? (
-            <span key={i} className="text-[#6aab73]">{p}</span>
-          ) : (
-            <span key={i} dangerouslySetInnerHTML={{ __html: p.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(KW, '<span style="color:#cf8e6d">$1</span>').replace(/\b(\d+(\.\d+)?)\b/g, '<span style="color:#2aacb8">$1</span>') }} />
-          ),
-        )}
-      </span>
-      {comment && <span className="hidden italic text-[#7a9f5c] md:inline">{"// "}{comment}</span>}
-    </div>
+    <>
+      {heading && <h3 className="mb-4 text-[20px] font-semibold text-white">{heading}</h3>}
+      {cap.lead && <p className="mb-6 text-[20px] leading-snug text-white">{cap.lead}</p>}
+      <ul className={`grid gap-x-10 gap-y-3.5 ${oneColumn ? "max-w-[760px]" : "lg:grid-cols-2"}`}>
+        {cap.points.map((p) => (
+          <li key={p} className="flex gap-3 text-[16px] leading-[24px] text-white/80">
+            <Check size={18} strokeWidth={2.5} className="mt-[3px] shrink-0 text-brand-light" aria-hidden />
+            <span>{p}</span>
+          </li>
+        ))}
+      </ul>
+      {cap.plan && <p className="mt-6 text-[14px] text-white/55">{cap.plan}</p>}
+    </>
   );
 }
 
 export default function WhyMotherCAD() {
   const t = useTranslations("why");
   const nav = useTranslations("nav");
-  const tabs = ["design", "mark", "serial", "automation", "hardware"] as const;
-  const [active, setActive] = useState<(typeof tabs)[number]>("design");
-  const comments = t.raw(`comments.${active}`) as string[];
+  const [active, setActive] = useState<(typeof tabs)[number]>("boards");
+  const [sub, setSub] = useState<(typeof more)[number]>("heads");
 
   return (
     <section id="why" className="container-k pb-24">
       <h2 className="mb-7 text-[clamp(2rem,3.2vw,2.75rem)]">{t("title")}</h2>
       <div className="overflow-hidden rounded-lg bg-panel">
-        <div className="flex flex-wrap items-center justify-between gap-4 px-4">
-          <div className="flex overflow-x-auto" role="tablist">
+        <div className="flex items-start justify-between gap-4 border-b border-white/10 px-4">
+          <div className="flex flex-1 flex-wrap" role="tablist" aria-label={t("title")}>
             {tabs.map((k) => (
-              <button key={k} role="tab" aria-selected={active === k} onClick={() => setActive(k)} className={`whitespace-nowrap border-b-2 px-4 pb-4 pt-5 text-[17px] transition ${active === k ? "border-white text-white" : "border-transparent text-white/75 hover:text-white"}`}>
+              <button
+                key={k}
+                id={`why-tab-${k}`}
+                role="tab"
+                aria-selected={active === k}
+                aria-controls="why-panel"
+                onClick={() => setActive(k)}
+                className={`-mb-px whitespace-nowrap border-b-2 px-3 pb-2.5 pt-3 text-[15px] transition md:px-3.5 md:pb-3.5 md:pt-5 md:text-[16px] ${active === k ? "border-white text-white" : "border-transparent text-white/75 hover:text-white"}`}
+              >
                 {t(`tabs.${k}`)}
               </button>
             ))}
           </div>
-          <Link href="/#story" className="hidden items-center gap-2 pr-4 text-[17px] hover:text-brand-light md:flex"><Play fill="currentColor" /> {t("open")}</Link>
+          <Link href="/#story" className="hidden shrink-0 items-center gap-2 pr-4 pt-5 text-[17px] hover:text-brand-light md:flex">
+            <Play fill="currentColor" /> {t("open")}
+          </Link>
         </div>
-        <pre className="min-h-[300px] overflow-x-auto px-5 pb-6 pt-6 font-mono text-[14px] leading-[22px] text-[#bcbec4]" role="tabpanel">
-          {code[active].map((l, i) => {
-            const m = l.match(/^(.*?)\s*\/\/(\d)$/);
-            return <Line key={active + i} src={m ? m[1] : l} comment={m ? comments[+m[2]] : undefined} />;
-          })}
-        </pre>
+        <div id="why-panel" role="tabpanel" aria-labelledby={`why-tab-${active}`} className="min-h-[390px] px-5 pb-9 pt-8 md:px-8">
+          {active === "more" ? (
+            <div className="flex flex-col gap-7 md:flex-row md:gap-10">
+              <div className="flex flex-wrap gap-2 md:w-[240px] md:shrink-0 md:flex-col md:flex-nowrap md:gap-0" role="tablist" aria-orientation="vertical" aria-label={t("tabs.more")}>
+                {more.map((k) => (
+                  <button
+                    key={k}
+                    role="tab"
+                    aria-selected={sub === k}
+                    onClick={() => setSub(k)}
+                    className={`rounded-md px-3 py-1.5 text-left text-[15px] transition md:rounded-none md:border-l-2 md:py-2 ${sub === k ? "bg-white/10 text-white md:border-white md:bg-transparent" : "text-white/70 hover:text-white md:border-white/10"}`}
+                  >
+                    {t(`more.${k}.title`)}
+                  </button>
+                ))}
+              </div>
+              <div className="min-w-0 flex-1">
+                <Points cap={t.raw(`more.${sub}`) as Cap} heading={t(`more.${sub}.title`)} oneColumn />
+              </div>
+            </div>
+          ) : (
+            <Points cap={t.raw(`caps.${active}`) as Cap} />
+          )}
+        </div>
       </div>
       <Link href="/download" className="btn btn-outline-light mt-6 !px-8 !py-[13px] !text-[21px]">{nav("getStarted")}</Link>
     </section>
