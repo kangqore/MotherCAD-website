@@ -167,16 +167,3 @@ h1, h2, .font-display {
 .docs-prose th { background: rgb(255 255 255 / .06); color: #fff; font-weight: 600; }
 .docs-prose td { background: rgb(0 0 0 / .25); }
 .docs-prose > table:first-child, .docs-prose > p:first-child + table { background: rgb(46 103 240 / .12); }
-
-/* Why MotherCAD: each line shows first as flickering matrix glyphs, then is typed left to right into its words
-   (no cursor). A glyph sits on top of its own letter, so nothing moves. Driven by runMatrix in WhyMotherCAD.tsx;
-   without JavaScript, or with reduced motion, the text simply shows. */
-.mx { position: relative; transition: color .3s ease; }
-.mx::after { content: attr(data-g); position: absolute; left: 50%; top: 0; transform: translateX(-50%); color: var(--color-brand-light); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9em; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .35s ease; }
-.mx-anim .mx { color: transparent; }
-.mx-anim .mx.on { color: inherit; }
-.mx-scan .mx:not(.on)::after { opacity: .75; }
-.mx-anim .mx.on::after { opacity: 0; transition: opacity .15s ease; }
-.mx-anim li .mx-chk { opacity: 0; transition: opacity .35s ease; }
-.mx-anim li.mx-go .mx-chk { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .mx-anim .mx { color: inherit; } .mx::after { display: none; } .mx-anim li .mx-chk { opacity: 1; } }
