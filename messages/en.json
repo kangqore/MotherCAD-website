@@ -390,8 +390,11 @@
     "drivers": "Controller drivers",
     "driversBody": "macOS needs no driver. On Windows, switch your galvo marking board to the WinUSB driver with Zadig (switch back to use the software that came with your laser). Ruida, Epilog and GRBL machines connect over the network. On Linux, install.sh in the folder adds the USB rule, so no driver is needed either.",
     "archive": "Ask a question",
-    "mac": "macOS 13.3 Ventura or later (Apple Silicon & Intel)",
+    "mac": "macOS 12 Monterey or later (Apple Silicon & Intel)",
     "buttonMac": "Download for macOS",
+    "macNew": "macOS 13.3 Ventura or later",
+    "macOlder": "macOS 12 Monterey to 13.2: everything except the built-in AI",
+    "buttonMacOlder": "Download for macOS 12",
     "linuxTitle": "Linux",
     "linux": "64-bit PCs (Ubuntu 22.04 or newer, Debian 12, Fedora) and Raspberry Pi 4 / 5",
     "buttonLinux": "Download for Linux (PC)",
@@ -404,12 +407,12 @@
       "Windows 10 or 11, 64-bit"
     ],
     "reqMac": [
-      "macOS 13.3 or later",
+      "macOS 13.3 or later; macOS 12 Monterey to 13.2 with the macOS 12 file (no built-in AI)",
       "Apple Silicon (M1+) or Intel"
     ],
     "reqLinux": [
       "64-bit Linux: Ubuntu 22.04 or newer, Debian 12, Fedora; on a Raspberry Pi, 64-bit Raspberry Pi OS 13 (Trixie) or Ubuntu 24.04 and newer",
-      "Raspberry Pi 4 or 5 with 4 GB RAM or more"
+      "Raspberry Pi 4 or 5: 1 GB RAM works, 2 GB or more recommended"
     ],
     "status": "Early access · v0.1.0",
     "signInToDownload": "Log in to download",
@@ -419,7 +422,7 @@
     "firstOpenMac": [
       "Open the downloaded file and drag MotherCAD into Applications.",
       "Open MotherCAD. If macOS says it was “Not Opened”, click Done.",
-      "Go to System Settings → Privacy & Security, scroll down and click Open Anyway next to MotherCAD.app, then enter your password."
+      "Go to System Settings → Privacy & Security (on macOS 12: System Preferences → Security & Privacy → General), scroll down and click Open Anyway next to MotherCAD.app, then enter your password."
     ],
     "firstOpenWin": [
       "Open the downloaded installer.",

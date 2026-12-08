@@ -390,8 +390,11 @@
     "drivers": "कंट्रोलर ड्राइवर",
     "driversBody": "macOS पर किसी ड्राइवर की ज़रूरत नहीं। Windows पर अपने गैल्वो मार्किंग बोर्ड को Zadig से WinUSB ड्राइवर पर करें (लेज़र के साथ आया सॉफ़्टवेयर इस्तेमाल करने के लिए वापस बदलें)। Ruida, Epilog और GRBL मशीनें नेटवर्क से जुड़ती हैं। Linux पर फ़ोल्डर का install.sh USB नियम जोड़ देता है, इसलिए वहाँ भी किसी ड्राइवर की ज़रूरत नहीं।",
     "archive": "सवाल पूछें",
-    "mac": "macOS 13.3 Ventura या नया (Apple Silicon और Intel)",
+    "mac": "macOS 12 Monterey या नया (Apple Silicon और Intel)",
     "buttonMac": "macOS के लिए डाउनलोड करें",
+    "macNew": "macOS 13.3 Ventura या नया",
+    "macOlder": "macOS 12 Monterey से 13.2 तक: बिल्ट-इन AI को छोड़कर सब कुछ",
+    "buttonMacOlder": "macOS 12 के लिए डाउनलोड करें",
     "linuxTitle": "Linux",
     "linux": "64-bit PC (Ubuntu 22.04 या नया, Debian 12, Fedora) और Raspberry Pi 4 / 5",
     "buttonLinux": "Linux (PC) के लिए डाउनलोड करें",
@@ -404,12 +407,12 @@
       "Windows 10 या 11, 64-bit"
     ],
     "reqMac": [
-      "macOS 13.3 या नया",
+      "macOS 13.3 या नया; macOS 12 Monterey से 13.2 तक macOS 12 वाली फ़ाइल से (बिल्ट-इन AI के बिना)",
       "Apple Silicon (M1+) या Intel"
     ],
     "reqLinux": [
       "64-bit Linux: Ubuntu 22.04 या नया, Debian 12, Fedora; Raspberry Pi पर 64-bit Raspberry Pi OS 13 (Trixie) या Ubuntu 24.04 और नया",
-      "Raspberry Pi 4 या 5, कम से कम 4 GB RAM के साथ"
+      "Raspberry Pi 4 या 5: 1 GB RAM में चलता है, 2 GB या ज़्यादा बेहतर"
     ],
     "status": "अर्ली एक्सेस · v0.1.0",
     "signInToDownload": "डाउनलोड के लिए लॉग इन करें",
@@ -419,7 +422,7 @@
     "firstOpenMac": [
       "डाउनलोड की गई फ़ाइल खोलें और MotherCAD को Applications में खींचें।",
       "MotherCAD खोलें। अगर macOS कहे कि यह “Not Opened” है, तो Done दबाएँ।",
-      "System Settings → Privacy & Security में जाएँ, नीचे स्क्रॉल करें और MotherCAD.app के आगे Open Anyway दबाएँ, फिर अपना पासवर्ड डालें।"
+      "System Settings → Privacy & Security में जाएँ (macOS 12 पर: System Preferences → Security & Privacy → General), नीचे स्क्रॉल करें और MotherCAD.app के आगे Open Anyway दबाएँ, फिर अपना पासवर्ड डालें।"
     ],
     "firstOpenWin": [
       "डाउनलोड किया गया इंस्टॉलर खोलें।",
