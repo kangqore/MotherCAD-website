@@ -1,5 +1,4 @@
-// The "Why MotherCAD?" effects: matrix glyphs that are typed into words, a green digital rain behind the box,
-// a scan beam, and a glitch on the title. Styles are the .mx-* rules in globals.css. Everything here is only
+// The "Why MotherCAD?" effects: matrix glyphs that are typed into words, and a green digital rain behind the box. Styles are the .mx-* rules in globals.css. Everything here is only
 // started when the visitor has not asked for reduced motion.
 
 const GLYPHS = "ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜｦﾝ0123456789";
@@ -14,8 +13,7 @@ type Typing = {
   charsPerMs: number; // typing speed of each line
   staggerMs: number; // each line starts this much after the one before
   onScanEnd?: () => void;
-  onTyped?: () => void; // the last letter is in
-  onDone?: () => void; // its flash is over too
+  onDone?: () => void;
 };
 
 // Every letter under root (.mx-line > .mx spans) shows as a flickering glyph, then each line is typed left to
@@ -65,7 +63,6 @@ export function runMatrix(root: HTMLElement, o: Typing): () => void {
     }
     if (busy) raf = requestAnimationFrame(tick);
     else {
-      o.onTyped?.();
       timer = window.setTimeout(() => {
         root.classList.remove("mx-anim", "mx-scan");
         o.onDone?.();
@@ -78,49 +75,14 @@ export function runMatrix(root: HTMLElement, o: Typing): () => void {
   };
 }
 
-// The box's show for one tab: the frame and the active tab glow green, a scan beam sweeps down while the
-// glyphs flicker (the rain surges behind them), then the lines are typed. Returns a function that stops it.
-export function playBox(box: HTMLElement, panel: HTMLElement, fx: HTMLElement | null, scanMs: number): () => void {
+// The box's show for one tab: the frame and the active tab glow green while the glyphs flicker (the rain surges
+// behind them), then the lines are typed. Returns a function that stops it.
+export function playBox(box: HTMLElement, panel: HTMLElement, scanMs: number): () => void {
   box.classList.add("mx-hot");
-  let beam: HTMLDivElement | null = null;
-  if (fx) {
-    beam = document.createElement("div");
-    beam.className = "mx-beam";
-    beam.style.animationDuration = `${scanMs}ms`;
-    beam.addEventListener("animationend", () => beam?.remove());
-    fx.appendChild(beam);
-  }
-  const stop = runMatrix(panel, {
-    scanMs,
-    charsPerMs: 0.1,
-    staggerMs: 110,
-    onScanEnd: () => box.classList.remove("mx-hot"),
-  });
+  const stop = runMatrix(panel, { scanMs, charsPerMs: 0.1, staggerMs: 110, onScanEnd: () => box.classList.remove("mx-hot") });
   return () => {
     stop();
     box.classList.remove("mx-hot");
-    beam?.remove();
-  };
-}
-
-// The title: decoded from glyphs with red/cyan glitch bursts, then a green afterglow. onDone lets the caller
-// put the plain title back (so its letters kern as one word again).
-export function playTitle(title: HTMLElement, onDone: () => void): () => void {
-  title.classList.remove("mx-afterglow");
-  title.classList.add("mx-glitch");
-  const stop = runMatrix(title, {
-    scanMs: 650,
-    charsPerMs: 0.03,
-    staggerMs: 0,
-    onTyped: () => {
-      title.classList.remove("mx-glitch");
-      title.classList.add("mx-afterglow");
-    },
-    onDone,
-  });
-  return () => {
-    stop();
-    title.classList.remove("mx-glitch");
   };
 }
 

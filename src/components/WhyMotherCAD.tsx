@@ -3,7 +3,7 @@ import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } f
 import { useTranslations } from "next-intl";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { motionOff, playBox, playTitle, startRain } from "./matrixFx";
+import { motionOff, playBox, startRain } from "./matrixFx";
 
 // What MotherCAD can do, one area per tab. The words are in messages: why.caps (one per tab) and
 // why.more (the areas under "More Capabilities +").
@@ -53,7 +53,7 @@ function Typed({ text }: { text: string }) {
   );
 }
 
-const SCAN_MS = 1000; // glyphs alone (with the beam and the rain surge) before each tab's lines are typed
+const SCAN_MS = 1000; // glyphs alone (with the rain surge) before each tab's lines are typed
 
 function Points({ cap, heading, oneColumn }: { cap: Cap; heading?: string; oneColumn?: boolean }) {
   return (
@@ -118,54 +118,30 @@ export default function WhyMotherCAD() {
       behavior: "smooth",
     });
 
-  // The show (matrixFx.ts). The title decodes with a glitch as soon as it is mostly on screen. The box's words
-  // wait hidden until its top is in the upper 70% of the screen, then play (rain, beam, glyphs, typing), and
-  // again on every tab. With reduced motion everything simply shows.
+  // The show (matrixFx.ts). The box's words wait hidden until its top is in the upper 70% of the screen, then
+  // play (rain surge, glyphs, typing), and again on every tab. With reduced motion they simply show.
   const box = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
-  const top = useRef<HTMLDivElement>(null);
   const rain = useRef<HTMLCanvasElement>(null);
-  const title = useRef<HTMLHeadingElement>(null);
   const [seen, setSeen] = useState(false);
-  const [titleFx, setTitleFx] = useState(false); // title drawn letter by letter (only while it plays)
-  const [titleGo, setTitleGo] = useState(false);
   useEffect(() => {
     const p = panel.current;
-    const h = title.current;
-    if (!p || !h || motionOff()) return;
+    if (!p || motionOff()) return;
     p.classList.add("mx-anim");
-    h.classList.add("mx-anim");
-    setTitleFx(true);
-    const boxIo = new IntersectionObserver(
+    const io = new IntersectionObserver(
       ([e]) => {
         if (!e.isIntersecting) return;
         setSeen(true);
-        boxIo.disconnect();
+        io.disconnect();
       },
       { rootMargin: "0px 0px -30% 0px" },
     );
-    const titleIo = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
-        setTitleGo(true);
-        titleIo.disconnect();
-      },
-      { threshold: 0.6 },
-    );
-    boxIo.observe(p);
-    titleIo.observe(h);
-    return () => {
-      boxIo.disconnect();
-      titleIo.disconnect();
-    };
+    io.observe(p);
+    return () => io.disconnect();
   }, []);
   useLayoutEffect(() => {
-    if (!titleFx || !titleGo || !title.current) return;
-    return playTitle(title.current, () => setTitleFx(false));
-  }, [titleFx, titleGo]);
-  useLayoutEffect(() => {
     if (!seen || !box.current || !panel.current || motionOff()) return;
-    return playBox(box.current, panel.current, top.current, SCAN_MS);
+    return playBox(box.current, panel.current, SCAN_MS);
   }, [seen, active, sub]);
   useEffect(() => {
     if (!seen || !rain.current || !box.current || motionOff()) return;
@@ -174,9 +150,7 @@ export default function WhyMotherCAD() {
 
   return (
     <section id="why" className="container-k pb-24">
-      <h2 ref={title} className="mb-7 text-[clamp(2rem,3.2vw,2.75rem)]">
-        {titleFx ? <Typed text={t("title")} /> : t("title")}
-      </h2>
+      <h2 className="mb-7 text-[clamp(2rem,3.2vw,2.75rem)]">{t("title")}</h2>
       <div ref={box} className="mx-box overflow-hidden rounded-lg bg-panel">
         <div className="relative">
           <div
@@ -270,7 +244,6 @@ export default function WhyMotherCAD() {
               <Points key={active} cap={t.raw(`caps.${active}`) as Cap} />
             )}
           </div>
-          <div ref={top} className="mx-top" aria-hidden />
         </div>
       </div>
       <Link href="/download" className="btn btn-outline-light mt-6 !px-8 !py-[13px] !text-[21px]">
