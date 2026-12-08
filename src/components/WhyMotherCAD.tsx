@@ -151,7 +151,7 @@ export default function WhyMotherCAD() {
   return (
     <section id="why" className="container-k pb-24">
       <h2 className="mb-7 text-[clamp(2rem,3.2vw,2.75rem)]">{t("title")}</h2>
-      <div ref={box} className="mx-box overflow-hidden rounded-lg bg-panel">
+      <div ref={box} className="overflow-hidden rounded-lg bg-panel">
         <div className="relative">
           <div
             ref={bar}

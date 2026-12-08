@@ -75,8 +75,8 @@ export function runMatrix(root: HTMLElement, o: Typing): () => void {
   };
 }
 
-// The box's show for one tab: the frame and the active tab glow green while the glyphs flicker (the rain surges
-// behind them), then the lines are typed. Returns a function that stops it.
+// The box's show for one tab: the glyphs flicker while the rain surges behind them (.mx-hot on the box), then
+// the lines are typed. Returns a function that stops it.
 export function playBox(box: HTMLElement, panel: HTMLElement, scanMs: number): () => void {
   box.classList.add("mx-hot");
   const stop = runMatrix(panel, { scanMs, charsPerMs: 0.1, staggerMs: 110, onScanEnd: () => box.classList.remove("mx-hot") });

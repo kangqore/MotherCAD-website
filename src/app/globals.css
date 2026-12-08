@@ -171,8 +171,8 @@ h1, h2, .font-display {
 /* Why MotherCAD: matrix effects (src/components/matrixFx.ts drives them).
    - Letters: each shows first as a flickering green glyph sitting on top of it (so nothing moves), then is
      typed in: it lands white-hot and cools into the text colour. No cursor.
-   - The box: green digital rain behind the text (canvas), and the frame and active tab glowing while the
-     glyphs flicker (.mx-hot on the box).
+   - The box: green digital rain behind the text (canvas), falling faster while the glyphs flicker (.mx-hot on
+     the box).
    Without JavaScript, or with reduced motion, the text simply shows. */
 .mx { position: relative; transition: color .3s ease; }
 .mx::after { content: attr(data-g); position: absolute; left: 50%; top: 0; transform: translateX(-50%); color: #00ff41; text-shadow: 0 0 4px rgba(0,255,65,.9), 0 0 12px rgba(0,255,65,.45); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9em; font-weight: 400; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .35s ease; }
@@ -183,11 +183,6 @@ h1, h2, .font-display {
 @keyframes mx-land { 0% { color: #f2fff4; text-shadow: 0 0 6px #00ff41, 0 0 16px rgba(0,255,65,.8); } 30% { color: #8dffad; text-shadow: 0 0 6px rgba(0,255,65,.55); } }
 .mx-anim li .mx-chk { opacity: 0; transition: opacity .35s ease; }
 .mx-anim li.mx-go .mx-chk { opacity: 1; }
-
-.mx-box { transition: box-shadow .9s ease; }
-.mx-box.mx-hot { box-shadow: 0 0 0 1px rgba(0,255,65,.4), 0 0 70px -12px rgba(0,255,65,.55); transition: box-shadow .25s ease; }
-.mx-box [role="tab"] { transition: color .15s, border-color .5s, text-shadow .5s; }
-.mx-box.mx-hot [role="tablist"] [aria-selected="true"] { border-color: #00ff41; color: #eafff0; text-shadow: 0 0 10px rgba(0,255,65,.8); }
 
 .mx-fx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .mx-rain { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .13; transition: opacity 1.4s ease; }
