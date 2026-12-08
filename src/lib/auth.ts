@@ -211,8 +211,9 @@ export async function updateMyName(s: Session, fullName: string) {
 
 export type InstallerLink = { url: string; file_name: string; size: number | null; expires_in: number };
 /** the installers the download server hands out: mac-older is the macOS 12 file (Monterey to 13.2), linux the
- *  x86-64 folder, linux-arm64 the Raspberry Pi one */
-export type Platform = "windows" | "mac" | "mac-older" | "linux" | "linux-arm64";
+ *  x86-64 folder, linux-older the x86-64 folder for older systems (Ubuntu 20.04, Debian 10 and 11, RHEL 8),
+ *  linux-arm64 the Raspberry Pi one */
+export type Platform = "windows" | "mac" | "mac-older" | "linux" | "linux-older" | "linux-arm64";
 
 /** a 10-minute link to the newest installer; signed-in members only */
 export async function installerLink(s: Session, platform: Platform): Promise<InstallerLink> {
