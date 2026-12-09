@@ -1,5 +1,13 @@
 {
   "version": "0.1.0",
   "url": "https://mothercad.com/download",
-  "builds": {}
+  "downloads": {
+    "windows": "0.1.0",
+    "mac": "0.1.0",
+    "mac-older": "0.1.0",
+    "linux": "0.1.0",
+    "linux-older": "0.1.0",
+    "linux-arm64": "0.1.0",
+    "linux-arm64-flatpak": "0.1.0"
+  }
 }
