@@ -396,10 +396,12 @@
     "macOlder": "macOS 12 Monterey to 13.2: everything except the built-in AI",
     "buttonMacOlder": "Download for macOS 12",
     "linuxTitle": "Linux",
-    "linux": "64-bit PCs (Ubuntu 22.04 or newer, Debian 12, Fedora) and Raspberry Pi 4 / 5",
+    "linux": "64-bit PCs (Ubuntu, Debian, Linux Mint, Fedora, openSUSE, Arch, RHEL 8 and more) and Raspberry Pi 4 / 5",
     "buttonLinux": "Download for Linux (PC)",
+    "buttonLinuxOlder": "Download for older Linux",
     "buttonPi": "Download for Raspberry Pi",
     "linuxPc": "PC (64-bit, x86-64)",
+    "linuxOlder": "Older PC: Ubuntu 20.04, Debian 10 / 11, Mint 20, RHEL 8",
     "linuxPi": "Raspberry Pi 4 / 5 (64-bit ARM)",
     "winTitle": "Windows",
     "macTitle": "macOS",
@@ -411,7 +413,7 @@
       "Apple Silicon (M1+) or Intel"
     ],
     "reqLinux": [
-      "64-bit Linux: Ubuntu 22.04 or newer, Debian 12, Fedora; on a Raspberry Pi, 64-bit Raspberry Pi OS 13 (Trixie) or Ubuntu 24.04 and newer",
+      "64-bit Linux: Ubuntu 22.04 or newer, Debian 12, Fedora, openSUSE, Arch; with the download for older PCs: Ubuntu 20.04, Debian 10 and 11, Linux Mint 20, RHEL / AlmaLinux / Rocky Linux 8; on a Raspberry Pi, 64-bit Raspberry Pi OS 13 (Trixie) or Ubuntu 24.04 and newer",
       "Raspberry Pi 4 or 5: 1 GB RAM works, 2 GB or more recommended"
     ],
     "status": "Early access · v0.1.0",

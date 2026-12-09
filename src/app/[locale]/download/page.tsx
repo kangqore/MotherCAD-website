@@ -59,9 +59,12 @@ export default async function DownloadPage({ params }: { params: Promise<{ local
                 </div>
               </div>
               <p className="mt-4 text-white/85">{t("linux")}</p>
-              <div className="grid gap-x-6 md:grid-cols-2">
-                <div><DownloadButton platform="linux" label={t("buttonLinux")} note={t("linuxPc")} /></div>
-                <div><DownloadButton platform="linux-arm64" label={t("buttonPi")} note={t("linuxPi")} /></div>
+              {/* Three folders: the usual PC one, the one for older PCs (built on an older system: Ubuntu 20.04, Debian 10
+                  and 11, RHEL 8) and the Raspberry Pi one. Notes of different lengths: each button sits at the bottom. */}
+              <div className="grid gap-x-6 md:grid-cols-3">
+                <div className="flex flex-col justify-end"><DownloadButton platform="linux" label={t("buttonLinux")} note={t("linuxPc")} /></div>
+                <div className="flex flex-col justify-end"><DownloadButton platform="linux-older" label={t("buttonLinuxOlder")} note={t("linuxOlder")} /></div>
+                <div className="flex flex-col justify-end"><DownloadButton platform="linux-arm64" label={t("buttonPi")} note={t("linuxPi")} /></div>
               </div>
             </div>
           </div>

@@ -396,10 +396,12 @@
     "macOlder": "macOS 12 Monterey से 13.2 तक: बिल्ट-इन AI को छोड़कर सब कुछ",
     "buttonMacOlder": "macOS 12 के लिए डाउनलोड करें",
     "linuxTitle": "Linux",
-    "linux": "64-bit PC (Ubuntu 22.04 या नया, Debian 12, Fedora) और Raspberry Pi 4 / 5",
+    "linux": "64-bit PC (Ubuntu, Debian, Linux Mint, Fedora, openSUSE, Arch, RHEL 8 और भी) और Raspberry Pi 4 / 5",
     "buttonLinux": "Linux (PC) के लिए डाउनलोड करें",
+    "buttonLinuxOlder": "पुराने Linux के लिए डाउनलोड करें",
     "buttonPi": "Raspberry Pi के लिए डाउनलोड करें",
     "linuxPc": "PC (64-bit, x86-64)",
+    "linuxOlder": "पुराना PC: Ubuntu 20.04, Debian 10 / 11, Mint 20, RHEL 8",
     "linuxPi": "Raspberry Pi 4 / 5 (64-bit ARM)",
     "winTitle": "Windows",
     "macTitle": "macOS",
@@ -411,7 +413,7 @@
       "Apple Silicon (M1+) या Intel"
     ],
     "reqLinux": [
-      "64-bit Linux: Ubuntu 22.04 या नया, Debian 12, Fedora; Raspberry Pi पर 64-bit Raspberry Pi OS 13 (Trixie) या Ubuntu 24.04 और नया",
+      "64-bit Linux: Ubuntu 22.04 या नया, Debian 12, Fedora, openSUSE, Arch; पुराने PC वाले डाउनलोड से: Ubuntu 20.04, Debian 10 और 11, Linux Mint 20, RHEL / AlmaLinux / Rocky Linux 8; Raspberry Pi पर 64-bit Raspberry Pi OS 13 (Trixie) या Ubuntu 24.04 और नया",
       "Raspberry Pi 4 या 5: 1 GB RAM में चलता है, 2 GB या ज़्यादा बेहतर"
     ],
     "status": "अर्ली एक्सेस · v0.1.0",
