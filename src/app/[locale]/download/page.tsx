@@ -59,12 +59,14 @@ export default async function DownloadPage({ params }: { params: Promise<{ local
                 </div>
               </div>
               <p className="mt-4 text-white/85">{t("linux")}</p>
-              {/* Three folders: the usual PC one, the one for older PCs (built on an older system: Ubuntu 20.04, Debian 10
-                  and 11, RHEL 8) and the Raspberry Pi one. Notes of different lengths: each button sits at the bottom. */}
-              <div className="grid gap-x-6 md:grid-cols-3">
+              {/* Four downloads: the usual PC folder, the one for older PCs (built on an older system: Ubuntu 20.04, Debian
+                  10 and 11, RHEL 8), the Raspberry Pi folder and the Flatpak for 64-bit ARM (Raspberry Pi OS 11 and 12,
+                  Ubuntu 22.04). Two by two; notes of different lengths: each button sits at the bottom. */}
+              <div className="grid gap-x-6 md:grid-cols-2">
                 <div className="flex flex-col justify-end"><DownloadButton platform="linux" label={t("buttonLinux")} note={t("linuxPc")} /></div>
                 <div className="flex flex-col justify-end"><DownloadButton platform="linux-older" label={t("buttonLinuxOlder")} note={t("linuxOlder")} /></div>
                 <div className="flex flex-col justify-end"><DownloadButton platform="linux-arm64" label={t("buttonPi")} note={t("linuxPi")} /></div>
+                <div className="flex flex-col justify-end"><DownloadButton platform="linux-arm64-flatpak" label={t("buttonPiFlatpak")} note={t("linuxPiFlatpak")} /></div>
               </div>
             </div>
           </div>
@@ -77,7 +79,8 @@ export default async function DownloadPage({ params }: { params: Promise<{ local
           <div className="mt-8 grid gap-6 md:grid-cols-2">
             {[{ h: t("macTitle"), steps: t.raw("firstOpenMac") as string[], Icon: Laptop, wide: false },
               { h: t("winTitle"), steps: t.raw("firstOpenWin") as string[], Icon: MonitorDown, wide: false },
-              { h: t("linuxTitle"), steps: t.raw("firstOpenLinux") as string[], Icon: Terminal, wide: true }].map(({ h, steps, Icon, wide }) => (
+              { h: t("linuxTitle"), steps: t.raw("firstOpenLinux") as string[], Icon: Terminal, wide: true },
+              { h: t("flatpakTitle"), steps: t.raw("firstOpenFlatpak") as string[], Icon: Terminal, wide: true }].map(({ h, steps, Icon, wide }) => (
               <div key={h} className={`rounded-xl bg-white p-7 ring-1 ring-black/10${wide ? " md:col-span-2" : ""}`}>
                 <div className="flex items-center gap-3"><Icon size={28} strokeWidth={1.4} /><h3 className="text-xl font-semibold">{h}</h3></div>
                 <ol className="mt-4 list-decimal space-y-2 pl-5 text-lg">{steps.map((x) => <li key={x}>{x}</li>)}</ol>

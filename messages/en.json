@@ -403,6 +403,8 @@
     "linuxPc": "PC (64-bit, x86-64)",
     "linuxOlder": "Older PC: Ubuntu 20.04, Debian 10 / 11, Mint 20, RHEL 8",
     "linuxPi": "Raspberry Pi 4 / 5 (64-bit ARM)",
+    "buttonPiFlatpak": "Download the Flatpak for Raspberry Pi",
+    "linuxPiFlatpak": "Raspberry Pi OS 11 / 12, Ubuntu 22.04 (64-bit ARM)",
     "winTitle": "Windows",
     "macTitle": "macOS",
     "reqWin": [
@@ -413,8 +415,9 @@
       "Apple Silicon (M1+) or Intel"
     ],
     "reqLinux": [
-      "64-bit Linux: Ubuntu 22.04 or newer, Debian 12, Fedora, openSUSE, Arch; with the download for older PCs: Ubuntu 20.04, Debian 10 and 11, Linux Mint 20, RHEL / AlmaLinux / Rocky Linux 8; on a Raspberry Pi, 64-bit Raspberry Pi OS 13 (Trixie) or Ubuntu 24.04 and newer",
-      "Raspberry Pi 4 or 5: 1 GB RAM works, 2 GB or more recommended"
+      "64-bit Linux: Ubuntu 22.04 or newer, Debian 12, Fedora, openSUSE, Arch; with the download for older PCs: Ubuntu 20.04, Debian 10 and 11, Linux Mint 20, RHEL / AlmaLinux / Rocky Linux 8; on a Raspberry Pi, 64-bit Raspberry Pi OS 13 (Trixie) or Ubuntu 24.04 and newer; with the Flatpak: Raspberry Pi OS 11 and 12, Ubuntu 22.04 on ARM",
+      "Raspberry Pi 4 or 5: 1 GB RAM works, 2 GB or more recommended",
+      "The 32-bit Raspberry Pi OS cannot run MotherCAD: install the free 64-bit Raspberry Pi OS (Raspberry Pi 4 or 5)"
     ],
     "status": "Early access · v0.1.0",
     "signInToDownload": "Log in to download",
@@ -434,6 +437,13 @@
     "firstOpenLinux": [
       "Unpack the downloaded folder, for example into your home folder.",
       "Run ./install.sh in it once: MotherCAD goes into your applications menu and laser boards work over USB.",
+      "Start MotherCAD from the menu."
+    ],
+    "flatpakTitle": "Raspberry Pi: the Flatpak",
+    "firstOpenFlatpak": [
+      "Install Flatpak once: sudo apt install flatpak, then restart the Pi.",
+      "In the folder you downloaded it to, run: flatpak install --user MotherCAD-*-linux-aarch64.flatpak (the first time it also fetches shared libraries from Flathub: about 900 MB to download, 2.6 GB on the card).",
+      "For laser boards over USB, add the USB rule once: the guide, under Linux and Raspberry Pi, has the line.",
       "Start MotherCAD from the menu."
     ]
   },

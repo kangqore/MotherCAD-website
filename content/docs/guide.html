@@ -146,7 +146,7 @@ They are filled with the sample values shown on the canvas.</li>
 <a name="setup"></a>
 <h2 style="color: #0f172a;">5. Setting up the laser</h2>
 <p><b>Laser &rarr; Laser device&hellip;</b> describes your laser. Jobs are checked against it before every Frame and Mark.</p>
-<p><b>Which computer.</b> MotherCAD runs on Windows, on Mac (Apple silicon and Intel), on Linux PCs and on a Raspberry Pi. A Flatpak for Linux (x86-64 and ARM64: older and newer distributions alike, and Raspberry Pi OS 12) and a native installer for Windows on ARM laptops (Snapdragon PCs) will follow on the download page. With the Flatpak, the USB rule for laser boards from the Linux folder still goes on the computer itself; on Windows on ARM, boards that need a maker's own Intel-only driver (the CH341 driver, a marking board maker's SDK) use WinUSB (Zadig) instead.</p>
+<p><b>Which computer.</b> MotherCAD runs on Windows, on Mac (Apple silicon and Intel), on Linux PCs and on a Raspberry Pi (on Raspberry Pi OS 11 and 12 as a Flatpak: see <a href="#linux">Linux and Raspberry Pi</a>). A Flatpak for Linux PCs and a native installer for Windows on ARM laptops (Snapdragon PCs) will follow on the download page. On Windows on ARM, boards that need a maker's own Intel-only driver (the CH341 driver, a marking board maker's SDK) use WinUSB (Zadig) instead.</p>
 <table width="100%" cellpadding="8" cellspacing="0" border="1" style="border-color: #d5dde5; border-collapse: collapse;">
 <tr style="background-color: #f3f6f9;"><th align="left">Section</th><th align="left">What you set</th></tr>
 <tr><td>Source</td><td>Type (fiber, MOPA, UV, CO2), rated power, frequency and pulse-width range</td></tr>
@@ -563,13 +563,21 @@ They are filled with the sample values shown on the canvas.</li>
 <a name="linux"></a>
 <h2 style="color: #0f172a;">17. Linux and Raspberry Pi</h2>
 <p>MotherCAD for Linux is a folder to unpack anywhere: one for 64-bit PCs (x86-64) and one for 64-bit ARM, for a <b>Raspberry Pi 4 or 5</b> with 64-bit Raspberry Pi OS. The PC folder runs on Ubuntu 22.04 or newer, Debian 12 or newer, Fedora and other distributions of the same age. The ARM folder needs a newer system: <b>64-bit Raspberry Pi OS 13 (&ldquo;Trixie&rdquo;)</b> or Ubuntu 24.04 and newer (the 32-bit Raspberry Pi OS and Raspberry Pi OS 12 &ldquo;Bookworm&rdquo; cannot run it); <code>install.sh</code> checks this first and says what is needed.</p>
+<p><b>Raspberry Pi OS 11 or 12, or Ubuntu 22.04 on ARM: the Flatpak.</b> On these systems use MotherCAD's Flatpak for 64-bit ARM from the download page instead of the folder: it brings the libraries MotherCAD needs, so it runs on systems the folder is too new for. The 32-bit Raspberry Pi OS cannot run MotherCAD: on a Raspberry Pi 4 or 5, install the free 64-bit Raspberry Pi OS instead (with Raspberry Pi Imager).</p>
+<ol>
+<li>Install Flatpak once: <b>sudo apt install flatpak</b>, then restart the Pi (so the menu shows Flatpak programs).</li>
+<li>Install MotherCAD from the folder you downloaded it to: <b>flatpak install --user MotherCAD-*-linux-aarch64.flatpak</b>. The first time, Flatpak also fetches the shared libraries MotherCAD runs on from Flathub: about 900 MB to download and 2.6 GB on the card (other Flatpak programs that use the same ones share them). A newer MotherCAD installs the same way.</li>
+<li>Laser boards over USB: add the USB rule once: <b>sudo cp ~/.local/share/flatpak/app/com.mothercad.MotherCAD/current/active/files/share/mothercad/99-mothercad.rules /etc/udev/rules.d/</b>, then <b>sudo udevadm control --reload</b>, and plug the board in again. A laser on a serial cable needs the <b>dialout</b> step below too.</li>
+<li>Start MotherCAD from the menu, or run <b>flatpak run com.mothercad.MotherCAD</b>.</li>
+</ol>
+<p><b>The folder</b> (Raspberry Pi OS 13, Ubuntu 24.04, and the PCs above):</p>
 <ol>
 <li>Download the folder from mothercad.com/download and unpack it, for example into your home folder.</li>
 <li>Run <b>./install.sh</b> in it once. MotherCAD goes into your applications menu, and the USB rule that lets MotherCAD open laser boards without root is added (it asks for your password).</li>
 <li>For a laser on a serial cable (GRBL, Marlin and others), add yourself to the <b>dialout</b> group once (<b>sudo usermod -aG dialout $USER</b>), then log in again.</li>
 <li>Start MotherCAD from the menu, or run <b>bin/MotherCAD</b> in the folder.</li>
 </ol>
-<p>If it does not start, a system library is missing: <b>README.txt</b> in the folder has the one line that installs them on Ubuntu, Debian or Raspberry Pi OS. Label printers are reached through the system's printing (CUPS), like any printer. On a Raspberry Pi, use one with 4 GB of memory or more.</p>
+<p>If it does not start, a system library is missing: <b>README.txt</b> in the folder has the one line that installs them on Ubuntu, Debian or Raspberry Pi OS. Label printers are reached through the system's printing (CUPS), like any printer. On a Raspberry Pi, 1 GB of memory is enough; 2 GB or more is better.</p>
 <p align="right"><a href="#top">Back to contents</a></p>
 
 <p style="color: #7b8794; font-size: 12px;">MotherCAD User Guide &middot; English edition. A Hindi edition will follow once the Hindi terms are approved.</p>
