@@ -359,7 +359,7 @@
         "links": [
           [
             "Contact us",
-            "mailto"
+            "/contact"
           ],
           [
             "Talk to sales",
@@ -1723,6 +1723,35 @@
     "connect": "Connects to your MES and PLCs: REST API, OPC UA and a Python SDK.",
     "makerTitle": "Who makes it",
     "place": "Jamshedpur, Jharkhand, India"
+  },
+  "contact": {
+    "eyebrow": "Contact",
+    "title": "Contact MotherCAD",
+    "intro": "Write to us about a problem, about buying MotherCAD, or about trying it in your factory.",
+    "help": {
+      "title": "Help with a problem",
+      "text": "In MotherCAD, press “Scan the error” on the start page, then “Contact MotherCAD”: your email then carries the details we need. Or write to us from here.",
+      "button": "Email support"
+    },
+    "buy": {
+      "title": "Buying and licences",
+      "text": "Prices, licences for one or several computers, invoices and payment.",
+      "button": "Talk to sales"
+    },
+    "pilot": {
+      "title": "Factory pilot",
+      "text": "Try MotherCAD on your own production line, with us. Tell us your laser, its controller board and your label printer.",
+      "button": "Join the factory pilot"
+    },
+    "selfTitle": "Find it yourself",
+    "community": {
+      "title": "Community",
+      "text": "Ask other MotherCAD users, and share what works."
+    },
+    "docs": {
+      "title": "Docs",
+      "text": "The MotherCAD user guide, step by step."
+    }
   },
   "faq": {
     "title": "Frequently asked questions",

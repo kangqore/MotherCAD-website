@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Globe, Menu, User, X } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
-import { mail } from "@/lib/brand";
 import Logo from "./Logo";
 import { currentSession } from "@/lib/auth";
 
@@ -31,7 +30,7 @@ export default function Navbar() {
     { label: t("news"), href: "/news" },
     { label: t("community"), href: "/community" },
   ];
-  const contact = mail("MotherCAD enquiry");
+  const contact = "/contact";  // the contact page: every way to reach us (email, sales, factory pilot)
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 h-[62px] bg-[#19191c]">
@@ -42,7 +41,7 @@ export default function Navbar() {
           {items.map((i) => (
             <Link key={i.label} href={i.href} className="whitespace-nowrap text-[17px] text-white/85 transition hover:text-white">{i.label}</Link>
           ))}
-          <a href={contact} className="whitespace-nowrap text-[17px] text-white/85 transition hover:text-white">{t("contact")}</a>
+          <Link href={contact} className="whitespace-nowrap text-[17px] text-white/85 transition hover:text-white">{t("contact")}</Link>
           <Link href={pathname} locale={other} className="flex items-center gap-1.5 text-[17px] text-white/85 hover:text-white" aria-label={t("language")}>
             <Globe size={18} /> {other === "hi" ? "हिन्दी" : "English"}
           </Link>
@@ -63,7 +62,7 @@ export default function Navbar() {
           {items.map((i) => (
             <Link key={i.label} href={i.href} onClick={() => setOpen(false)} className="block py-3 text-white/85">{i.label}</Link>
           ))}
-          <a href={contact} className="block py-3 text-white/85">{t("contact")}</a>
+          <Link href={contact} onClick={() => setOpen(false)} className="block py-3 text-white/85">{t("contact")}</Link>
           <Link href={pathname} locale={other} className="flex items-center gap-2 py-3 text-white/85"><Globe size={18} /> {other === "hi" ? "हिन्दी" : "English"}</Link>
           <Link href="/download" className="btn btn-logo mt-3 w-full justify-center">{t("getStarted")}</Link>
         </div>
