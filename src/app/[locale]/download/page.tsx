@@ -30,9 +30,14 @@ export default async function DownloadPage({ params }: { params: Promise<{ local
           <p className="mt-4 max-w-xl text-xl text-white/85">{t("subtitle")}</p>
           <div className="mt-12 grid max-w-4xl gap-3 md:grid-cols-2">
             {[
-              { title: t("winTitle"), sub: t("windows"), btn: t("button"), platform: "windows" as const, Icon: MonitorDown },
-              { title: t("macTitle"), sub: t("mac"), btn: t("buttonMac"), platform: "mac" as const, Icon: Laptop },
-            ].map(({ title, sub, btn, platform, Icon }) => (
+              { title: t("winTitle"), sub: t("windows"), Icon: MonitorDown,
+                buttons: [{ platform: "windows" as const, label: t("button") }] },
+              // Two Mac files: the usual one (macOS 13.3 and newer) and the macOS 12 one (Monterey to 13.2, without the
+              // built-in AI). A browser does not tell the site which macOS it is on, so both are offered, each named.
+              { title: t("macTitle"), sub: t("mac"), Icon: Laptop,
+                buttons: [{ platform: "mac" as const, label: t("buttonMac"), note: t("macNew") },
+                          { platform: "mac-older" as const, label: t("buttonMacOlder"), note: t("macOlder") }] },
+            ].map(({ title, sub, Icon, buttons }) => (
               <div key={title} className="rounded-xl bg-black/40 p-8 ring-1 ring-white/10 backdrop-blur-md">
                 <div className="flex items-center gap-4">
                   <Icon size={44} strokeWidth={1.2} />
@@ -42,7 +47,7 @@ export default async function DownloadPage({ params }: { params: Promise<{ local
                   </div>
                 </div>
                 <p className="mt-4 text-white/85">{sub}</p>
-                <DownloadButton platform={platform} label={btn} />
+                {buttons.map((b) => <DownloadButton key={b.platform} {...b} />)}
               </div>
             ))}
             <div className="rounded-xl bg-black/40 p-8 ring-1 ring-white/10 backdrop-blur-md md:col-span-2">
