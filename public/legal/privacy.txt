@@ -32,7 +32,7 @@ Why we collect it
 We do not sell your data and do not use it for advertising.
 
 Where it is stored
-On servers in Singapore, run by our provider Supabase. Pictures and videos you post in the community are stored there too. Emails are sent from support@mothercad.com through our email provider, GoDaddy.
+On servers in Mumbai, India, run by our provider Supabase. Pictures and videos you post in the community are stored there too. Emails are sent from support@mothercad.com through our email provider, GoDaddy.
 
 What stays on your computer
 Your design files stay on your computer unless you choose to send them to the cloud. MotherCAD keeps a sign-in token in your system's secure store (Keychain on macOS, Credential Manager on Windows), never your password. When you log in on mothercad.com, the website keeps a sign-in token in your browser's storage until you log out; it never stores your password.

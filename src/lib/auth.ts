@@ -2,8 +2,8 @@
 // MotherCAD accounts on the website: the same Supabase accounts server the app signs in to.
 // Only the publishable (public) key is used here; every table is protected by row-level security.
 
-export const AUTH_URL = process.env.NEXT_PUBLIC_AUTH_URL ?? "https://yyhjufjeealqkoytqjoz.supabase.co";
-export const AUTH_KEY = process.env.NEXT_PUBLIC_AUTH_KEY ?? "sb_publishable_q_Nu3poF165I3ob96bqHkw_B06WQAsj";
+export const AUTH_URL = process.env.NEXT_PUBLIC_AUTH_URL ?? "https://psbquxylrvtfthoqmzuv.supabase.co";
+export const AUTH_KEY = process.env.NEXT_PUBLIC_AUTH_KEY ?? "sb_publishable_Yboaqy3QY6bWbRobOz2yKA_33HEe-rW";
 const STORE = "mothercad-session";
 
 export type Session = { access_token: string; refresh_token: string; expires_at: number; email: string };
@@ -279,7 +279,19 @@ export async function approvalPhotoUrl(s: Session, path: string): Promise<string
 }
 
 /** public half of the server's web-push key (the private half is a server secret) */
-export const PUSH_PUBLIC_KEY = "BJbKwgQduSo8JC5i6hWNCWYUnZtkOQKw6seeKY7Gjlrl9TjiPlkP4E4qNPK9B0B5nGOyAw2HhyhuI1ZV8EFFKto";
+export const PUSH_PUBLIC_KEY = "BALkPrLnZqbR8hkjbO-NTCWTcnVjvTJvUBLMraoQhMdH4Ie5hJ-Je4_F3WBrvca8ZzdHDcEqb017pG2Hy_c11s4";
+
+function pushKey() {
+  return Uint8Array.from(atob(PUSH_PUBLIC_KEY.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (PUSH_PUBLIC_KEY.length % 4)) % 4)), (c) => c.charCodeAt(0));
+}
+
+/** whether a browser subscription was made with the server's current key (one made with an older key can't be delivered to) */
+function madeWithCurrentKey(sub: PushSubscription): boolean {
+  const k = sub.options?.applicationServerKey;
+  if (!k) return true;  // the browser doesn't report the key
+  const a = new Uint8Array(k), b = pushKey();
+  return a.length === b.length && a.every((v, i) => v === b[i]);
+}
 
 /** turns on approval notifications in this browser: asks permission, subscribes, saves it on the server */
 export async function enableApprovalPush(s: Session): Promise<"on" | "denied" | "unsupported"> {
@@ -287,8 +299,12 @@ export async function enableApprovalPush(s: Session): Promise<"on" | "denied" | 
   if ((await Notification.requestPermission()) !== "granted") return "denied";
   const reg = await navigator.serviceWorker.register("/sw-approve.js", { scope: "/" });
   await navigator.serviceWorker.ready;
-  const key = Uint8Array.from(atob(PUSH_PUBLIC_KEY.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (PUSH_PUBLIC_KEY.length % 4)) % 4)), (c) => c.charCodeAt(0));
-  const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }));
+  let sub = await reg.pushManager.getSubscription();
+  if (sub && !madeWithCurrentKey(sub)) {
+    await sub.unsubscribe().catch(() => false);
+    sub = null;
+  }
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushKey() });
   const j = sub.toJSON() as { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
   await call("POST", "/rest/v1/rpc/save_push_subscription", { p_endpoint: j.endpoint, p_p256dh: j.keys?.p256dh, p_auth: j.keys?.auth }, s.access_token);
   return "on";
@@ -298,7 +314,8 @@ export async function enableApprovalPush(s: Session): Promise<"on" | "denied" | 
 export async function approvalPushOn(): Promise<boolean> {
   if (typeof window === "undefined" || !("serviceWorker" in navigator) || !("Notification" in window) || Notification.permission !== "granted") return false;
   const reg = await navigator.serviceWorker.getRegistration("/");
-  return !!(await reg?.pushManager.getSubscription());
+  const sub = await reg?.pushManager.getSubscription();
+  return !!sub && madeWithCurrentKey(sub);
 }
 
 // ---------------------------------------------------------------- offline activation (/activate)
