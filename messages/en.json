@@ -378,8 +378,13 @@
     "title": "Download MotherCAD",
     "subtitle": "MotherCAD is in early access. Download it and start a 3-day trial with everything in Pro. No credit card.",
     "latest": "Status",
-    "windows": "Windows 10 / 11 (64-bit)",
+    "windows": "Windows 7 SP1 or later (64-bit and 32-bit)",
     "button": "Download for Windows",
+    "winNew": "Windows 10 / 11 (64-bit)",
+    "winOlder": "Windows 7 SP1, 8 and 8.1 (64-bit): everything except the built-in AI",
+    "winOlder32": "Windows 7 SP1, 8 and 8.1 (32-bit): everything except the built-in AI",
+    "buttonWinOlder": "Download for Windows 7 / 8",
+    "buttonWinOlder32": "Download for Windows 7 / 8 (32-bit)",
     "requirements": "System requirements",
     "req": [
       "4 GB RAM (8 GB recommended)",
@@ -408,7 +413,8 @@
     "winTitle": "Windows",
     "macTitle": "macOS",
     "reqWin": [
-      "Windows 10 or 11, 64-bit"
+      "Windows 10 or 11, 64-bit",
+      "Windows 7 SP1, 8 or 8.1, 64-bit or 32-bit, with the Windows 7 / 8 file (no built-in AI; for Python plug-ins, install Python 3.8.10 from python.org)"
     ],
     "reqMac": [
       "macOS 13.3 or later; macOS 12 Monterey to 13.2 with the macOS 12 file (no built-in AI)",

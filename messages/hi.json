@@ -378,8 +378,13 @@
     "title": "MotherCAD डाउनलोड करें",
     "subtitle": "MotherCAD अर्ली एक्सेस में है। इसे डाउनलोड करें और Pro की हर सुविधा के साथ 3-दिन ट्रायल शुरू करें। क्रेडिट कार्ड की ज़रूरत नहीं।",
     "latest": "स्थिति",
-    "windows": "Windows 10 / 11 (64-bit)",
+    "windows": "Windows 7 SP1 या नया (64-bit और 32-bit)",
     "button": "Windows के लिए डाउनलोड करें",
+    "winNew": "Windows 10 / 11 (64-bit)",
+    "winOlder": "Windows 7 SP1, 8 और 8.1 (64-bit): बिल्ट-इन AI को छोड़कर सब कुछ",
+    "winOlder32": "Windows 7 SP1, 8 और 8.1 (32-bit): बिल्ट-इन AI को छोड़कर सब कुछ",
+    "buttonWinOlder": "Windows 7 / 8 के लिए डाउनलोड करें",
+    "buttonWinOlder32": "Windows 7 / 8 (32-bit) के लिए डाउनलोड करें",
     "requirements": "सिस्टम आवश्यकताएँ",
     "req": [
       "4 GB RAM (8 GB सुझाया गया)",
@@ -408,7 +413,8 @@
     "winTitle": "Windows",
     "macTitle": "macOS",
     "reqWin": [
-      "Windows 10 या 11, 64-bit"
+      "Windows 10 या 11, 64-bit",
+      "Windows 7 SP1, 8 या 8.1, 64-bit या 32-bit, Windows 7 / 8 वाली फ़ाइल से (बिल्ट-इन AI नहीं; Python प्लग-इन के लिए python.org से Python 3.8.10 इंस्टॉल करें)"
     ],
     "reqMac": [
       "macOS 13.3 या नया; macOS 12 Monterey से 13.2 तक macOS 12 वाली फ़ाइल से (बिल्ट-इन AI के बिना)",

@@ -3,6 +3,8 @@
   "url": "https://mothercad.com/download",
   "downloads": {
     "windows": "0.1.3",
+    "windows7": "0.1.3",
+    "windows7-x86": "0.1.3",
     "mac": "0.1.3",
     "mac-older": "0.1.3",
     "linux": "0.1.3",
