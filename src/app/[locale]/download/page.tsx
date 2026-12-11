@@ -30,8 +30,12 @@ export default async function DownloadPage({ params }: { params: Promise<{ local
           <p className="mt-4 max-w-xl text-xl text-white/85">{t("subtitle")}</p>
           <div className="mt-12 grid max-w-4xl gap-3 md:grid-cols-2">
             {[
+              // Three Windows files: Windows 10 / 11 (64-bit), and Windows 7 SP1 / 8 / 8.1 in 64-bit and 32-bit (built with
+              // Qt's Windows 7 patches, without the built-in AI). All are offered, each named, as for the two Mac files.
               { title: t("winTitle"), sub: t("windows"), Icon: MonitorDown,
-                buttons: [{ platform: "windows" as const, label: t("button") }] },
+                buttons: [{ platform: "windows" as const, label: t("button"), note: t("winNew") },
+                          { platform: "windows7" as const, label: t("buttonWinOlder"), note: t("winOlder") },
+                          { platform: "windows7-x86" as const, label: t("buttonWinOlder32"), note: t("winOlder32") }] },
               // Two Mac files: the usual one (macOS 13.3 and newer) and the macOS 12 one (Monterey to 13.2, without the
               // built-in AI). A browser does not tell the site which macOS it is on, so both are offered, each named.
               { title: t("macTitle"), sub: t("mac"), Icon: Laptop,

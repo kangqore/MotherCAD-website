@@ -210,11 +210,12 @@ export async function updateMyName(s: Session, fullName: string) {
 }
 
 export type InstallerLink = { url: string; file_name: string; size: number | null; expires_in: number };
-/** the installers the download server hands out: mac-older is the macOS 12 file (Monterey to 13.2), linux the
- *  x86-64 folder, linux-older the x86-64 folder for older systems (Ubuntu 20.04, Debian 10 and 11, RHEL 8),
- *  linux-arm64 the Raspberry Pi one, linux-arm64-flatpak the Flatpak for 64-bit ARM (Raspberry Pi OS 11 and 12,
- *  Ubuntu 22.04) */
-export type Platform = "windows" | "mac" | "mac-older" | "linux" | "linux-older" | "linux-arm64" | "linux-arm64-flatpak";
+/** the installers the download server hands out: windows7 and windows7-x86 are the Windows 7 SP1 / 8 / 8.1 setups
+ *  (64-bit and 32-bit), mac-older is the macOS 12 file (Monterey to 13.2), linux the x86-64 folder, linux-older the
+ *  x86-64 folder for older systems (Ubuntu 20.04, Debian 10 and 11, RHEL 8), linux-arm64 the Raspberry Pi one,
+ *  linux-arm64-flatpak the Flatpak for 64-bit ARM (Raspberry Pi OS 11 and 12, Ubuntu 22.04) */
+export type Platform = "windows" | "windows7" | "windows7-x86" | "mac" | "mac-older" | "linux" | "linux-older" | "linux-arm64"
+  | "linux-arm64-flatpak";
 
 /** a 10-minute link to the newest installer; signed-in members only */
 export async function installerLink(s: Session, platform: Platform): Promise<InstallerLink> {
