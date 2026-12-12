@@ -20,9 +20,10 @@ export default function PostView({ id }: { id: string }) {
   const [people, setPeople] = useState<Map<string, PublicProfile>>(new Map());
 
   useEffect(() => {
-    getPost(id).then(setPost).catch(() => setPost(null));
-    listReplies(id).then(setReplies).catch(() => {});
-  }, [id]);
+    if (session === undefined) return; // wait for the sign-in check: an anonymous author sees their own posts as theirs only when signed in
+    getPost(id, session).then(setPost).catch(() => setPost(null));
+    listReplies(id, session).then(setReplies).catch(() => {});
+  }, [id, session]);
   useEffect(() => { if (session) myVotes(session).then(setVotes).catch(() => {}); }, [session]);
   useEffect(() => {
     const ids = [post?.author_id ?? "", ...replies.map((r) => r.author_id)].filter((id) => id && !people.has(id));
@@ -129,7 +130,7 @@ export default function PostView({ id }: { id: string }) {
                   {people.get(r.author_id)?.username
                     ? <Link href={`/community/u/${people.get(r.author_id)!.username}`} className="font-medium text-white/85 hover:underline">{r.author_name}</Link>
                     : <span className="font-medium text-white/85">{r.author_name}</span>}
-                  {r.author_id === p.author_id && <span className="rounded bg-white/10 px-1.5 text-[11px] uppercase tracking-wider text-white/70">{t("op")}</span>}
+                  {!!r.author_id && r.author_id === p.author_id && <span className="rounded bg-white/10 px-1.5 text-[11px] uppercase tracking-wider text-white/70">{t("op")}</span>}
                   <span>· {ago(r.created_at)}</span>
                 </div>
                 <p className="mt-3 whitespace-pre-line break-words leading-relaxed text-white/85">{r.body}</p>
