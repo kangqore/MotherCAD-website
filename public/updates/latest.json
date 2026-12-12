@@ -1,15 +1,15 @@
 {
-  "version": "0.1.3",
+  "version": "0.1.4",
   "url": "https://mothercad.com/download",
   "downloads": {
-    "windows": "0.1.3",
-    "windows7": "0.1.3",
-    "windows7-x86": "0.1.3",
-    "mac": "0.1.3",
-    "mac-older": "0.1.3",
-    "linux": "0.1.3",
-    "linux-older": "0.1.3",
-    "linux-arm64": "0.1.3",
-    "linux-arm64-flatpak": "0.1.3"
+    "windows": "0.1.4",
+    "windows7": "0.1.4",
+    "windows7-x86": "0.1.4",
+    "mac": "0.1.4",
+    "mac-older": "0.1.4",
+    "linux": "0.1.4",
+    "linux-older": "0.1.4",
+    "linux-arm64": "0.1.4",
+    "linux-arm64-flatpak": "0.1.4"
   }
 }
