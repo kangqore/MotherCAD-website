@@ -88,7 +88,7 @@ export default function CommunityHub({ prefill, groupSlug, userSlug }: { prefill
       type: feed === "mine" || feed === "popular" ? "all" : feed, sort, tag, q: query,
       author: feed === "mine" && session ? decodeURIComponent(userId(session)) : undefined,
       popular: feed === "popular", group: group?.id,
-    })
+    }, session)
       .then(setPosts)
       .catch((e: Error) => { setPosts([]); setError(/relation|does not exist|404|schema cache/i.test(e.message) ? "setup" : e.message); });
   }, [feed, sort, tag, query, session, group, groupSlug]);

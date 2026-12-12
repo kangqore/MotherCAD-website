@@ -17,6 +17,19 @@ export type Reply = { id: string; post_id: string; author_id: string; author_nam
 export type Votes = Record<string, 1 | -1>; // "post:<id>" / "reply:<id>" → my vote
 
 const POST_COLS = "id,author_id,author_name,type,title,body,tags,score,reply_count,accepted_reply,created_at,edited_at,media,group_id";
+// Posts and replies are read from the feeds (community_posts_feed / community_replies_feed): the tables do not
+// show author_id. The feeds leave it blank for an anonymous member who hides their account link, except to
+// that member, so they are read signed in when possible. A new post or reply comes back without it.
+const NEW_POST_COLS = POST_COLS.replace("author_id,", "");
+const NEW_REPLY_COLS = "id,post_id,author_name,body,score,created_at,edited_at";
+
+/** reads a feed as the signed-in member, or as a visitor (also when an old sign-in is refused) */
+async function feed<T extends { author_id: string | null }>(path: string, s?: Session | null): Promise<T[]> {
+  let rows: T[] | null = null;
+  if (s) { try { rows = await rest<T[]>("GET", path, undefined, s); } catch { rows = null; } }
+  rows ??= await rest<T[]>("GET", path);
+  return rows.map((r) => ({ ...r, author_id: r.author_id ?? "" })); // a hidden author: ""
+}
 
 /** Reddit-style "hot": votes matter, but newer posts rise above old ones */
 export function hotness(p: Post) {
@@ -24,7 +37,7 @@ export function hotness(p: Post) {
   return (p.score + p.reply_count * 0.5 + 1) / Math.pow(hours + 2, 1.5);
 }
 
-export async function listPosts(opts: { type?: TopicType | "all"; sort: Sort; tag?: string; q?: string; author?: string; group?: string; popular?: boolean }) {
+export async function listPosts(opts: { type?: TopicType | "all"; sort: Sort; tag?: string; q?: string; author?: string; group?: string; popular?: boolean }, s?: Session | null) {
   const f: string[] = [`select=${POST_COLS}`, "limit=100"];
   if (opts.type && opts.type !== "all") f.push(`type=eq.${opts.type}`);
   if (opts.group) f.push(`group_id=eq.${encodeURIComponent(opts.group)}`);
@@ -37,27 +50,27 @@ export async function listPosts(opts: { type?: TopicType | "all"; sort: Sort; ta
     f.push(`or=(title.ilike.${w},body.ilike.${w})`);
   }
   f.push(opts.popular ? "order=score.desc,reply_count.desc,created_at.desc" : opts.sort === "top" ? "order=score.desc,created_at.desc" : "order=created_at.desc");
-  const rows = await rest<Post[]>("GET", "community_posts?" + f.join("&"));
+  const rows = await feed<Post>("community_posts_feed?" + f.join("&"), s);
   return opts.sort === "hot" && !opts.popular ? [...rows].sort((a, b) => hotness(b) - hotness(a)) : rows;
 }
 
-export const getPost = async (id: string) =>
-  (await rest<Post[]>("GET", `community_posts?select=${POST_COLS}&id=eq.${encodeURIComponent(id)}`))[0] ?? null;
+export const getPost = async (id: string, s?: Session | null) =>
+  (await feed<Post>(`community_posts_feed?select=${POST_COLS}&id=eq.${encodeURIComponent(id)}`, s))[0] ?? null;
 
-export const listReplies = (postId: string) =>
-  rest<Reply[]>("GET", `community_replies?select=*&post_id=eq.${encodeURIComponent(postId)}&order=score.desc,created_at.asc`);
+export const listReplies = (postId: string, s?: Session | null) =>
+  feed<Reply>(`community_replies_feed?select=*&post_id=eq.${encodeURIComponent(postId)}&order=score.desc,created_at.asc`, s);
 
 export async function createPost(s: Session, p: { type: TopicType; title?: string; body: string; tags: string[]; media?: Media[]; groupId?: string }) {
   const row: Record<string, unknown> = { type: p.type, title: p.type === "post" ? null : p.title?.trim(), body: p.body.trim(), tags: p.tags };
   if (p.media?.length) row.media = p.media;
   if (p.groupId) row.group_id = p.groupId;
-  const rows = await rest<Post[]>("POST", "community_posts", row, s, { Prefer: "return=representation" });
-  return rows[0];
+  const rows = await rest<Post[]>("POST", `community_posts?select=${NEW_POST_COLS}`, row, s, { Prefer: "return=representation" });
+  return { ...rows[0], author_id: decodeURIComponent(userId(s)) };
 }
 
 export async function createReply(s: Session, postId: string, body: string) {
-  const rows = await rest<Reply[]>("POST", "community_replies", { post_id: postId, body: body.trim() }, s, { Prefer: "return=representation" });
-  return rows[0];
+  const rows = await rest<Reply[]>("POST", `community_replies?select=${NEW_REPLY_COLS}`, { post_id: postId, body: body.trim() }, s, { Prefer: "return=representation" });
+  return { ...rows[0], author_id: decodeURIComponent(userId(s)) };
 }
 
 /** deletes the post, then its pictures and videos from storage */
@@ -88,7 +101,7 @@ export async function vote(s: Session, type: "post" | "reply", id: string, value
   return rest("POST", "community_votes", { target_type: type, target_id: id, value }, s, { Prefer: "resolution=merge-duplicates" });
 }
 
-export const isMine = (s: Session | null, authorId: string) => !!s && decodeURIComponent(userId(s)) === authorId;
+export const isMine = (s: Session | null, authorId: string) => !!s && !!authorId && decodeURIComponent(userId(s)) === authorId;
 
 export function ago(iso: string) {
   const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
@@ -156,9 +169,10 @@ export const leaveGroup = (s: Session, groupId: string) =>
   rest("DELETE", `community_members?group_id=eq.${encodeURIComponent(groupId)}&user_id=eq.${userId(s)}`, undefined, s);
 
 export type MyReply = Reply & { community_posts?: { id: string; title: string | null; body: string; type: TopicType } | null };
-/** my replies, newest first, each with the post it answers */
+/** my replies, newest first, each with the post it answers (named link: a post's accepted answer links the two
+ *  tables too, and without the name the server refuses the request as ambiguous) */
 export const listMyReplies = (s: Session) =>
-  rest<MyReply[]>("GET", `community_replies?select=*,community_posts(id,title,body,type)&author_id=eq.${userId(s)}&order=created_at.desc&limit=100`);
+  feed<MyReply>(`community_replies_feed?select=*,community_posts!community_replies_post_id_fkey(id,title,body,type)&author_id=eq.${userId(s)}&order=created_at.desc&limit=100`, s);
 
 // ---------------------------------------------------------------- public profile extras (photo, banner, bio…)
 /** what other members may see (from the community_public_profiles view; hidden parts come back blank) */

@@ -78,7 +78,7 @@ export async function currentSession(): Promise<Session | null> {
 
 export async function signOut(s: Session) {
   save(null);
-  await call("POST", "/auth/v1/logout", {}, s.access_token).catch(() => {});
+  await call("POST", "/auth/v1/logout?scope=local", {}, s.access_token).catch(() => {}); // this browser only: not the MotherCAD app too
 }
 
 /** the signed-in user's id, read from the access token (profiles can include organisation members) */
