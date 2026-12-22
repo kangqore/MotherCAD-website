@@ -26,11 +26,13 @@ async function call<T>(method: string, path: string, body?: unknown, token?: str
   return data as T;
 }
 
+const ACCOUNT_EXISTS = "An account with this email already exists. Log in instead, or reset your password.";
+
 function friendly(status: number, d: Record<string, unknown>): string {
   const raw = String(d.error_description ?? d.msg ?? d.message ?? d.error ?? "");
   if (/invalid login credentials/i.test(raw)) return "That email and password don't match. Check them, or reset your password.";
   if (/email not confirmed/i.test(raw)) return "Confirm your email first: open the link we sent you, then log in.";
-  if (/already registered/i.test(raw)) return "An account with this email already exists. Log in instead, or reset your password.";
+  if (/already registered/i.test(raw)) return ACCOUNT_EXISTS;
   if (/phone/i.test(raw) && status === 500) return "Check the phone number: it needs its country code (7 to 15 digits).";
   if (status === 429) return "Too many tries. Wait a minute, then try again.";
   return raw || `Something went wrong (${status}). Try again.`;
@@ -108,7 +110,7 @@ export type SignUp = { fullName: string; company?: string; address: string; altP
 /** Creates the account. Returns a session when the server signs the user straight in, or null when it
  *  first sends a confirmation email. */
 export async function signUp(p: SignUp): Promise<Session | null> {
-  const r = await call<Partial<TokenReply>>("POST", "/auth/v1/signup", {
+  const r = await call<Partial<TokenReply> & { identities?: unknown[] }>("POST", "/auth/v1/signup", {
     email: p.email,
     password: p.password,
     data: {
@@ -120,6 +122,10 @@ export async function signUp(p: SignUp): Promise<Session | null> {
       ...(p.altPhone ? { alt_phone: p.altPhone } : {}),
     },
   });
+  // An email that already has an account: the server answers as if the sign-up worked (so nobody can test
+  // which emails have accounts), creates nothing and sends no email. Its reply then has an empty identities
+  // list; a real new account lists one. Without this the visitor waits for an email that never comes.
+  if (!r.access_token && Array.isArray(r.identities) && r.identities.length === 0) throw new Error(ACCOUNT_EXISTS);
   if (!r.access_token) return null;
   const s = toSession(r as TokenReply, p.email);
   save(s);
