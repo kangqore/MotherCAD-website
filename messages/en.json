@@ -1217,7 +1217,8 @@
       "usageQ": "Will you use MotherCAD for…",
       "usagePersonal": "Personal use",
       "usageProfessional": "Professional / company use",
-      "needUsage": "Choose personal or professional/company use."
+      "needUsage": "Choose personal or professional/company use.",
+      "empOptional": "Employee number (optional)"
     },
     "reset": {
       "title": "Choose a new password",

@@ -52,7 +52,7 @@ export default function SignupDialog({ initialEmail, onClose, onDone }: {
     const problem =
       !f.name.trim() ? t("needName")
       : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim()) ? t("needEmail")
-      : !f.emp.trim() ? t("needEmp")
+      : usage === "professional" && !f.emp.trim() ? t("needEmp")  // personal use needs no employee number
       : !validPhone(phone) ? t("needPhone")
       : phone2 && !validPhone(phone2) ? t("needPhone2")
       : phone2 && phone2 === phone ? t("samePhone")
@@ -90,7 +90,7 @@ export default function SignupDialog({ initialEmail, onClose, onDone }: {
               <input ref={first} className={field} placeholder={t("name")} autoComplete="name" value={f.name} onChange={set("name")} />
               <input className={field} placeholder={t("company")} autoComplete="organization" value={f.company} onChange={set("company")} />
               <input className={field} placeholder={t("email")} type="email" autoComplete="email" value={f.email} onChange={set("email")} />
-              <input className={field} placeholder={t("emp")} value={f.emp} onChange={set("emp")} />
+              <input className={field} placeholder={usage === "personal" ? t("empOptional") : t("emp")} value={f.emp} onChange={set("emp")} />
               <div className="flex gap-2">
                 <div className="relative w-[104px] shrink-0">
                   <select aria-label={t("code")} className={`${field} cursor-pointer appearance-none !pl-4 !pr-9`} value={f.code} onChange={set("code")}>

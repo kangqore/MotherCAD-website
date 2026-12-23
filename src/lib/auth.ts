@@ -105,6 +105,7 @@ export async function loadAccount(s: Session) {
 export const PRIVACY_VERSION = "v0.1.0";
 
 export type Usage = "personal" | "professional";
+/** employeeNumber may be empty for personal use; professional/company use needs one (the server checks the same) */
 export type SignUp = { fullName: string; company?: string; address: string; altPhone?: string; email: string; employeeNumber: string; phone: string; password: string; usage: Usage };
 
 /** Creates the account. Returns a session when the server signs the user straight in, or null when it
@@ -114,7 +115,8 @@ export async function signUp(p: SignUp): Promise<Session | null> {
     email: p.email,
     password: p.password,
     data: {
-      full_name: p.fullName, employee_number: p.employeeNumber, phone: p.phone, privacy_version: PRIVACY_VERSION,
+      full_name: p.fullName, phone: p.phone, privacy_version: PRIVACY_VERSION,
+      ...(p.employeeNumber ? { employee_number: p.employeeNumber } : {}),
       usage_type: p.usage,  // answer A of the usage check (recorded by the server when the account is made)
       // kept with the account (user metadata) until the profiles table has columns for them
       ...(p.company ? { company: p.company } : {}),
