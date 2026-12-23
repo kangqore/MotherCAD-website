@@ -7,8 +7,12 @@ import { mail } from "@/lib/brand";
 import Logo from "./Logo";
 import ShowcaseStack from "./ShowcaseStack";
 import SignupDialog from "./SignupDialog";
+import GoogleButton from "./GoogleButton";
 import LicencesPanel from "./LicencesPanel";
-import { currentSession, loadAccount, resetPassword, signIn, signOut, type Device, type Profile, type Session } from "@/lib/auth";
+import {
+  dropPending, googleEnabled, googleReturn, googleReturnShown, loadAccount, NeedsProfile, resetPassword, signIn, signOut, startGoogle, whoIsHere,
+  type Device, type Profile, type Session,
+} from "@/lib/auth";
 
 /** "rahul.sharma_92@x.com" → "Rahul Sharma" */
 function nameFromEmail(email: string) {
@@ -35,19 +39,77 @@ export default function LoginPanel() {
   const [session, setSession] = useState<Session | null>(null);
   const [account, setAccount] = useState<{ profile: Profile; devices: Device[] } | null>(null);
   const [signup, setSignup] = useState(false);
+  // signed in with Google, but the MotherCAD profile is not made yet: the "Finish your profile" window comes first
+  const [pending, setPending] = useState<Session | null>(null);
+  const [finish, setFinish] = useState(false);
+  const [googleOn, setGoogleOn] = useState(false);   // the button shows only when the accounts server has Google on
+  const [googleBusy, setGoogleBusy] = useState(false);
   const router = useRouter();
   // where to return after logging in, e.g. /community/p/… (only paths on this site)
-  const goNext = () => {
+  const nextPage = () => {
     const n = new URLSearchParams(window.location.search).get("next");
-    if (n && n.startsWith("/") && !n.startsWith("//")) router.push(n);
+    return n && n.startsWith("/") && !n.startsWith("//") ? n : undefined;
+  };
+  const goNext = () => {
+    const n = nextPage();
+    if (n) router.push(n);
   };
 
+  async function onGoogle() {
+    setMsg(null); setGoogleBusy(true);
+    try {
+      await startGoogle(nextPage());
+    } catch {
+      setGoogleBusy(false);
+      setMsg({ kind: "error", text: t("googleFailed") });
+    }
+  }
+
   useEffect(() => {
-    currentSession().then((s) => { if (s) { setSession(s); loadAccount(s).then(setAccount); } });
+    let off = false;
+    const q = new URLSearchParams(window.location.search);
+    const show = async () => {
+      const w = await whoIsHere();
+      if (off) return;
+      setSession(w.session); setPending(w.pending); setFinish(!!w.pending);
+      if (w.session) loadAccount(w.session).then((a) => { if (!off) setAccount(a); });
+    };
+    const back = googleReturn();
+    if (back) {
+      setGoogleBusy(true);
+      setMsg({ kind: "info", text: t("googleBusy") });
+      back.then(async (r) => {
+        googleReturnShown();
+        await show();
+        if (off) return;
+        setGoogleBusy(false);
+        setMsg(r.kind === "error" ? { kind: "error", text: t("googleFailed") + (r.message ? ` (${r.message})` : "") } : null);
+        if (r.kind === "in") goNext();
+      });
+    } else {
+      show();
+    }
+    googleEnabled().then((on) => {
+      if (off) return;
+      setGoogleOn(on);
+      // sent here from the www address, to start on the site's main address (see startGoogle); the mark is taken off
+      // the address first, so the Back button from Google's page doesn't start it again
+      if (on && !back && q.get("google") === "start") {
+        q.delete("google");
+        const rest = q.toString();
+        history.replaceState(null, "", window.location.pathname + (rest ? `?${rest}` : ""));
+        onGoogle();
+      }
+    });
+    // the Back button from Google's page brings this page back as it was left
+    const shown = (e: PageTransitionEvent) => { if (e.persisted) setGoogleBusy(false); };
+    window.addEventListener("pageshow", shown);
     // arriving from an email link: confirmed, or the link expired / was already used
-    const link = new URLSearchParams(window.location.search).get("link");
+    const link = q.get("link");
     if (link === "confirmed") setMsg({ kind: "info", text: t("linkConfirmed") });
     else if (link) setMsg({ kind: "error", text: t(link === "otp_expired" ? "linkExpired" : "linkError") });
+    return () => { off = true; window.removeEventListener("pageshow", shown); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [t]);
 
   const valid = /^\S+@\S+\.\S+$/.test(email.trim()) && password.length > 0;
@@ -62,7 +124,8 @@ export default function LoginPanel() {
       setAccount(await loadAccount(s));
       goNext();
     } catch (err) {
-      setMsg({ kind: "error", text: (err as Error).message });
+      if (err instanceof NeedsProfile) { setPassword(""); setPending(err.session); setFinish(true); }
+      else setMsg({ kind: "error", text: (err as Error).message });
     } finally {
       setBusy(false);
     }
@@ -84,6 +147,12 @@ export default function LoginPanel() {
   async function onLogout() {
     if (session) await signOut(session);
     setSession(null); setAccount(null); setMsg(null);
+  }
+
+  // "Use a different account" in the Finish your profile step
+  async function onOtherAccount() {
+    setFinish(false); setPending(null); setMsg(null);
+    await dropPending();
   }
 
   return (
@@ -110,7 +179,15 @@ export default function LoginPanel() {
       {/* right: the form */}
       <div className="relative z-20 flex items-center justify-center bg-gradient-to-r from-transparent via-[#0f1014]/80 to-[#121317] px-6 py-14 sm:px-12">
         <div className="w-full max-w-md">
-          {!session ? (
+          {!session && pending ? (
+            <div>
+              <Logo />
+              <h2 className="mt-10 text-2xl font-semibold">{t("signup.finishTitle")}</h2>
+              <p className="mt-3 text-[16px] leading-relaxed text-white/65">{t("signup.finishSub", { email: pending.email })}</p>
+              <button type="button" onClick={() => setFinish(true)} className="btn btn-logo mt-8 w-full justify-center">{t("signup.finishTitle")}</button>
+              <button type="button" onClick={onOtherAccount} className="mx-auto mt-6 block text-[16px] text-white/85 hover:text-white">{t("signup.otherAccount")}</button>
+            </div>
+          ) : !session ? (
             <form onSubmit={onLogin} noValidate>
               <Logo />
               <h2 className="mt-10 text-2xl font-semibold">{t("title")}</h2>
@@ -141,7 +218,8 @@ export default function LoginPanel() {
               <div className="my-8 flex items-center gap-4 text-[13px] uppercase tracking-[0.2em] text-white/35">
                 <span className="h-px flex-1 bg-white/10" />{t("or")}<span className="h-px flex-1 bg-white/10" />
               </div>
-              <button type="button" onClick={() => { setMsg(null); setSignup(true); }} className="btn w-full justify-center border border-[#489ff1]/70 text-[#7fc4ff] hover:border-[#62d4f5] hover:text-white">
+              {googleOn && <GoogleButton label={googleBusy ? t("googleBusy") : t("google")} onClick={onGoogle} disabled={googleBusy} />}
+              <button type="button" onClick={() => { setMsg(null); setSignup(true); }} className={`btn w-full justify-center border border-[#489ff1]/70 text-[#7fc4ff] hover:border-[#62d4f5] hover:text-white ${googleOn ? "mt-3" : ""}`}>
                 {t("create")}
               </button>
             </form>
@@ -180,9 +258,22 @@ export default function LoginPanel() {
           <a href={mail("MotherCAD account help")} className="mt-10 block text-center text-[14px] text-white/45 hover:text-white/80">{t("help")}</a>
         </div>
       </div>
+      {finish && pending && !session && (
+        <SignupDialog
+          initialEmail={pending.email}
+          pending={pending}
+          onClose={() => setFinish(false)}
+          onOther={onOtherAccount}
+          onDone={async (s) => {
+            setFinish(false); setPending(null);
+            if (s) { setSession(s); setAccount(await loadAccount(s)); goNext(); }
+          }}
+        />
+      )}
       {signup && (
         <SignupDialog
           initialEmail={email}
+          google={googleOn ? <GoogleButton label={googleBusy ? t("googleBusy") : t("google")} onClick={onGoogle} disabled={googleBusy} /> : undefined}
           onClose={() => setSignup(false)}
           onDone={async (s, mail) => {
             setSignup(false);
