@@ -1175,6 +1175,9 @@
     "download": "Download MotherCAD",
     "logout": "Log out",
     "help": "Need help with your account?",
+    "google": "Continue with Google",
+    "googleBusy": "Signing you in with Google…",
+    "googleFailed": "Google sign-in didn't finish. Try again, or log in with your email and password.",
     "signup": {
       "title": "Create new account",
       "sub": "One MotherCAD account for the app and the website.",
@@ -1218,7 +1221,12 @@
       "usagePersonal": "Personal use",
       "usageProfessional": "Professional / company use",
       "needUsage": "Choose personal or professional/company use.",
-      "empOptional": "Employee number (optional)"
+      "empOptional": "Employee number (optional)",
+      "finishTitle": "Finish your profile",
+      "finishSub": "Signed in with Google as {email}. Add these details to finish your MotherCAD account.",
+      "finishPw": "Choose a password as well: the MotherCAD app signs in with your email and this password.",
+      "finish": "Finish",
+      "otherAccount": "Use a different account"
     },
     "reset": {
       "title": "Choose a new password",

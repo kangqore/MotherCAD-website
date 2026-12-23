@@ -1,10 +1,15 @@
 "use client";
 // MotherCAD accounts on the website: the same Supabase accounts server the app signs in to.
 // Only the publishable (public) key is used here; every table is protected by row-level security.
+import { brand } from "./brand";
 
 export const AUTH_URL = process.env.NEXT_PUBLIC_AUTH_URL ?? "https://psbquxylrvtfthoqmzuv.supabase.co";
 export const AUTH_KEY = process.env.NEXT_PUBLIC_AUTH_KEY ?? "sb_publishable_Yboaqy3QY6bWbRobOz2yKA_33HEe-rW";
 const STORE = "mothercad-session";
+// Signed in at the accounts server, but the MotherCAD profile is not made yet (an account created with Google).
+// Kept apart from the session, so the rest of the site sees "signed in" only for accounts that have a profile.
+const PENDING = "mothercad-pending";
+const OAUTH = "mothercad-oauth";
 
 export type Session = { access_token: string; refresh_token: string; expires_at: number; email: string };
 export type Profile = { full_name?: string; email?: string; phone?: string; employee_number?: string };
@@ -38,11 +43,15 @@ function friendly(status: number, d: Record<string, unknown>): string {
   return raw || `Something went wrong (${status}). Try again.`;
 }
 
-function save(s: Session | null) {
+function keep(key: string, s: Session | null) {
   try {
-    if (s) localStorage.setItem(STORE, JSON.stringify(s));
-    else localStorage.removeItem(STORE);
+    if (s) localStorage.setItem(key, JSON.stringify(s));
+    else localStorage.removeItem(key);
   } catch { /* storage blocked: session lasts for this page only */ }
+}
+
+function save(s: Session | null) {
+  keep(STORE, s);
   window.dispatchEvent(new Event("mothercad-auth")); // tell the navbar (Log in ↔ Profile)
 }
 
@@ -51,9 +60,27 @@ const toSession = (t: TokenReply, email: string): Session => ({
   access_token: t.access_token, refresh_token: t.refresh_token, expires_at: Date.now() / 1000 + t.expires_in, email: t.user?.email ?? email,
 });
 
+/** Thrown by signIn for an account made with Google whose profile is not finished: the account page asks for it. */
+export class NeedsProfile extends Error {
+  constructor(public session: Session) { super("Finish your profile first: open the Account page and log in there."); }
+}
+
+/** Does this account have its MotherCAD profile? Every account made by email sign-up has; one made with Google gets
+ *  it in the "Finish your profile" step. */
+async function hasProfile(s: Session) {
+  return (await call<unknown[]>("GET", `/rest/v1/profiles?select=id&id=eq.${userId(s)}`, undefined, s.access_token)).length > 0;
+}
+
+/** Keeps a new sign-in: as the session, or as the pending one while the account has no profile. */
+async function settle(s: Session): Promise<"in" | "profile"> {
+  if (await hasProfile(s)) { keep(PENDING, null); save(s); return "in"; }
+  keep(PENDING, s);
+  return "profile";
+}
+
 export async function signIn(email: string, password: string) {
   const s = toSession(await call<TokenReply>("POST", "/auth/v1/token?grant_type=password", { email, password }), email);
-  save(s);
+  if ((await settle(s)) === "profile") throw new NeedsProfile(s);
   return s;
 }
 
@@ -61,22 +88,28 @@ export async function resetPassword(email: string) {
   await call("POST", "/auth/v1/recover", { email });
 }
 
-/** the saved session, refreshed if it has expired; null when signed out */
-export async function currentSession(): Promise<Session | null> {
+async function fresh(key: string): Promise<Session | null> {
+  const put = (s: Session | null) => (key === STORE ? save(s) : keep(key, s));
   let s: Session | null = null;
-  try { s = JSON.parse(localStorage.getItem(STORE) ?? "null"); } catch { return null; }
+  try { s = JSON.parse(localStorage.getItem(key) ?? "null"); } catch { return null; }
   if (!s) return null;
   if (s.expires_at - 60 > Date.now() / 1000) return s;
   try {
     const t = await call<TokenReply>("POST", "/auth/v1/token?grant_type=refresh_token", { refresh_token: s.refresh_token });
     const n = toSession(t, s.email);
-    save(n);
+    put(n);
     return n;
   } catch {
-    save(null);
+    put(null);
     return null;
   }
 }
+
+/** the saved session, refreshed if it has expired; null when signed out */
+export const currentSession = () => fresh(STORE);
+
+/** a Google sign-in that still needs its profile (see completeProfile); null when there is none */
+export const pendingSession = () => fresh(PENDING);
 
 export async function signOut(s: Session) {
   save(null);
@@ -154,7 +187,7 @@ export const rest = <T>(method: string, path: string, body?: unknown, s?: Sessio
   call<T>(method, "/rest/v1/" + path, body, s?.access_token, extra);
 
 // ---------------------------------------------------------------- email links (reset password, confirm email)
-export type EmailLink = { kind: "recovery" | "signup" | "other"; session: Session } | { kind: "error"; code: string; message: string } | null;
+export type EmailLink = { kind: "recovery" | "signup" | "other"; session: Session } | { kind: "profile" } | { kind: "error"; code: string; message: string } | null;
 
 /**
  * Links in Supabase emails come back to the site with the result in the address after "#":
@@ -171,7 +204,8 @@ export async function readEmailLink(): Promise<EmailLink> {
   let email = "";
   try { email = (await call<{ email?: string }>("GET", "/auth/v1/user", undefined, token)).email ?? ""; } catch { /* keep going */ }
   const s = toSession({ access_token: token, refresh_token: h.get("refresh_token") ?? "", expires_in: Number(h.get("expires_in") ?? 3600) }, email);
-  save(s);
+  // an account made with Google that has no profile yet (its owner asked for a password reset): the profile comes first
+  if ((await settle(s).catch(() => { save(s); return "in" as const; })) === "profile") return { kind: "profile" };
   const type = h.get("type");
   return { kind: type === "recovery" ? "recovery" : type === "signup" || type === "email" ? "signup" : "other", session: s };
 }
@@ -179,6 +213,133 @@ export async function readEmailLink(): Promise<EmailLink> {
 /** sets a new password for the signed-in visitor (after a reset link) */
 export async function setNewPassword(s: Session, password: string) {
   await call("PUT", "/auth/v1/user", { password }, s.access_token);
+}
+
+// ---------------------------------------------------------------- sign in with Google
+// The accounts server does the Google part and sends the visitor back here with a one-time code. The code is traded
+// for a session together with a secret this browser made before it left (PKCE), so the code alone is worth nothing.
+
+/** Is Google sign-in switched on at the accounts server? The button is shown only then. */
+export async function googleEnabled(): Promise<boolean> {
+  try { return (await call<{ external?: { google?: boolean } }>("GET", "/auth/v1/settings")).external?.google === true; }
+  catch { return false; }
+}
+
+const b64url = (b: Uint8Array) => btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+/** Leaves for Google. `next` is the page to open after signing in (a path on this site). */
+export async function startGoogle(next?: string) {
+  const back = `/account${next ? `?next=${encodeURIComponent(next)}` : ""}`;
+  // The server sends people back to the site's main address only. Start there, so the browser that comes back still
+  // holds the secret it left with (browsers keep storage per address).
+  const home = new URL(brand.url);
+  if (window.location.hostname === "www." + home.hostname) {
+    window.location.assign(`${home.origin}${back}${next ? "&" : "?"}google=start`);
+    return;
+  }
+  const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
+  const hashed = !!crypto.subtle;  // missing only on a page that is not https
+  const challenge = hashed ? b64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)))) : verifier;
+  localStorage.setItem(OAUTH, JSON.stringify({ verifier, at: Date.now() }));
+  const q = new URLSearchParams({ provider: "google", redirect_to: window.location.origin + back, code_challenge: challenge, code_challenge_method: hashed ? "s256" : "plain" });
+  window.location.assign(`${AUTH_URL}/auth/v1/authorize?${q}`);
+}
+
+/** in: signed in. profile: signed in at Google, the MotherCAD profile comes next (pendingSession). */
+export type GoogleResult = { kind: "in" } | { kind: "profile" } | { kind: "error"; message: string };
+let googleBack: Promise<GoogleResult> | null | undefined;
+
+/** Back from Google? Reads the answer from the address once, finishes the sign-in, and gives the same result to every
+ *  caller on this page (the site-wide handler and the account page both ask). null when this is no such return. */
+export function googleReturn(): Promise<GoogleResult> | null {
+  if (googleBack === undefined) googleBack = readGoogleReturn();
+  return googleBack;
+}
+
+/** the account page has shown the result: a later visit to it starts clean */
+export function googleReturnShown() { googleBack = null; }
+
+function readGoogleReturn(): Promise<GoogleResult> | null {
+  const q = new URLSearchParams(window.location.search), h = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  const code = q.get("code"), error = q.get("error") ?? h.get("error");
+  if (!code && !error) return null;
+  let st: { verifier?: string; at?: number } | null = null;
+  try { st = JSON.parse(localStorage.getItem(OAUTH) ?? "null"); } catch { /* not ours */ }
+  // no Google sign-in was started in this browser just now: the address means something else (an email link)
+  if (!st?.verifier || Date.now() - (st.at ?? 0) > 15 * 60_000) return null;
+  try { localStorage.removeItem(OAUTH); } catch { /* storage blocked */ }
+  const why = q.get("error_description") ?? h.get("error_description") ?? "";
+  for (const k of ["code", "error", "error_code", "error_description"]) q.delete(k);
+  const rest = q.toString();
+  history.replaceState(null, "", window.location.pathname + (rest ? `?${rest}` : ""));
+  if (error || !code) return Promise.resolve({ kind: "error", message: why });
+  const verifier = st.verifier;
+  return (async (): Promise<GoogleResult> => {
+    try {
+      const s = toSession(await call<TokenReply>("POST", "/auth/v1/token?grant_type=pkce", { auth_code: code, code_verifier: verifier }), "");
+      return { kind: await settle(s) };
+    } catch (x) {
+      return { kind: "error", message: (x as Error).message };
+    }
+  })();
+}
+
+/** For the account page: who is signed in, or whose Google sign-in still needs its profile. */
+export async function whoIsHere(): Promise<{ session: Session | null; pending: Session | null }> {
+  const s = await currentSession();
+  if (s) return { session: s, pending: null };
+  const p = await pendingSession();
+  if (!p) return { session: null, pending: null };
+  // the profile may have been finished since (in another tab)
+  const state = await settle(p).catch(() => "profile" as const);
+  return state === "in" ? { session: p, pending: null } : { session: null, pending: p };
+}
+
+/** the name Google gave, to start the profile form with */
+export function googleName(s: Session): string {
+  try {
+    const b = s.access_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const m = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b), (c) => c.charCodeAt(0)))).user_metadata ?? {};
+    return String(m.full_name ?? m.name ?? "").replace(/\s+/g, " ").trim().slice(0, 120);
+  } catch {
+    return "";
+  }
+}
+
+const TIMED_OUT = "Your Google sign-in has timed out. Choose Continue with Google again.";
+
+/** Finishes an account made with Google: the same details as an email sign-up, and a password, because the MotherCAD
+ *  app and the other log-in forms on this site sign in with email and password. */
+export async function completeProfile(p: Omit<SignUp, "email">): Promise<Session> {
+  const s = await pendingSession();
+  if (!s) throw new Error(TIMED_OUT);
+  // 1. the password, and the details an email sign-up keeps with the account
+  const data = { ...(p.company ? { company: p.company } : {}), address: p.address, ...(p.altPhone ? { alt_phone: p.altPhone } : {}) };
+  try {
+    await call("PUT", "/auth/v1/user", { password: p.password, data }, s.access_token);
+  } catch (x) {
+    const m = (x as Error).message;
+    if (/reauthentication/i.test(m)) { keep(PENDING, null); throw new Error(TIMED_OUT); }
+    // a second try after step 2 failed: the password is already this one, so only the details are sent again
+    if (!/different from the old|same password/i.test(m)) throw x;
+    await call("PUT", "/auth/v1/user", { data }, s.access_token);
+  }
+  // 2. the profile, the privacy consent and the personal/professional answer, in one step on the server
+  try {
+    await call("POST", "/rest/v1/rpc/complete_profile", { p_full_name: p.fullName, p_phone: p.phone, p_usage_type: p.usage, p_privacy_version: PRIVACY_VERSION, p_employee_number: p.employeeNumber }, s.access_token);
+  } catch (x) {
+    if (!/already has a profile/i.test((x as Error).message)) throw x;  // finished in another tab meanwhile
+  }
+  keep(PENDING, null);
+  save(s);
+  return s;
+}
+
+/** "Use a different account": forgets the unfinished Google sign-in in this browser */
+export async function dropPending() {
+  const s = await pendingSession();
+  keep(PENDING, null);
+  if (s) await call("POST", "/auth/v1/logout?scope=local", {}, s.access_token).catch(() => {});
 }
 
 // ---------------------------------------------------------------- offline unlock keys
