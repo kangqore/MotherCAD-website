@@ -30,26 +30,24 @@ export default async function DownloadPage({ params }: { params: Promise<{ local
           <p className="mt-4 max-w-xl text-xl text-white/85">{t("subtitle")}</p>
           <div className="mt-12 grid max-w-4xl gap-3 md:grid-cols-2">
             {[
-              // Each card names its own version (status): the downloads are not always rebuilt together, and
-              // public/updates/latest.json lists the version of each one.
               // Three Windows files: Windows 10 / 11 (64-bit), and Windows 7 SP1 / 8 / 8.1 in 64-bit and 32-bit (built with
               // Qt's Windows 7 patches, without the built-in AI). All are offered, each named, as for the two Mac files.
-              { title: t("winTitle"), sub: t("windows"), Icon: MonitorDown, status: t("statusWin"),
+              { title: t("winTitle"), sub: t("windows"), Icon: MonitorDown,
                 buttons: [{ platform: "windows" as const, label: t("button"), note: t("winNew") },
                           { platform: "windows7" as const, label: t("buttonWinOlder"), note: t("winOlder") },
                           { platform: "windows7-x86" as const, label: t("buttonWinOlder32"), note: t("winOlder32") }] },
               // Two Mac files: the usual one (macOS 13.3 and newer) and the macOS 12 one (Monterey to 13.2, without the
               // built-in AI). A browser does not tell the site which macOS it is on, so both are offered, each named.
-              { title: t("macTitle"), sub: t("mac"), Icon: Laptop, status: t("status"),
+              { title: t("macTitle"), sub: t("mac"), Icon: Laptop,
                 buttons: [{ platform: "mac" as const, label: t("buttonMac"), note: t("macNew") },
                           { platform: "mac-older" as const, label: t("buttonMacOlder"), note: t("macOlder") }] },
-            ].map(({ title, sub, Icon, status, buttons }) => (
+            ].map(({ title, sub, Icon, buttons }) => (
               <div key={title} className="rounded-xl bg-black/40 p-8 ring-1 ring-white/10 backdrop-blur-md">
                 <div className="flex items-center gap-4">
                   <Icon size={44} strokeWidth={1.2} />
                   <div>
                     <p className="text-2xl font-semibold">{title}</p>
-                    <p className="text-sm text-white/70">{t("latest")}: {status}</p>
+                    <p className="text-sm text-white/70">{t("latest")}: {t("status")}</p>
                   </div>
                 </div>
                 <p className="mt-4 text-white/85">{sub}</p>
@@ -61,7 +59,7 @@ export default async function DownloadPage({ params }: { params: Promise<{ local
                 <Terminal size={44} strokeWidth={1.2} />
                 <div>
                   <p className="text-2xl font-semibold">{t("linuxTitle")}</p>
-                  <p className="text-sm text-white/70">{t("latest")}: {t("statusLinux")}</p>
+                  <p className="text-sm text-white/70">{t("latest")}: {t("status")}</p>
                 </div>
               </div>
               <p className="mt-4 text-white/85">{t("linux")}</p>

@@ -3,13 +3,13 @@
   "url": "https://mothercad.com/download",
   "downloads": {
     "windows": "0.1.7",
-    "windows7": "0.1.6",
-    "windows7-x86": "0.1.6",
+    "windows7": "0.1.7",
+    "windows7-x86": "0.1.7",
     "mac": "0.1.7",
     "mac-older": "0.1.7",
-    "linux": "0.1.6",
-    "linux-older": "0.1.6",
-    "linux-arm64": "0.1.6",
-    "linux-arm64-flatpak": "0.1.6"
+    "linux": "0.1.7",
+    "linux-older": "0.1.7",
+    "linux-arm64": "0.1.7",
+    "linux-arm64-flatpak": "0.1.7"
   }
 }

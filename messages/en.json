@@ -426,8 +426,6 @@
       "The 32-bit Raspberry Pi OS cannot run MotherCAD: install the free 64-bit Raspberry Pi OS (Raspberry Pi 4 or 5)"
     ],
     "status": "Early access · v0.1.7",
-    "statusWin": "Early access · v0.1.7 (Windows 7 / 8: v0.1.6)",
-    "statusLinux": "Early access · v0.1.6",
     "signInToDownload": "Log in to download",
     "freeAccount": "A free MotherCAD account is all you need.",
     "firstOpen": "First time opening MotherCAD?",
